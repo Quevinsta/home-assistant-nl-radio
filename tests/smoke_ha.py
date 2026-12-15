@@ -42,14 +42,32 @@ async def main():
             def ids(entry):
                 return [e.entity_id for e in er.async_get(hass).entities.get_entries_for_config_entry_id(entry.entry_id)]
 
+            def check_form(form, expected):
+                schema = form["data_schema"].schema
+                selectors = {str(k.schema): v for k,v in schema.items()}
+                defaults = {str(k.schema): k.default() for k in schema}
+                assert selectors["stations"].serialize()["selector"]["select"]["mode"] == "list"
+                assert selectors["stations"].serialize()["selector"]["select"]["multiple"] is True
+                assert len(selectors["stations"].serialize()["selector"]["select"]["options"]) == len(STATIONS)
+                assert selectors["all_stations"].serialize() == {"selector": {"boolean": {}}}
+                assert defaults["stations"] == expected, defaults
+                return defaults
+
             with patch.object(MediahuisProvider, "fetch", fake_fetch):
                 failed.update(("veronica","slam","100nl"))
                 flow = await hass.config_entries.flow.async_init("nl_radio", context={"source": "user"})
                 assert flow["type"] == FlowResultType.FORM
-                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"stations":list(DEFAULT_STATIONS)})
+                assert check_form(flow, list(DEFAULT_STATIONS))["all_stations"] is False
+                empty = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":False,"stations":[]})
+                assert empty["errors"]["stations"] == "invalid_stations", empty
+                check_form(empty, [])
+                all_failed = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":True,"stations":[]})
+                assert all_failed["errors"]["base"] == "cannot_connect", all_failed
+                assert check_form(all_failed, [])["all_stations"] is True
+                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":False,"stations":list(DEFAULT_STATIONS)})
                 assert result["errors"]["base"] == "cannot_connect", result
                 failed.clear()
-                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"stations":list(DEFAULT_STATIONS)})
+                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":False,"stations":list(DEFAULT_STATIONS)})
                 assert result["type"] == FlowResultType.CREATE_ENTRY, result
                 await hass.async_block_till_done()
                 entry=result["result"]
@@ -61,9 +79,11 @@ async def main():
                 # Add all twenty stations through the HA reconfigure flow.
                 reconfig=await hass.config_entries.flow.async_init("nl_radio",context={"source":"reconfigure","entry_id":entry.entry_id})
                 assert reconfig["type"]==FlowResultType.FORM,reconfig
-                result=await hass.config_entries.flow.async_configure(reconfig["flow_id"],{"stations":[s.id for s in STATIONS]})
+                assert check_form(reconfig, list(DEFAULT_STATIONS))["all_stations"] is False
+                result=await hass.config_entries.flow.async_configure(reconfig["flow_id"],{"all_stations":True,"stations":[]})
                 assert result["type"]==FlowResultType.ABORT and result["reason"]=="reconfigure_successful",result
                 await hass.async_block_till_done()
+                assert entry.data == {"stations":[s.id for s in STATIONS]}
                 all_ids=ids(entry)
                 assert len(all_ids)==160,len(all_ids)
                 assert set(initial)<=set(all_ids)
@@ -86,7 +106,7 @@ async def main():
                 assert await hass.config_entries.async_unload(entry.entry_id)
                 await hass.async_block_till_done()
                 assert all(hass.states.get(i) is None or hass.states.get(i).state=="unavailable" for i in all_ids)
-            print("HA smoke passed: 40 Veronica entities, reconfiguration to 160, duplicate guard, partial/full outage and recovery, unload")
+            print("HA smoke passed: checkbox schema, all-stations shortcut, empty selection, 40 Veronica entities, reconfiguration to 160, duplicate guard, partial/full outage and recovery, unload")
         finally:
             await hass.async_stop(force=True)
 

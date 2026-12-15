@@ -3,16 +3,18 @@
     "step": {
       "user": {
         "title": "NL Radio",
-        "description": "Choose the desired stations. The five Veronica channels are selected by default. Only selected stations are fetched.",
+        "description": "Check the stations you want. The five Veronica channels are selected by default. Turn on 'Add all radio stations' to select every available station on submission, regardless of the checkboxes.",
         "data": {
-          "stations": "Radio stations"
+          "stations": "Radio stations",
+          "all_stations": "Add all radio stations"
         }
       },
       "reconfigure": {
         "title": "NL Radio",
-        "description": "Change the stations to follow. Deselected entities may remain unavailable in HA.",
+        "description": "Check or uncheck stations. Your current selection is preserved until you save. Turn on 'Add all radio stations' to select every available station on submission, regardless of the checkboxes.",
         "data": {
-          "stations": "Radio stations"
+          "stations": "Radio stations",
+          "all_stations": "Add all radio stations"
         }
       }
     },

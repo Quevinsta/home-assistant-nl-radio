@@ -1,8 +1,8 @@
 # NL Radio for Home Assistant
 
-[Nederlands](README.md) · v0.1.0-beta.1 — first public beta.
+[Nederlands](README.md) · v0.1.0-beta.2 — beta 2.
 
-Independent integration by Quevinsta, intended as a successor to the Radio Veronica integration. No separate server, account or API key. Supports 20 verified stations from Radio Veronica (5), 100% NL (5) and SLAM! (10). Choose stations during the configuration flow; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
+Independent integration by Quevinsta for Home Assistant. No separate server, account or API key. Supports 20 verified stations from Radio Veronica (5), 100% NL (5) and SLAM! (10). Check stations directly in the configuration flow, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
 
 ## Installation
 
@@ -11,11 +11,7 @@ Independent integration by Quevinsta, intended as a successor to the Radio Veron
 3. Restart, add **NL Radio** under Devices & services, and choose stations.
 4. Check metadata entities and logs.
 
-Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardware testing is pending. For HACS, add `https://github.com/Quevinsta/home-assistant-nl-radio` as a custom Integration repository, enable prereleases if necessary, download v0.1.0-beta.1 and restart Home Assistant.
-
-## Migration
-
-The old `radio_veronica` installation is not automatically removed. Test the new integration alongside it, manually update dashboards and automations, import the new blueprints, and only then remove the old integration. Home Assistant may assign suffixed entity IDs when both are installed. No automatic registry or history migration takes place. See [migration instructions](docs/MIGRATION.md).
+Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardware testing is pending. For HACS, add `https://github.com/Quevinsta/home-assistant-nl-radio` as a custom Integration repository, enable prereleases if necessary, download v0.1.0-beta.2 and restart Home Assistant.
 
 ## Entities and blueprints
 

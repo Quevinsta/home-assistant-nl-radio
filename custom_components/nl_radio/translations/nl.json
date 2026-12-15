@@ -3,16 +3,18 @@
     "step": {
       "user": {
         "title": "NL Radio",
-        "description": "Kies de gewenste radiozenders. De vijf Veronica-zenders zijn standaard geselecteerd. Alleen geselecteerde zenders worden opgehaald.",
+        "description": "Vink de gewenste zenders aan. De vijf Veronica-zenders zijn standaard geselecteerd. Zet 'Alle radiozenders toevoegen' aan om bij het opslaan alle beschikbare zenders te selecteren, ongeacht de vinkjes.",
         "data": {
-          "stations": "Radiozenders"
+          "stations": "Radiozenders",
+          "all_stations": "Alle radiozenders toevoegen"
         }
       },
       "reconfigure": {
         "title": "NL Radio",
-        "description": "Wijzig de zenders om te volgen. Niet langer geselecteerde entiteiten kunnen in HA achterblijven als niet beschikbaar.",
+        "description": "Vink de gewenste zenders aan of uit. Je huidige selectie blijft behouden totdat je opslaat. Zet 'Alle radiozenders toevoegen' aan om bij het opslaan alle beschikbare zenders te selecteren, ongeacht de vinkjes.",
         "data": {
-          "stations": "Radiozenders"
+          "stations": "Radiozenders",
+          "all_stations": "Alle radiozenders toevoegen"
         }
       }
     },

@@ -21,3 +21,9 @@ python tests/check_blueprints_ha.py
 ```
 
 Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live polling, HACS-download, concrete audio via Sonos/Music Assistant, AWTRIX-hardware, notificaties en daadwerkelijke migratie van bestaande dashboards. De oude integratie is niet gewijzigd of verwijderd.
+
+## Aanvullende tests voor v0.1.0-beta.2
+
+- 25 unit- en verpakkingstests opnieuw geslaagd.
+- HA Core 2025.12.5-smoketest: native multiselect met lijstmodus, boolean voor alle zenders, geldige standaardselectie, foutmelding bij lege selectie, behouden selecties bij verbindingsfout en toevoegen van alle 20 stations via opnieuw configureren. De shortcut wordt niet opgeslagen in de config entry; de station-ID's blijven ongewijzigd.
+- De feitelijke visuele weergave op de Home Assistant-installatie van de gebruiker is nog niet getest.
