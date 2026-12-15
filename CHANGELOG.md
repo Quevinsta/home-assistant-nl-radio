@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.6 — 2026-12-15
+
+- Inklapbare secties gebruiken nu de echte zendernamen, ook bij ontbrekende vertalingen; geen technische `group_*`-labels meer.
+- Lokale playlistgeschiedenis van maximaal 25 recent waargenomen nummers per zender, met behoud bij herstart en tijdelijke metadata-uitval.
+- Nieuwe sensor Recent afgespeelde nummers met gestructureerd `tracks`-attribuut, zonder extra netwerkverzoeken.
+- 81 zenders, maximaal 729 entiteiten; bestaande instellingen en entiteits-ID’s blijven behouden.
+
 ## 0.1.0-beta.5 — 2026-12-15
 
 - 14 extra zenders: JOE (2), KINK (4), Sublime (5), Radio Noordzee (1), BNR (2). Totaal 81 zenders en maximaal 648 entiteiten.

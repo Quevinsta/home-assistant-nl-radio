@@ -2,7 +2,7 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[English](README.en.md) · **v0.1.0-beta.5 — publieke bèta**
+[English](README.en.md) · **v0.1.0-beta.6 — bèta**
 
 De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
 
@@ -24,7 +24,7 @@ De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant
 | Radio Noordzee (1) | Radio Noordzee |
 | BNR (2) | BNR Nieuwsradio, Business Beats |
 
-De vijf Veronica-zenders staan standaard geselecteerd. Open een van de dertien standaard ingeklapte radiofamilies om meerdere stations aan te vinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
+De vijf Veronica-zenders staan standaard geselecteerd. Open een van de dertien standaard ingeklapte radiofamilies met hun eigen merknaam om meerdere stations aan te vinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
 
 ### Handmatige installatie
 
@@ -43,7 +43,7 @@ Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repos
 
 ## Entiteiten
 
-Per geselecteerde zender één apparaat en acht entiteiten; maximaal 648 bij alle 81 zenders.
+Per geselecteerde zender één apparaat en negen entiteiten; maximaal 729 bij alle 81 zenders.
 
 | Naam | Type | Functie |
 |---|---|---|
@@ -55,10 +55,17 @@ Per geselecteerde zender één apparaat en acht entiteiten; maximaal 648 bij all
 | Speelduur | sensor | Seconden |
 | Stream-URL | sensor | Directe radiostreamlink |
 | Actuele nummerinformatie | binary_sensor | Metadata is niet verlopen |
+| Recent afgespeelde nummers | sensor | Aantal opgeslagen nummers en playlist in het attribuut `tracks` |
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
 Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-, Triton- of DPG-zender uitgevoerd (maximaal 60 verzoeken per ronde; commerciële verzoeken met beperkte gelijktijdigheid). Storingen per merk of per station worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend en de Triton-bron (ook KINK, Radio Noordzee en BNR) leveren geen albumhoes-URL. BNR Nieuwsradio levert geen actuele muziektracks; BNR Business Beats levert wel artiest en titel maar tijdens de controle geen speelduur, zodat het laatst gemelde nummer niet als actueel wordt aangemerkt. Bij 538 Ochtendshow was de playlist leeg tijdens de controle; de stream is wel beschikbaar. Qmusic Thema kan per seizoen van genre veranderen. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
+
+## Playlistgeschiedenis
+
+Per geselecteerde zender bewaart NL Radio lokaal maximaal 25 recent waargenomen nummers, nieuwste bovenaan. De nieuwe sensor bevat in het attribuut `tracks` de artiest (`artist`), titel (`title`), starttijd in UTC (`started_at`), speelduur in seconden (`duration`) en indien beschikbaar een albumhoeslink (`album_art`). Gebruik dit attribuut in templates, kaarten en automatiseringen. De sensorstatus is het aantal opgeslagen nummers.
+
+De lijst wordt opgebouwd vanaf de installatie van bèta 6; er worden geen eerdere playlists opgehaald. Alleen geldige actuele nummers worden opgeslagen, zonder dubbele vermeldingen bij herhaalde polling. Er zijn geen extra netwerkverzoeken nodig. De geschiedenis blijft beschikbaar bij tijdelijke bronuitval en wordt lokaal opgeslagen voor herstarts. Bij deselectie stopt het bijhouden, maar blijft de bestaande geschiedenis bewaard; bij verwijdering van de integratie wordt de bijbehorende geschiedenis gewist. De volledige lijst wordt niet door Recorder opgeslagen.
 
 ## Afspelen en Media Browser
 
@@ -90,7 +97,7 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt vier merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. De Triton-adapter verwerkt XML voor Radio 538, Radio 10, Sky Radio, KINK, Radio Noordzee en BNR; de DPG-adapter verwerkt de JSON-playlists van Qmusic en JOE. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
 
 - Volgende bèta's: overige landelijke radio; alleen na validatie van databronnen.
-- Later: recente playlist, programmering, kaarten, favorieten, personaliseerbaar Control Center en fullscreenmodus.
+- Later: programmering, kaarten, favorieten, personaliseerbaar Control Center en fullscreenmodus.
 
 Top 2000 blijft een zelfstandige integratie.
 

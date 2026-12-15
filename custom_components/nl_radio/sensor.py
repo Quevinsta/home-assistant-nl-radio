@@ -4,12 +4,15 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import NLRadioEntry
 from .entity import NLRadioEntity
+from .history import HISTORY_LIMIT
 
 KEYS = ("now_playing", "artist", "title", "album_art", "started_at", "duration", "stream_url")
 
 async def async_setup_entry(hass, entry: NLRadioEntry, async_add_entities: AddEntitiesCallback):
     async_add_entities(NLRadioSensor(entry.runtime_data, station, key)
                        for station in entry.runtime_data.client.stations for key in KEYS)
+    async_add_entities(NLRadioHistorySensor(entry.runtime_data, station)
+                       for station in entry.runtime_data.client.stations)
 
 class NLRadioSensor(NLRadioEntity, SensorEntity):
     def __init__(self, coordinator, station, key):
@@ -60,3 +63,27 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
             "last_reported_track": track.label if track else None,
             "last_reported_at": track.started_at.isoformat() if track and track.started_at else None,
         }
+
+
+class NLRadioHistorySensor(NLRadioEntity, SensorEntity):
+    """Local history stays available regardless of the current source status."""
+    _attr_icon = "mdi:playlist-music"
+    # The bounded playlist is persisted separately, avoiding repeated large
+    # attribute blobs in Home Assistant's recorder database.
+    _unrecorded_attributes = frozenset({"tracks"})
+
+    def __init__(self, coordinator, station):
+        super().__init__(coordinator, station, "recent_tracks")
+
+    @property
+    def available(self):
+        return True
+
+    @property
+    def native_value(self):
+        return len(self.coordinator.history.rows(self.station.id))
+
+    @property
+    def extra_state_attributes(self):
+        return {"station": self.station.name, "station_key": self.station.id,
+                "limit": HISTORY_LIMIT, "tracks": self.coordinator.history.rows(self.station.id)}

@@ -11,13 +11,18 @@ from .const import DOMAIN, POLL_SECONDS
 _LOGGER = logging.getLogger(__name__)
 
 class NLRadioCoordinator(DataUpdateCoordinator[dict[str, Track]]):
-    def __init__(self, hass: HomeAssistant, client: RadioClient):
+    def __init__(self, hass: HomeAssistant, client: RadioClient, history, entry):
         super().__init__(hass, _LOGGER, name=DOMAIN,
-                         update_interval=timedelta(seconds=POLL_SECONDS))
+                         update_interval=timedelta(seconds=POLL_SECONDS), config_entry=entry)
         self.client = client
+        self.history = history
+        self.history_closed = False
 
     async def _async_update_data(self) -> dict[str, Track]:
         try:
-            return await self.client.fetch()
+            tracks = await self.client.fetch()
+            if not self.history_closed:
+                self.history.update(tracks)
+            return tracks
         except MetadataError as err:
             raise UpdateFailed(str(err)) from err

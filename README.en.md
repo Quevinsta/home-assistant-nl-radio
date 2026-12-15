@@ -2,9 +2,9 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[Nederlands](README.md) · v0.1.0-beta.5 — public beta.
+[Nederlands](README.md) · v0.1.0-beta.6 — beta.
 
-Independent integration by Quevinsta for Home Assistant. No separate server, account or API key. Supports 81 stations from Radio Veronica (5), 100% NL (5), SLAM! (10), NPO (7), Radio 538 (12), Radio 10 (8), Sky Radio (10) Qmusic (10), JOE (2), KINK (4), Sublime (5), Radio Noordzee (1) and BNR (2). See the [Dutch station table](README.md#zenders-81) for the full selection. Expand one of the thirteen initially collapsed radio families and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
+Independent integration by Quevinsta for Home Assistant. No separate server, account or API key. Supports 81 stations from Radio Veronica (5), 100% NL (5), SLAM! (10), NPO (7), Radio 538 (12), Radio 10 (8), Sky Radio (10) Qmusic (10), JOE (2), KINK (4), Sublime (5), Radio Noordzee (1) and BNR (2). See the [Dutch station table](README.md#zenders-81) for the full selection. Expand one of the thirteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
 
 ## Installation
 
@@ -21,13 +21,15 @@ Open **Media > NL Radio** and browse your configured stations by radio family. P
 
 ## Entities and blueprints
 
-Each station has eight entities: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds; provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not expose album art. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. All 81 stations provide 648 entities. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+Each station has nine entities: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds; provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not expose album art. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. All 81 stations provide 729 entities. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+
+The recently played tracks sensor stores up to 25 observed tracks per selected station, newest first. Its state is the count; the `tracks` attribute contains `artist`, `title`, `started_at` (UTC), `duration` (seconds) and optional `album_art`. History starts with beta 6 (no historical backfill), uses no extra network requests and retains data during source outages and restarts. Deselection stops collection but retains previous history; removing the integration entry deletes its history. The track list is excluded from Recorder.
 
 Copy the three YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream.
 
 ## Roadmap and limitations
 
-More providers, playlists, programme schedules, cards and a Control Center are planned but not yet implemented. Source links and stream responses were verified on 2026-12-15. Actual playback, notifications and physical AWTRIX still need device tests. Public endpoints are not documented third-party APIs; observe the source providers’ terms. No official station logos, cover artwork or audio files are distributed. See [sources](docs/SOURCES.md) and [testing](docs/TESTING.md).
+More providers, programme schedules, cards and a Control Center are planned but not yet implemented. Source links and stream responses were verified on 2026-12-15. Actual playback, notifications and physical AWTRIX still need device tests. Public endpoints are not documented third-party APIs; observe the source providers’ terms. No official station logos, cover artwork or audio files are distributed. See [sources](docs/SOURCES.md) and [testing](docs/TESTING.md).
 
 This independent community project is not affiliated with any radio station or broadcaster.
 

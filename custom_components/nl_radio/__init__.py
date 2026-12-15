@@ -8,6 +8,7 @@ from .api import RadioClient
 from .coordinator import NLRadioCoordinator
 from .const import CONF_STATIONS, selected_stations
 from .playback import async_register_playback
+from .history_store import PersistentHistory, history_store
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 type NLRadioEntry = ConfigEntry[NLRadioCoordinator]
@@ -17,11 +18,22 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
     return True
 
 async def async_setup_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
-    coordinator = NLRadioCoordinator(hass, RadioClient(async_get_clientsession(hass), selected_stations(entry.data[CONF_STATIONS])))
+    history = PersistentHistory(hass, entry.entry_id)
+    await history.async_load()
+    coordinator = NLRadioCoordinator(hass, RadioClient(async_get_clientsession(hass),
+        selected_stations(entry.data[CONF_STATIONS])), history, entry)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
 
 async def async_unload_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+    entry.runtime_data.history_closed = True
+    await entry.runtime_data.history.async_flush()
+    return True
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: NLRadioEntry) -> None:
+    await history_store(hass, entry.entry_id).async_remove()

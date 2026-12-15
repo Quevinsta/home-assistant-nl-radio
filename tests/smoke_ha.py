@@ -43,11 +43,13 @@ async def main():
             config_flow.async_get_clientsession = lambda _: None
             nl_radio.async_get_clientsession = lambda _: None
             failed = set()
+            start = datetime.now(timezone.utc)
+            title_prefix = "Test"
             async def fake_fetch(self, brand, stations):
                 if brand in failed:
                     raise MetadataError("test outage")
-                return {s.id: Track("Test Artist", f"Test {s.id}",
-                    datetime.now(timezone.utc), 240, None) for s in stations}
+                return {s.id: Track("Test Artist", f"{title_prefix} {s.id}",
+                    start, 240, None) for s in stations}
 
             def ids(entry):
                 return [e.entity_id for e in er.async_get(hass).entities.get_entries_for_config_entry_id(entry.entry_id)]
@@ -68,7 +70,9 @@ async def main():
                 assert by_name["all_stations"]["selector"] == {"boolean": {}}
                 defaults = []
                 option_ids = []
+                from custom_components.nl_radio.const import BRAND_NAMES
                 for group, brand in config_flow.GROUPS.items():
+                    assert group == BRAND_NAMES[brand]
                     field = by_name[group]
                     assert field["type"] == "expandable" and not field["expanded"], field
                     sub = field["schema"][0]
@@ -107,8 +111,14 @@ async def main():
                 await hass.async_block_till_done()
                 entry=result["result"]
                 initial=ids(entry)
-                assert len(initial)==40,initial
+                assert len(initial)==45,initial
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5
+                history_entities = [e for e in er.async_get(hass).entities.get_entries_for_config_entry_id(entry.entry_id) if e.unique_id.endswith("_recent_tracks")]
+                assert len(history_entities) == 5
+                example_history = history_entities[0].entity_id
+                assert hass.states.get(example_history).state == "1"
+                await entry.runtime_data.async_refresh()
+                assert hass.states.get(example_history).state == "1"
                 from homeassistant.components import media_source
                 from homeassistant.exceptions import ServiceValidationError
                 source = await media_source.async_browse_media(hass, "media-source://nl_radio")
@@ -137,8 +147,24 @@ async def main():
                 await hass.async_block_till_done()
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
                 all_ids=ids(entry)
-                assert len(all_ids)==len(STATIONS)*8,len(all_ids)
+                assert len(all_ids)==len(STATIONS)*9,len(all_ids)
                 assert set(initial)<=set(all_ids)
+                assert hass.states.get(example_history).state == "1", hass.states.get(example_history)
+                # Reconfiguration unload saved history and a duplicate is not inserted.
+                import json
+                history_path = config / ".storage" / f"nl_radio.{entry.entry_id}.history"
+                stored = json.loads(history_path.read_text())
+                assert stored["data"], stored
+                assert len(entry.runtime_data.history.rows(DEFAULT_STATIONS[0])) == 1
+                # A genuinely new track creates a second history item.
+                from datetime import timedelta
+                start = start + timedelta(seconds=1)
+                title_prefix = "New"
+                # Avoid recording future starts in the synthetic test.
+                await asyncio.sleep(1.05)
+                await entry.runtime_data.async_refresh()
+                assert len(entry.runtime_data.history.rows(DEFAULT_STATIONS[0])) == 2
+                assert hass.states.get(example_history).state == "2"
                 assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)
                 # Reconfigure with all stations selected: every subgroup remembers its state.
                 reconfig = await hass.config_entries.flow.async_init("nl_radio", context={"source": "reconfigure", "entry_id": entry.entry_id})
@@ -178,6 +204,7 @@ async def main():
                 await hass.async_block_till_done()
                 assert not entry.runtime_data.last_update_success
                 assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==len(STATIONS)*7
+                assert hass.states.get(example_history).state == "2"
                 failed.clear()
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
@@ -191,7 +218,7 @@ async def main():
                     raise AssertionError("Unloaded station was still playable")
                 await hass.async_block_till_done()
                 assert all(hass.states.get(i) is None or hass.states.get(i).state=="unavailable" for i in all_ids)
-            print("HA smoke passed: thirteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 40 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, unload")
+            print("HA smoke passed: thirteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 45 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, history persistence/dedup/outage, unload")
         finally:
             await hass.async_stop(force=True)
 

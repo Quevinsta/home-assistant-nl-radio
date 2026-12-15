@@ -8,79 +8,79 @@
           "all_stations": "Add all radio stations"
         },
         "sections": {
-          "group_100nl": {
+          "100% NL": {
             "name": "100% NL",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_bnr": {
+          "BNR": {
             "name": "BNR",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_joe": {
+          "JOE": {
             "name": "JOE",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_kink": {
+          "KINK": {
             "name": "KINK",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_npo": {
+          "NPO": {
             "name": "NPO",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_qmusic": {
+          "Qmusic": {
             "name": "Qmusic",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_538": {
+          "Radio 538": {
             "name": "Radio 538",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_radio10": {
+          "Radio 10": {
             "name": "Radio 10",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_noordzee": {
+          "Radio Noordzee": {
             "name": "Radio Noordzee",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_veronica": {
+          "Radio Veronica": {
             "name": "Radio Veronica",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_sky": {
+          "Sky Radio": {
             "name": "Sky Radio",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_slam": {
+          "SLAM!": {
             "name": "SLAM!",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_sublime": {
+          "Sublime": {
             "name": "Sublime",
             "data": {
               "stations": "Radio stations"
@@ -95,79 +95,79 @@
           "all_stations": "Add all radio stations"
         },
         "sections": {
-          "group_100nl": {
+          "100% NL": {
             "name": "100% NL",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_bnr": {
+          "BNR": {
             "name": "BNR",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_joe": {
+          "JOE": {
             "name": "JOE",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_kink": {
+          "KINK": {
             "name": "KINK",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_npo": {
+          "NPO": {
             "name": "NPO",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_qmusic": {
+          "Qmusic": {
             "name": "Qmusic",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_538": {
+          "Radio 538": {
             "name": "Radio 538",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_radio10": {
+          "Radio 10": {
             "name": "Radio 10",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_noordzee": {
+          "Radio Noordzee": {
             "name": "Radio Noordzee",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_veronica": {
+          "Radio Veronica": {
             "name": "Radio Veronica",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_sky": {
+          "Sky Radio": {
             "name": "Sky Radio",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_slam": {
+          "SLAM!": {
             "name": "SLAM!",
             "data": {
               "stations": "Radio stations"
             }
           },
-          "group_sublime": {
+          "Sublime": {
             "name": "Sublime",
             "data": {
               "stations": "Radio stations"
@@ -207,6 +207,9 @@
       },
       "stream_url": {
         "name": "Stream URL"
+      },
+      "recent_tracks": {
+        "name": "Recently played tracks"
       }
     },
     "binary_sensor": {

@@ -12,7 +12,10 @@ from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAME
 CONF_ALL_STATIONS = "all_stations"
 
 # The group order is independent of the stored catalogue order and station IDs.
-GROUPS = {f"group_{brand}": brand for brand in BRAND_NAMES}
+# Use official display names as transient section keys, so even if the
+# frontend cannot translate expandable sections it shows "100% NL", not
+# technical group IDs. The saved config entry still stores station IDs only.
+GROUPS = {label: brand for brand, label in BRAND_NAMES.items()}
 
 
 def group_stations(brand):
