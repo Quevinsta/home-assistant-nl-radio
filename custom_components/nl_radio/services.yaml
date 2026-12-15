@@ -1,0 +1,177 @@
+play_station:
+  fields:
+    station:
+      required: true
+      selector:
+        select:
+          options:
+          - value: 100nl_100pnl
+            label: 100% NL
+          - value: 100nl_web03
+            label: 100% NL 70s & 80s
+          - value: 100nl_web04
+            label: 100% NL 90s & 00s
+          - value: 100nl_web01
+            label: 100% NL Feest
+          - value: 100nl_web02
+            label: 100% NL Non-stop
+          - value: radio_538_90s_hits
+            label: 538 90's
+          - value: radio_538_dance_department
+            label: 538 Dance Department
+          - value: radio_538_greatest_hits
+            label: 538 Greatest Hits
+          - value: radio_538_hitzone
+            label: 538 Hitzone
+          - value: radio_538_ibiza
+            label: 538 Ibiza
+          - value: radio_538_non_stop
+            label: 538 Non-Stop
+          - value: radio_538_ochtendshow
+            label: 538 Ochtendshow
+          - value: radio_538_party
+            label: 538 Party
+          - value: radio_538_tomorrowland
+            label: 538 Tomorrowland
+          - value: radio_538_top_50
+            label: 538 Top 50
+          - value: radio_538_zomer
+            label: 538 Zomer
+          - value: bnr_business_beats
+            label: BNR Business Beats
+          - value: bnr_nieuwsradio
+            label: BNR Nieuwsradio
+          - value: joe
+            label: JOE
+          - value: joe_nonstop
+            label: JOE Non-Stop
+          - value: kink
+            label: KINK
+          - value: kink_80s
+            label: KINK 80s
+          - value: kink_90s
+            label: KINK 90s
+          - value: kink_distortion
+            label: KINK Distortion
+          - value: npo_3fm
+            label: NPO 3FM
+          - value: npo_blend
+            label: NPO Blend
+          - value: npo_funx
+            label: NPO FunX
+          - value: npo_klassiek
+            label: NPO Klassiek
+          - value: npo_radio1
+            label: NPO Radio 1
+          - value: npo_radio2
+            label: NPO Radio 2
+          - value: npo_radio5
+            label: NPO Radio 5
+          - value: qmusic
+            label: Qmusic
+          - value: qmusic_10s
+            label: Qmusic 10s
+          - value: qmusic_90s_00s
+            label: Qmusic 90s & 00s
+          - value: qmusic_easy
+            label: Qmusic Easy
+          - value: qmusic_energy
+            label: Qmusic Energy
+          - value: qmusic_foute_uur
+            label: Qmusic Foute Uur
+          - value: qmusic_limburg
+            label: Qmusic Limburg
+          - value: qmusic_non_stop
+            label: Qmusic Non-stop
+          - value: qmusic_thema
+            label: Qmusic Thema (Christmas)
+          - value: qmusic_top_40
+            label: Qmusic Top 40
+          - value: radio_10
+            label: Radio 10
+          - value: radio_10_60s_en_70s_hits
+            label: Radio 10 60's & 70's Hits
+          - value: radio_10_80s_hits
+            label: Radio 10 80's Hits
+          - value: radio_10_90s_hits
+            label: Radio 10 90's Hits
+          - value: radio_10_disco_classics
+            label: Radio 10 Disco Classics
+          - value: radio_10_non_stop
+            label: Radio 10 Non-Stop
+          - value: radio_10_soul_jazz
+            label: Radio 10 Soul & Jazz
+          - value: radio_10_top_4000
+            label: Radio 10 Top 4000
+          - value: radio_538
+            label: Radio 538
+          - value: radio_noordzee
+            label: Radio Noordzee
+          - value: veronica_veronica
+            label: Radio Veronica
+          - value: sky_radio
+            label: Sky Radio
+          - value: sky_radio_00s_and_10s_hits
+            label: Sky Radio 00's & 10's
+          - value: sky_radio_80s_hits
+            label: Sky Radio 80's Hits
+          - value: sky_radio_kerst
+            label: Sky Radio Christmas
+          - value: sky_radio_hits
+            label: Sky Radio Hits
+          - value: sky_radio_love_songs
+            label: Sky Radio Love Songs
+          - value: sky_radio_non_stop
+            label: Sky Radio Non-Stop
+          - value: sky_radio_smooth_hits
+            label: Sky Radio Smooth Hits
+          - value: sky_radio_summer_hits
+            label: Sky Radio Summer Hits
+          - value: sky_radio_top_1000
+            label: Sky Radio Top 1000
+          - value: slam_slam
+            label: SLAM!
+          - value: slam_web15
+            label: SLAM! 00s
+          - value: slam_web14
+            label: SLAM! 10s
+          - value: slam_web08
+            label: SLAM! 90s
+          - value: slam_web16
+            label: SLAM! Housuh in de Pauzuh
+          - value: slam_web09
+            label: SLAM! Juize
+          - value: slam_web13
+            label: SLAM! MixMarathon
+          - value: slam_web10
+            label: SLAM! Non-stop
+          - value: slam_web12
+            label: SLAM! The Boom Room
+          - value: slam_web11
+            label: SLAM! WKNDMX
+          - value: sublime_sublime
+            label: Sublime
+          - value: sublime_web21
+            label: Sublime Jazz
+          - value: sublime_web20
+            label: Sublime R&B 90s & 00s
+          - value: sublime_web22
+            label: Sublime Soul Classics
+          - value: sublime_web23
+            label: Sublime Sunday Chill
+          - value: veronica_dab01
+            label: Veronica 80s
+          - value: veronica_dab02
+            label: Veronica Non-Stop
+          - value: veronica_web07
+            label: Veronica Rock Radio
+          - value: veronica_web06
+            label: Veronica Top 3000
+          mode: dropdown
+          multiple: false
+    media_player:
+      required: true
+      selector:
+        entity:
+          filter:
+          - domain: media_player

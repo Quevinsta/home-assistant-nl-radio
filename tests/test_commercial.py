@@ -47,6 +47,13 @@ class Parse(unittest.TestCase):
         for raw in (xml("WRONG"), b"<x/>", b"<", b'<!DOCTYPE x [<!ENTITY a "bad">]><nowplaying-info-list/>'):
             with self.assertRaises(api.MetadataError):
                 c.parse_triton(raw, "R", NOW)
+    def test_no_duration_is_last_reported_only(self):
+        raw = xml("BNR_BUSINESS_BEATS").replace(b'<property name="cue_time_duration">213000</property>', b'')
+        track = c.parse_triton(raw, "BNR_BUSINESS_BEATS", NOW)
+        self.assertEqual(track.label, "Artist – Title & More")
+        self.assertIsNone(track.duration)
+        self.assertFalse(track.is_current(NOW))
+
     def test_empty(self):
         self.assertEqual(c.parse_triton(b"<nowplaying-info-list/>", "R", NOW), c.EMPTY)
         self.assertEqual(c.parse_qmusic({"played_tracks":[]}, NOW), c.EMPTY)
@@ -71,6 +78,29 @@ class Parse(unittest.TestCase):
 
 
 class HTTP(unittest.IsolatedAsyncioTestCase):
+    async def test_joe_routes(self):
+        chosen = tuple(s for s in STATIONS if s.brand == "joe")
+        requests = []
+        async def handler(request):
+            requests.append((request.path, request.query["_station_id"]))
+            return web.json_response(qpayload())
+        app = web.Application()
+        app.router.add_get("/main", handler)
+        app.router.add_get("/nonstop", handler)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        try:
+            site = web.TCPSite(runner, "127.0.0.1", 0)
+            await site.start()
+            base = f"http://127.0.0.1:{runner.addresses[0][1]}"
+            with patch.object(c, "JOE_URLS", {"joe_nl":base+"/main","joe_nl_nonstop":base+"/nonstop"}):
+                async with ClientSession() as session:
+                    tracks = await api.RadioClient(session, chosen).fetch()
+                    self.assertEqual(set(tracks), {s.id for s in chosen})
+                    self.assertCountEqual(requests, [("/main","joe_nl"),("/nonstop","joe_nl_nonstop")])
+        finally:
+            await runner.cleanup()
+
     async def test_selected_only_and_partial_outage(self):
         requests = []
         failing = {TALPA[1].key}

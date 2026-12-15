@@ -38,6 +38,20 @@ def qmusic(key, name, source, stream):
     return Station(key, name, "qmusic", "qmusic", source, stream,
                    "https://qmusic.nl/", "Qmusic")
 
+def triton(brand, key, name, mount, website, broadcaster):
+    return Station(key, name, "triton", brand, mount,
+                   f"https://playerservices.streamtheworld.com/api/livestream-redirect/{mount}.mp3",
+                   website, broadcaster)
+
+
+# Radio-family display names shared by config flow and Media Browser.
+BRAND_NAMES = {
+    "100nl": "100% NL", "bnr": "BNR", "joe": "JOE", "kink": "KINK",
+    "npo": "NPO", "qmusic": "Qmusic", "538": "Radio 538", "radio10": "Radio 10",
+    "noordzee": "Radio Noordzee", "veronica": "Radio Veronica", "sky": "Sky Radio",
+    "slam": "SLAM!", "sublime": "Sublime",
+}
+
 STATIONS = (
     *mediahuis("veronica", "stream.radioveronica.nl", "https://www.radioveronica.nl/", (
         ("veronica", "Radio Veronica"), ("dab02", "Veronica Non-Stop"),
@@ -141,6 +155,27 @@ STATIONS = (
            'https://audio-streaming.qmusic.nl/Qmusic_nl_nonstop.mp3'),
     qmusic('qmusic_top_40', 'Qmusic Top 40', 'qnl_top40',
            'https://audio-streaming.qmusic.nl/Qmusic_nl_top40.mp3'),
+    Station("joe", "JOE", "joe", "joe", "joe_nl",
+            "https://audio-streaming.joe.nl/Joe_nl.mp3", "https://joe.nl/", "JOE"),
+    Station("joe_nonstop", "JOE Non-Stop", "joe", "joe", "joe_nl_nonstop",
+            "https://audio-streaming.joe.nl/Joe_nl_nonstop.mp3", "https://joe.nl/", "JOE"),
+    triton("kink", "kink", "KINK", "KINK", "https://kink.nl/", "KINK"),
+    triton("kink", "kink_80s", "KINK 80s", "KINK_DNA", "https://kink.nl/", "KINK"),
+    triton("kink", "kink_90s", "KINK 90s", "KINK_90S", "https://kink.nl/", "KINK"),
+    triton("kink", "kink_distortion", "KINK Distortion", "KINK_DISTORTION", "https://kink.nl/", "KINK"),
+    Station("sublime_sublime", "Sublime", "mediahuis", "sublime", "sublime",
+            "https://playerservices.streamtheworld.com/api/livestream-redirect/SUBLIME.mp3",
+            "https://sublime.nl/", "Mediahuis Radio"),
+    *tuple(Station(f"sublime_{key}", name, "mediahuis", "sublime", key,
+                   f"https://stream.sublime.nl/{key}_mp3", "https://sublime.nl/", "Mediahuis Radio")
+           for key, name in (("web21", "Sublime Jazz"), ("web20", "Sublime R&B 90s & 00s"),
+                             ("web22", "Sublime Soul Classics"), ("web23", "Sublime Sunday Chill"))),
+    triton("noordzee", "radio_noordzee", "Radio Noordzee", "TLPSTR17",
+           "https://www.radionoordzee.nl/", "Radio Noordzee"),
+    triton("bnr", "bnr_nieuwsradio", "BNR Nieuwsradio", "BNR_NIEUWSRADIO",
+           "https://www.bnr.nl/", "BNR"),
+    triton("bnr", "bnr_business_beats", "BNR Business Beats", "BNR_BUSINESS_BEATS",
+           "https://www.bnr.nl/", "BNR"),
 )
 STATION_BY_ID = {s.id: s for s in STATIONS}
 DEFAULT_STATIONS = tuple(s.id for s in STATIONS if s.brand == "veronica")

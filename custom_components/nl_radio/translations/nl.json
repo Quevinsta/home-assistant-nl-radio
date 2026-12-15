@@ -3,18 +3,176 @@
     "step": {
       "user": {
         "title": "NL Radio",
-        "description": "Vink de gewenste zenders aan. De vijf Veronica-zenders zijn standaard geselecteerd. Zet 'Alle radiozenders toevoegen' aan om bij het opslaan alle beschikbare zenders te selecteren, ongeacht de vinkjes.",
+        "description": "Open een radiofamilie en vink de gewenste zenders aan. Huidige selectie: {selected_count} van {total_count}. Zet Alle radiozenders toevoegen aan om bij het opslaan alle zenders te selecteren. De vijf Veronica-zenders zijn standaard geselecteerd.",
         "data": {
-          "stations": "Radiozenders",
           "all_stations": "Alle radiozenders toevoegen"
+        },
+        "sections": {
+          "group_100nl": {
+            "name": "100% NL",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_bnr": {
+            "name": "BNR",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_joe": {
+            "name": "JOE",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_kink": {
+            "name": "KINK",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_npo": {
+            "name": "NPO",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_qmusic": {
+            "name": "Qmusic",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_538": {
+            "name": "Radio 538",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_radio10": {
+            "name": "Radio 10",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_noordzee": {
+            "name": "Radio Noordzee",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_veronica": {
+            "name": "Radio Veronica",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_sky": {
+            "name": "Sky Radio",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_slam": {
+            "name": "SLAM!",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_sublime": {
+            "name": "Sublime",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          }
         }
       },
       "reconfigure": {
         "title": "NL Radio",
-        "description": "Vink de gewenste zenders aan of uit. Je huidige selectie blijft behouden totdat je opslaat. Zet 'Alle radiozenders toevoegen' aan om bij het opslaan alle beschikbare zenders te selecteren, ongeacht de vinkjes.",
+        "description": "Open een radiofamilie en vink de gewenste zenders aan. Huidige selectie: {selected_count} van {total_count}. Zet Alle radiozenders toevoegen aan om bij het opslaan alle zenders te selecteren.",
         "data": {
-          "stations": "Radiozenders",
           "all_stations": "Alle radiozenders toevoegen"
+        },
+        "sections": {
+          "group_100nl": {
+            "name": "100% NL",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_bnr": {
+            "name": "BNR",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_joe": {
+            "name": "JOE",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_kink": {
+            "name": "KINK",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_npo": {
+            "name": "NPO",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_qmusic": {
+            "name": "Qmusic",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_538": {
+            "name": "Radio 538",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_radio10": {
+            "name": "Radio 10",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_noordzee": {
+            "name": "Radio Noordzee",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_veronica": {
+            "name": "Radio Veronica",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_sky": {
+            "name": "Sky Radio",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_slam": {
+            "name": "SLAM!",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          },
+          "group_sublime": {
+            "name": "Sublime",
+            "data": {
+              "stations": "Radiozenders"
+            }
+          }
         }
       }
     },
@@ -55,6 +213,30 @@
       "current_metadata": {
         "name": "Actuele nummerinformatie"
       }
+    }
+  },
+  "services": {
+    "play_station": {
+      "name": "Radiozender afspelen",
+      "description": "Speel een geselecteerde radiozender af op een mediaspeler.",
+      "fields": {
+        "station": {
+          "name": "Radiozender",
+          "description": "Kies een zender die in NL Radio is ingesteld."
+        },
+        "media_player": {
+          "name": "Mediaspeler",
+          "description": "Kies een mediaspeler die directe radiostreams ondersteunt."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "station_not_selected": {
+      "message": "Deze radiozender is niet geselecteerd in NL Radio."
+    },
+    "invalid_player": {
+      "message": "Kies een geldige mediaspeler."
     }
   }
 }

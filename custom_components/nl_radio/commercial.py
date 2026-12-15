@@ -13,6 +13,8 @@ from .api import GRACE, MAX_BYTES, MetadataError, Track, clean_text, parse_time
 
 TRITON_URL = "https://np.tritondigital.com/public/nowplaying"
 QMUSIC_URL = "https://api.qmusic.nl/2.0/tracks/plays"
+JOE_URLS = {"joe_nl": "https://api.joe.nl/2.0/tracks/plays",
+            "joe_nl_nonstop": "https://api-nonstop.joe.nl/2.0/tracks/plays"}
 EMPTY = Track(None, None, None, None, None)
 
 
@@ -146,7 +148,8 @@ class TalpaProvider(CommercialProvider):
 
 class QmusicProvider(CommercialProvider):
     async def fetch_station(self, station):
-        data = await self.read(QMUSIC_URL, {"limit": 2, "_station_id": station.key},
+        url = JOE_URLS.get(station.key, QMUSIC_URL)
+        data = await self.read(url, {"limit": 2, "_station_id": station.key},
                                {"application/json"})
         try:
             return parse_qmusic(json.loads(data), datetime.now(timezone.utc))

@@ -1,14 +1,54 @@
-"""Configure a single entry with an explicit station selection."""
+"""Configure a single entry using collapsible radio-family sections."""
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigFlow
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import BooleanSelector, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import MetadataError, RadioClient
-from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, selected_stations
+from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations
 
 CONF_ALL_STATIONS = "all_stations"
+
+# The group order is independent of the stored catalogue order and station IDs.
+GROUPS = {f"group_{brand}": brand for brand in BRAND_NAMES}
+
+
+def group_stations(brand):
+    return tuple(s for s in STATIONS if s.brand == brand)
+
+
+def selection_schema(default, all_stations=False):
+    """Render a compact form; every radio-family section starts collapsed."""
+    selected = set(default)
+    fields = {vol.Required(CONF_ALL_STATIONS, default=all_stations): BooleanSelector()}
+    for group, brand in GROUPS.items():
+        stations = group_stations(brand)
+        checked = [s.id for s in stations if s.id in selected]
+        fields[vol.Required(group)] = section(vol.Schema({
+            vol.Required(CONF_STATIONS, default=checked): SelectSelector(SelectSelectorConfig(
+                options=[{"value": s.id, "label": s.name} for s in stations],
+                multiple=True, mode=SelectSelectorMode.LIST,
+            )),
+        }), {"collapsed": True})
+    return vol.Schema(fields)
+
+
+def read_selection(user_input):
+    """Flatten the groups and reject IDs submitted for the wrong radio family."""
+    result = []
+    for group, brand in GROUPS.items():
+        value = user_input.get(group)
+        if not isinstance(value, dict):
+            raise ValueError("Missing or invalid station group")
+        ids = value.get(CONF_STATIONS)
+        allowed = {s.id for s in group_stations(brand)}
+        if not isinstance(ids, list) or any(not isinstance(i, str) or i not in allowed for i in ids):
+            raise ValueError("Invalid group selection")
+        result.extend(ids)
+    return result
+
 
 class NLRadioConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -21,35 +61,32 @@ class NLRadioConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(self, user_input=None):
         return await self._stations_step("reconfigure", user_input)
 
-    async def _stations_step(self, step_id, user_input):
+    async def _stations_step(self, step_id, user_input=None):
         entry = self._get_reconfigure_entry() if step_id == "reconfigure" else None
         default = list(entry.data[CONF_STATIONS]) if entry else list(DEFAULT_STATIONS)
         errors = {}
         all_stations = False
         if user_input is not None:
             all_stations = user_input.get(CONF_ALL_STATIONS, False)
-            default = user_input.get(CONF_STATIONS, default)
-            selection = [s.id for s in STATIONS] if all_stations else default
             try:
+                default = read_selection(user_input)
+                selection = [s.id for s in STATIONS] if all_stations else default
                 stations = selected_stations(selection)
             except ValueError:
-                errors[CONF_STATIONS] = "invalid_stations"
-                default = [s.id for s in STATIONS if s.id in default] if isinstance(default, list) else []
+                errors["base"] = "invalid_stations"
             else:
                 try:
                     await RadioClient(async_get_clientsession(self.hass), stations).fetch()
                 except MetadataError:
                     errors["base"] = "cannot_connect"
                 else:
+                    # Store the same flat list as in every previous beta.
                     data = {CONF_STATIONS: [s.id for s in stations]}
                     if entry:
                         return self.async_update_reload_and_abort(entry, data_updates=data)
                     return self.async_create_entry(title="NL Radio", data=data)
-        selector = SelectSelector(SelectSelectorConfig(
-            options=[{"value": s.id, "label": s.name} for s in STATIONS],
-            multiple=True, mode=SelectSelectorMode.LIST,
-        ))
-        return self.async_show_form(step_id=step_id, data_schema=vol.Schema({
-            vol.Required(CONF_ALL_STATIONS, default=all_stations): BooleanSelector(),
-            vol.Required(CONF_STATIONS, default=default): selector,
-        }), errors=errors)
+        return self.async_show_form(
+            step_id=step_id, data_schema=selection_schema(default, all_stations),
+            errors=errors,
+            description_placeholders={"selected_count": str(len(default)), "total_count": str(len(STATIONS))},
+        )

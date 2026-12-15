@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-beta.5 — 2026-12-15
+
+- 14 extra zenders: JOE (2), KINK (4), Sublime (5), Radio Noordzee (1), BNR (2). Totaal 81 zenders en maximaal 648 entiteiten.
+- Native Media Browser per radiofamilie; uitsluitend geselecteerde stations.
+- Actie `nl_radio.play_station` voor bestaande mediaspelers, zonder audioserver.
+
+- Dertien standaard ingeklapte radiofamilies bij installatie en opnieuw configureren; per groep afzonderlijke selectievakjes.
+- Schakelaar voor alle zenders blijft bovenaan. Bestaande stationselecties, configuratieformaat en entiteits-ID’s blijven behouden.
+- Nederlandstalige en Engelstalige groepslabels en selectie-instructies.
+
 ## 0.1.0-beta.4 — 2026-12-15
 
 - 40 zenders toegevoegd: Radio 538 (12), Radio 10 (8), Sky Radio (10) en Qmusic (10), inclusief themakanalen.

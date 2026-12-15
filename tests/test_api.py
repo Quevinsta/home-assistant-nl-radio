@@ -63,10 +63,10 @@ class TestMetadata(unittest.TestCase):
         for url in ("https://evil.example/a", "https://cdn-metadata.mediahuisradio.nl@evil.example/x", "https://cdn-metadata.mediahuisradio.nl:123/x"):
             self.assertIsNone(api.cover_url(url))
     def test_streams_and_ids(self):
-        self.assertEqual(len(STATIONS), 67)
-        self.assertEqual(len({s.stream_url for s in STATIONS}), 67)
-        self.assertEqual(len({s.id for s in STATIONS}), 67)
-        self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam", "npo", "538", "radio10", "sky", "qmusic"})
+        self.assertEqual(len(STATIONS), 81)
+        self.assertEqual(len({s.stream_url for s in STATIONS}), 81)
+        self.assertEqual(len({s.id for s in STATIONS}), 81)
+        self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam", "npo", "538", "radio10", "sky", "qmusic", "sublime", "joe", "kink", "bnr", "noordzee"})
     def test_select_subset(self):
         chosen = selected_stations(["slam_slam", "100nl_web03"])
         self.assertEqual({s.id for s in chosen}, {"slam_slam", "100nl_web03"})
@@ -108,9 +108,9 @@ class TestHttp(unittest.IsolatedAsyncioTestCase):
     def client(self, stations=MEDIAHUIS):
         return api.RadioClient(self.session, stations)
     async def test_http(self):
-        self.assertEqual(len(await self.client().fetch()), 20)
-        self.assertEqual(len(self.requests), 3)
-        self.assertEqual(set(x[0] for x in self.requests), {"veronica","slam","100nl"})
+        self.assertEqual(len(await self.client().fetch()), 25)
+        self.assertEqual(len(self.requests), 4)
+        self.assertEqual(set(x[0] for x in self.requests), {"veronica","slam","100nl","sublime"})
     async def test_selected_only(self):
         chosen=selected_stations(["slam_slam","veronica_dab01","veronica_web07"])
         self.assertEqual(len(await self.client(chosen).fetch()), 3)
@@ -119,12 +119,12 @@ class TestHttp(unittest.IsolatedAsyncioTestCase):
         self.failure={"slam"}
         client=self.client()
         data=await client.fetch()
-        self.assertEqual(len(data),10)
+        self.assertEqual(len(data),15)
         self.assertFalse(any(k.startswith("slam_") for k in data))
         self.failure.clear()
-        self.assertEqual(len(await client.fetch()),20)
+        self.assertEqual(len(await client.fetch()),25)
     async def test_http_error(self):
-        self.failure={"slam","veronica","100nl"}
+        self.failure={"slam","veronica","100nl","sublime"}
         with self.assertRaises(api.MetadataError): await self.client().fetch()
     async def test_html(self):
         self.response = web.Response(text="<html>bad</html>", content_type="text/html")

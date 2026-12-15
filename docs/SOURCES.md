@@ -47,3 +47,13 @@ Metadata: `https://np.tritondigital.com/public/nowplaying?mountName=<mount>&numb
 ## Qmusic (bèta 4)
 
 De officiële openbare catalogus `https://api.qmusic.nl/2.0/channels` gaf tien kanalen met MP3-bronnen op audio-streaming.qmusic.nl. Alle tien streams gaven HTTP 200 audio/mpeg via HEAD. `https://api.qmusic.nl/2.0/tracks/plays?limit=2&_station_id=<station>` gaf voor alle tien JSON-playlists met artiest, titel, starttijd met tijdzone, duur in seconden en thumbnail. Relatieve thumbnails worden gekoppeld aan de CDN-host van de officiële website (cdn-radio.dpgmedia.net). Qmusic Thema is een wisselend seizoenskanaal (Christmas tijdens verificatie); de ID blijft gelijk. De interface is niet contractueel gegarandeerd voor derden.
+
+## Aanvullende zenders (bèta 5)
+
+- **JOE**: officiële catalogus `https://api.joe.nl/2.0/channels` geeft twee stations, JOE en JOE Non-Stop, met MP3-bronnen op audio-streaming.joe.nl. Playlist: `https://api.joe.nl/2.0/tracks/plays?limit=2&_station_id=joe_nl` en `https://api-nonstop.joe.nl/2.0/tracks/plays?limit=2&_station_id=joe_nl_nonstop`; schema gelijk aan Qmusic, inclusief duur en artwork. Beide HEAD-verzoeken HTTP 200 audio/mpeg.
+- **Sublime**: Mediahuis themeChannel-catalogus met brand sublime bevat vijf stations: sublime, web21, web20, web22, web23. Metadata via bestaande nowplaying/multiple-interface; alle vijf leverden artwork en speelduur. Streams: hoofdstation SUBLIME bij StreamTheWorld en vier themakanalen op `https://stream.sublime.nl/<key>_mp3`. Zie ook het webradioregister van het Commissariaat voor de Media: https://www.cvdm.nl/registers/register-commerci%C3%ABle-media-instellingen-webradio/. Alle vijf redirecten naar StreamTheWorld.
+- **KINK**: officiële website https://kink.nl/ en zenderinformatie; mounts KINK, KINK_DNA (80s), KINK_90S, KINK_DISTORTION. Vier MP3-redirects geverifieerd; Triton nowplaying-feed levert muziekmetadata. KINK vermeldt dat de streams niet-commercieel gebruikt mogen worden.
+- **Radio Noordzee**: https://www.radionoordzee.nl/radio-luisteren publiceert de MP3-stream TLPSTR17. Streamredirect en Triton-trackrecords geverifieerd.
+- **BNR**: BNR_NIEUWSRADIO en BNR_BUSINESS_BEATS geverifieerd via StreamTheWorld MP3-redirects en Triton-feed. De hoofdwebsite was niet toegankelijk voor de testclient; stream-ID's werden ook in openbare radiolijsten gevonden. Nieuwsradio gaf een lege trackfeed; Business Beats geeft artiest/titel/start maar geen duur. Geen fictieve speelduur of actuele muziekstatus. Beide kunnen als stream worden geselecteerd.
+
+Alle 14 metadata-interfaces leverden een response via de adapters; 12 hadden actuele muziekmetadata. Geen audio opgenomen. Geen artwork uit Triton.

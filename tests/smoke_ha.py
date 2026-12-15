@@ -25,7 +25,15 @@ async def main():
         hass.config.skip_pip = True
         sys.path.insert(0,tmp)
         try:
-            await bootstrap.async_from_config_dict({"homeassistant": {}}, hass)
+            # Restricted test containers may forbid interface enumeration.
+            # Stub only the host network enumeration, not HA's HTTP/media components.
+            import ifaddr
+            loopback = ifaddr.Adapter("lo", "lo", [ifaddr.IP("127.0.0.1", 8, "lo")])
+            with patch("ifaddr.get_adapters", return_value=[loopback]):
+                await bootstrap.async_from_config_dict({"homeassistant": {}, "http": {
+                    "server_port": 18123, "server_host": "127.0.0.1"},
+                    "media_source": {}, "media_player": {}}, hass)
+            assert {"media_player", "media_source"} <= set(hass.config.components)
             from custom_components.nl_radio.api import Track, MediahuisProvider, MetadataError
             from custom_components.nl_radio.npo import NPOProvider
             from custom_components.nl_radio.commercial import TalpaProvider, QmusicProvider
@@ -44,45 +52,87 @@ async def main():
             def ids(entry):
                 return [e.entity_id for e in er.async_get(hass).entities.get_entries_for_config_entry_id(entry.entry_id)]
 
+            def form_data(expected, all_stations=False):
+                return {"all_stations": all_stations, **{
+                    group: {"stations": [s.id for s in STATIONS if s.brand == brand and s.id in expected]}
+                    for group, brand in config_flow.GROUPS.items()
+                }}
+
             def check_form(form, expected):
-                schema = form["data_schema"].schema
-                selectors = {str(k.schema): v for k,v in schema.items()}
-                defaults = {str(k.schema): k.default() for k in schema}
-                assert selectors["stations"].serialize()["selector"]["select"]["mode"] == "list"
-                assert selectors["stations"].serialize()["selector"]["select"]["multiple"] is True
-                assert len(selectors["stations"].serialize()["selector"]["select"]["options"]) == len(STATIONS)
-                assert selectors["all_stations"].serialize() == {"selector": {"boolean": {}}}
-                assert defaults["stations"] == expected, defaults
-                return defaults
+                import voluptuous_serialize
+                from homeassistant.helpers import config_validation as cv
+                schema = form["data_schema"]
+                fields = voluptuous_serialize.convert(schema, custom_serializer=cv.custom_serializer)
+                by_name = {f["name"]: f for f in fields}
+                assert len(by_name) == len(config_flow.GROUPS) + 1
+                assert by_name["all_stations"]["selector"] == {"boolean": {}}
+                defaults = []
+                option_ids = []
+                for group, brand in config_flow.GROUPS.items():
+                    field = by_name[group]
+                    assert field["type"] == "expandable" and not field["expanded"], field
+                    sub = field["schema"][0]
+                    selector = sub["selector"]["select"]
+                    assert selector["mode"] == "list" and selector["multiple"] is True
+                    ids = [option["value"] for option in selector["options"]]
+                    assert ids == [s.id for s in STATIONS if s.brand == brand]
+                    option_ids.extend(ids)
+                    defaults.extend(sub["default"])
+                assert set(option_ids) == {s.id for s in STATIONS}
+                assert len(option_ids) == len(STATIONS)
+                assert set(defaults) == set(expected), defaults
+                assert schema(form_data(expected))
+                return {"all_stations": by_name["all_stations"]["default"]}
 
             with patch.object(MediahuisProvider, "fetch", fake_fetch), patch.object(NPOProvider, "fetch", fake_fetch), patch.object(TalpaProvider, "fetch", fake_fetch), patch.object(QmusicProvider, "fetch", fake_fetch):
                 failed.update(s.brand for s in STATIONS)
                 flow = await hass.config_entries.flow.async_init("nl_radio", context={"source": "user"})
                 assert flow["type"] == FlowResultType.FORM
                 assert check_form(flow, list(DEFAULT_STATIONS))["all_stations"] is False
-                empty = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":False,"stations":[]})
-                assert empty["errors"]["stations"] == "invalid_stations", empty
+                empty = await hass.config_entries.flow.async_configure(flow["flow_id"], form_data([]))
+                assert empty["errors"]["base"] == "invalid_stations", empty
                 check_form(empty, [])
-                all_failed = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":True,"stations":[]})
+                all_failed = await hass.config_entries.flow.async_configure(flow["flow_id"], form_data([], True))
                 assert all_failed["errors"]["base"] == "cannot_connect", all_failed
                 assert check_form(all_failed, [])["all_stations"] is True
-                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":False,"stations":list(DEFAULT_STATIONS)})
+                result = await hass.config_entries.flow.async_configure(flow["flow_id"], form_data(DEFAULT_STATIONS))
                 assert result["errors"]["base"] == "cannot_connect", result
+                subset = [DEFAULT_STATIONS[0], "qmusic", "radio_538", "npo_radio2"]
+                mixed = await hass.config_entries.flow.async_configure(flow["flow_id"], form_data(subset))
+                assert mixed["errors"]["base"] == "cannot_connect"
+                check_form(mixed, subset)
                 failed.clear()
-                result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"all_stations":False,"stations":list(DEFAULT_STATIONS)})
+                result = await hass.config_entries.flow.async_configure(flow["flow_id"], form_data(DEFAULT_STATIONS))
                 assert result["type"] == FlowResultType.CREATE_ENTRY, result
                 await hass.async_block_till_done()
                 entry=result["result"]
                 initial=ids(entry)
                 assert len(initial)==40,initial
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5
+                from homeassistant.components import media_source
+                from homeassistant.exceptions import ServiceValidationError
+                source = await media_source.async_browse_media(hass, "media-source://nl_radio")
+                assert [x.title for x in source.children] == ["Radio Veronica"]
+                try:
+                    await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")
+                except media_source.Unresolvable:
+                    pass
+                else:
+                    raise AssertionError("Unselected station was still playable")
+                try:
+                    await hass.services.async_call("nl_radio", "play_station",
+                        {"station": "joe", "media_player": "media_player.test"}, blocking=True)
+                except ServiceValidationError:
+                    pass
+                else:
+                    raise AssertionError("Unselected station was accepted by action")
                 duplicate=await hass.config_entries.flow.async_init("nl_radio", context={"source":"user"})
                 assert duplicate["type"]==FlowResultType.ABORT
                 # Add all stations through the HA reconfigure flow.
                 reconfig=await hass.config_entries.flow.async_init("nl_radio",context={"source":"reconfigure","entry_id":entry.entry_id})
                 assert reconfig["type"]==FlowResultType.FORM,reconfig
                 assert check_form(reconfig, list(DEFAULT_STATIONS))["all_stations"] is False
-                result=await hass.config_entries.flow.async_configure(reconfig["flow_id"],{"all_stations":True,"stations":[]})
+                result=await hass.config_entries.flow.async_configure(reconfig["flow_id"],form_data([], True))
                 assert result["type"]==FlowResultType.ABORT and result["reason"]=="reconfigure_successful",result
                 await hass.async_block_till_done()
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
@@ -90,6 +140,33 @@ async def main():
                 assert len(all_ids)==len(STATIONS)*8,len(all_ids)
                 assert set(initial)<=set(all_ids)
                 assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)
+                # Reconfigure with all stations selected: every subgroup remembers its state.
+                reconfig = await hass.config_entries.flow.async_init("nl_radio", context={"source": "reconfigure", "entry_id": entry.entry_id})
+                check_form(reconfig, [s.id for s in STATIONS])
+                # Browse configured stations through HA's real media-source registration.
+                source = await media_source.async_browse_media(hass, "media-source://nl_radio")
+                assert len(source.children) == len(config_flow.GROUPS)
+                family = await media_source.async_browse_media(hass, "media-source://nl_radio/brand/joe")
+                assert {x.title for x in family.children} == {"JOE", "JOE Non-Stop"}
+                item = await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")
+                assert item.url == "https://audio-streaming.joe.nl/Joe_nl.mp3"
+                assert item.mime_type == "audio/mpeg"
+                calls = []
+                async def fake_play(call):
+                    calls.append(dict(call.data))
+                # Synthetic target: capture the real action without playing actual audio.
+                hass.services.async_register("media_player", "play_media", fake_play)
+                await hass.services.async_call("nl_radio", "play_station",
+                    {"station": "joe", "media_player": "media_player.test"}, blocking=True)
+                assert calls == [{"entity_id":"media_player.test", "media_content_type":"music",
+                                  "media_content_id":item.url}], calls
+                try:
+                    await hass.services.async_call("nl_radio", "play_station",
+                        {"station": "joe", "media_player": "sensor.test"}, blocking=True)
+                except ServiceValidationError:
+                    pass
+                else:
+                    raise AssertionError("Invalid media player was accepted")
                 # One group outage (10 SLAM stations; stream URL sensors still available).
                 failed.add("slam")
                 await entry.runtime_data.async_refresh()
@@ -106,9 +183,15 @@ async def main():
                 await hass.async_block_till_done()
                 assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==0
                 assert await hass.config_entries.async_unload(entry.entry_id)
+                try:
+                    await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")
+                except media_source.Unresolvable:
+                    pass
+                else:
+                    raise AssertionError("Unloaded station was still playable")
                 await hass.async_block_till_done()
                 assert all(hass.states.get(i) is None or hass.states.get(i).state=="unavailable" for i in all_ids)
-            print("HA smoke passed: checkbox schema, all-stations shortcut, empty selection, 40 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, unload")
+            print("HA smoke passed: thirteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 40 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, unload")
         finally:
             await hass.async_stop(force=True)
 

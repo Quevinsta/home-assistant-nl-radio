@@ -116,9 +116,11 @@ class RadioClient:
         self.stations = stations
         from .npo import NPOProvider
         from .commercial import TalpaProvider, QmusicProvider
+        triton = TalpaProvider(session)
+        dpg = QmusicProvider(session)
         self.providers: dict[str, Provider] = {
             "mediahuis": MediahuisProvider(session), "npo": NPOProvider(session),
-            "talpa": TalpaProvider(session), "qmusic": QmusicProvider(session),
+            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg,
         }
 
     async def fetch(self) -> dict[str, Track]:

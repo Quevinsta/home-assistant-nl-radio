@@ -42,3 +42,16 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - HA Core 2025.12.5-smoketest: uitbreiding van 40 naar 536 entiteiten (67 stations) met behoud van bestaande ID's, all-stations shortcut, lege selectie, duplicate guard, gedeeltelijke/gehele uitval, herstel en unload. Synthetische gegevens.
 - Live via de nieuwe adapters: 30/30 Talpa- en 10/10 Qmusic-stations retourneerden metadataresponses; 28 Talpa en alle 10 Qmusic hadden actuele muziekinformatie. 538 Ochtendshow en Tomorrowland hadden bij deze momentopname geen actuele track. Alle tien Qmusic-stations leverden artwork; de Triton-bron levert geen cover.
 - Stream HEAD: 30 Talpa-redirects en 10 Qmusic HTTP 200 audio/mpeg. Niet getest: fysiek afspelen, langdurige belasting met alle stations tegelijk en Marketplace-weergave van het nieuwe logo.
+
+## Aanvullende tests voor v0.1.0-beta.5 (in ontwikkeling)
+
+- 47 unit- en verpakkingstests geslaagd.
+- HA Core 2025.12.5-smoketest: acht native inklapbare secties met volledig geserialiseerde formuliervelden, alle 67 station-ID's precies één keer, lege selectie, alles selecteren, gemengde selecties behouden bij fout, herconfiguratie naar 536 entiteiten met behoud van eerdere ID's, en alle 67 vinkjes opnieuw weergegeven in hun eigen sectie.
+- De visuele weergave van de secties op de daadwerkelijke gebruikersinstallatie is nog niet getest.
+
+### Uitbreiding en afspeelbediening
+
+- 50 offline unit- en verpakkingstests geslaagd, inclusief JOE-routes, ontbrekende BNR-speelduur en afspeelactie-catalogus. Compileall geslaagd.
+- HA Core 2025.12.5-smoketest: dertien native inklapbare secties, 81 stations en maximaal 648 entiteiten met behoud van bestaande ID's. Echte HA media_source-registratie, radiofamiliefolders, URL-resolutie, afwijzing van niet-geselecteerde zenders, afwijzing van ongeldige mediaspeler en resolutie na unload getest. De `nl_radio.play_station`-actie stuurt de juiste stream door naar een synthetische media_player-service. Alleen netwerkinterface-enumeratie is gesimuleerd vanwege de testcontainer.
+- Live: alle 14 nieuwe stream-URL’s retourneerden audio/mpeg (JOE) of een streamredirect; alle 14 gaven metadatarespons, 12 met actuele tracks. JOE en Sublime leverden artwork. BNR Nieuwsradio had geen tracks en Business Beats geen duur.
+- Fysieke Sonos/Music Assistant-afspeeltest, visuele weergave op Home Assistant OS en langdurige polling nog niet getest.

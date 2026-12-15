@@ -3,18 +3,176 @@
     "step": {
       "user": {
         "title": "NL Radio",
-        "description": "Check the stations you want. The five Veronica channels are selected by default. Turn on 'Add all radio stations' to select every available station on submission, regardless of the checkboxes.",
+        "description": "Expand a radio family and check the stations you want. Current selection: {selected_count} of {total_count}. Turn on Add all radio stations to select every station when saving. The five Veronica channels are selected by default.",
         "data": {
-          "stations": "Radio stations",
           "all_stations": "Add all radio stations"
+        },
+        "sections": {
+          "group_100nl": {
+            "name": "100% NL",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_bnr": {
+            "name": "BNR",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_joe": {
+            "name": "JOE",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_kink": {
+            "name": "KINK",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_npo": {
+            "name": "NPO",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_qmusic": {
+            "name": "Qmusic",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_538": {
+            "name": "Radio 538",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_radio10": {
+            "name": "Radio 10",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_noordzee": {
+            "name": "Radio Noordzee",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_veronica": {
+            "name": "Radio Veronica",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_sky": {
+            "name": "Sky Radio",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_slam": {
+            "name": "SLAM!",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_sublime": {
+            "name": "Sublime",
+            "data": {
+              "stations": "Radio stations"
+            }
+          }
         }
       },
       "reconfigure": {
         "title": "NL Radio",
-        "description": "Check or uncheck stations. Your current selection is preserved until you save. Turn on 'Add all radio stations' to select every available station on submission, regardless of the checkboxes.",
+        "description": "Expand a radio family and check the stations you want. Current selection: {selected_count} of {total_count}. Turn on Add all radio stations to select every station when saving.",
         "data": {
-          "stations": "Radio stations",
           "all_stations": "Add all radio stations"
+        },
+        "sections": {
+          "group_100nl": {
+            "name": "100% NL",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_bnr": {
+            "name": "BNR",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_joe": {
+            "name": "JOE",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_kink": {
+            "name": "KINK",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_npo": {
+            "name": "NPO",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_qmusic": {
+            "name": "Qmusic",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_538": {
+            "name": "Radio 538",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_radio10": {
+            "name": "Radio 10",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_noordzee": {
+            "name": "Radio Noordzee",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_veronica": {
+            "name": "Radio Veronica",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_sky": {
+            "name": "Sky Radio",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_slam": {
+            "name": "SLAM!",
+            "data": {
+              "stations": "Radio stations"
+            }
+          },
+          "group_sublime": {
+            "name": "Sublime",
+            "data": {
+              "stations": "Radio stations"
+            }
+          }
         }
       }
     },
@@ -55,6 +213,30 @@
       "current_metadata": {
         "name": "Current track metadata"
       }
+    }
+  },
+  "services": {
+    "play_station": {
+      "name": "Play radio station",
+      "description": "Play a selected radio station on a media player.",
+      "fields": {
+        "station": {
+          "name": "Radio station",
+          "description": "Choose a station configured in NL Radio."
+        },
+        "media_player": {
+          "name": "Media player",
+          "description": "Choose a player that supports direct radio streams."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "station_not_selected": {
+      "message": "This radio station is not selected in NL Radio."
+    },
+    "invalid_player": {
+      "message": "Choose a valid media player."
     }
   }
 }
