@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.4 — 2026-12-15
+
+- 40 zenders toegevoegd: Radio 538 (12), Radio 10 (8), Sky Radio (10) en Qmusic (10), inclusief themakanalen.
+- Openbare Triton XML- en Qmusic JSON-adapters met begrensde gelijktijdigheid en foutisolatie per station.
+- 67 stations, maximaal 536 entiteiten. Bestaande selectie en entiteits-ID's behouden.
+- Talpa biedt via deze bron geen albumhoes; 538 Ochtendshow heeft bij de broncontrole geen nummerinformatie geleverd.
+
+- Eigen HA NL Radio-logo en pictogram op de Nederlandse driekleur, inclusief hoge-resolutiebestanden voor Home Assistant 2026.3+.
+
 ## 0.1.0-beta.3 — 2026-12-15
 
 - Zeven NPO-stations toegevoegd: Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX en Blend.

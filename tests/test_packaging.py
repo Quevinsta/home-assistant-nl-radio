@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import struct
 import unittest
 import yaml
 
@@ -15,9 +16,20 @@ class Packaging(unittest.TestCase):
     def test_manifest(self):
         m = json.loads((COMP/"manifest.json").read_text())
         self.assertEqual(m["domain"], COMP.name)
-        self.assertEqual(m["version"], "0.1.0-beta.3")
+        self.assertEqual(m["version"], "0.1.0-beta.4")
         self.assertTrue(m["config_flow"])
         self.assertEqual(json.loads((ROOT/"hacs.json").read_text())["name"], m["name"])
+    def test_brand_images(self):
+        for name, dimensions in {
+            "icon.png": (256, 256), "icon@2x.png": (512, 512),
+            "logo.png": (384, 256), "logo@2x.png": (768, 512),
+        }.items():
+            data = (COMP / "brand" / name).read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(data[12:16], b"IHDR")
+            self.assertEqual(struct.unpack(">II", data[16:24]), dimensions)
+            self.assertLess(len(data), 256 * 1024)
+
     def test_translations(self):
         strings = json.loads((COMP/"strings.json").read_text())
         for lang in ("nl","en"):

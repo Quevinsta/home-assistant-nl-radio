@@ -111,11 +111,15 @@ class Provider(Protocol):
     async def fetch(self, brand: str, stations: tuple[Station, ...]) -> dict[str, Track]: ...
 
 class RadioClient:
-    """One bounded request per selected provider/brand; failures stay isolated."""
+    """Provider-specific bounded polling; failures stay isolated."""
     def __init__(self, session, stations: tuple[Station, ...]):
         self.stations = stations
         from .npo import NPOProvider
-        self.providers: dict[str, Provider] = {"mediahuis": MediahuisProvider(session), "npo": NPOProvider(session)}
+        from .commercial import TalpaProvider, QmusicProvider
+        self.providers: dict[str, Provider] = {
+            "mediahuis": MediahuisProvider(session), "npo": NPOProvider(session),
+            "talpa": TalpaProvider(session), "qmusic": QmusicProvider(session),
+        }
 
     async def fetch(self) -> dict[str, Track]:
         groups = defaultdict(list)

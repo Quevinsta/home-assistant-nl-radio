@@ -34,3 +34,11 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - HA Core 2025.12.5-smoketest: bestaande 40 entiteiten, uitbreiding naar 216, bestaande ID's behouden, gedeeltelijke en volledige uitval, herstel en unload. Synthetische gegevens.
 - Live: alle zeven NPO JSON-interfaces via de adapter geretourneerd; zes stations met actuele muziek, Radio 1 met verlopen muziekmetadata. Zeven streams HTTP 200 audio/mpeg via HEAD.
 - Fysieke afspeelapparatuur en HA OS nog niet getest.
+
+## Aanvullende tests voor v0.1.0-beta.4
+
+- 47 unit- en verpakkingstests geslaagd, inclusief logo, Triton XML, Qmusic JSON, veilige artwork-URL's, ongeldige/verlopen tijdinformatie, lege playlists, selectie en HTTP-storingsisolatie.
+- Python compileall geslaagd.
+- HA Core 2025.12.5-smoketest: uitbreiding van 40 naar 536 entiteiten (67 stations) met behoud van bestaande ID's, all-stations shortcut, lege selectie, duplicate guard, gedeeltelijke/gehele uitval, herstel en unload. Synthetische gegevens.
+- Live via de nieuwe adapters: 30/30 Talpa- en 10/10 Qmusic-stations retourneerden metadataresponses; 28 Talpa en alle 10 Qmusic hadden actuele muziekinformatie. 538 Ochtendshow en Tomorrowland hadden bij deze momentopname geen actuele track. Alle tien Qmusic-stations leverden artwork; de Triton-bron levert geen cover.
+- Stream HEAD: 30 Talpa-redirects en 10 Qmusic HTTP 200 audio/mpeg. Niet getest: fysiek afspelen, langdurige belasting met alle stations tegelijk en Marketplace-weergave van het nieuwe logo.

@@ -1,10 +1,12 @@
 # NL Radio voor Home Assistant
 
-[English](README.en.md) · **v0.1.0-beta.3 — bèta 3**
+![HA NL Radio](custom_components/nl_radio/brand/logo.png)
+
+[English](README.en.md) · **v0.1.0-beta.4 — publieke bèta**
 
 De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
 
-## Zenders (27)
+## Zenders (67)
 
 | Radiofamilie | Stations |
 |---|---|
@@ -12,6 +14,10 @@ De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant
 | 100% NL (5) | 100% NL, Non-stop, Feest, 70s & 80s, 90s & 00s |
 | SLAM! (10) | SLAM!, Non-stop, Housuh in de Pauzuh, MixMarathon, 90s, 00s, 10s, The Boom Room, WKNDMX, Juize |
 | NPO (7) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend |
+| Radio 538 (12) | Radio 538, Non-Stop, Greatest Hits, 90s, Ochtendshow, Ibiza, Dance Department, Party, Hitzone, Top 50, Zomer, Tomorrowland |
+| Radio 10 (8) | Radio 10, 60s & 70s, 80s, 90s, Disco Classics, Soul & Jazz, Non-Stop, Top 4000 |
+| Sky Radio (10) | Sky Radio, Hits, Love Songs, Non-Stop, 00s & 10s, Christmas, 80s, Smooth Hits, Summer Hits, Top 1000 |
+| Qmusic (10) | Qmusic, Non-stop, Foute Uur, Thema (Christmas), Top 40, 90s & 00s, 10s, Energy, Easy, Limburg |
 
 De vijf Veronica-zenders staan standaard geselecteerd. Je kunt tijdens installatie meerdere stations direct aanvinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
 
@@ -28,11 +34,11 @@ Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictiev
 
 ### HACS
 
-Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repository toe, categorie Integratie. Selecteer de bètaversie v0.1.0-beta.3 (schakel zo nodig prereleases in) en herstart Home Assistant. Voeg NL Radio toe via Instellingen → Apparaten & diensten.
+Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repository toe, categorie Integratie. Selecteer de nieuwste gepubliceerde bètaversie (schakel zo nodig prereleases in) en herstart Home Assistant. Voeg NL Radio toe via Instellingen → Apparaten & diensten.
 
 ## Entiteiten
 
-Per geselecteerde zender één apparaat en acht entiteiten; maximaal 216 bij alle 27 zenders.
+Per geselecteerde zender één apparaat en acht entiteiten; maximaal 536 bij alle 67 zenders.
 
 | Naam | Type | Functie |
 |---|---|---|
@@ -47,7 +53,7 @@ Per geselecteerde zender één apparaat en acht entiteiten; maximaal 216 bij all
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
-Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-zender uitgevoerd (maximaal tien verzoeken per ronde). Storingen bij een provider of afzonderlijke NPO-zender worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend levert in deze versie geen albumhoes-URL. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
+Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-, Talpa- of Qmusic-zender uitgevoerd (maximaal 50 verzoeken per ronde; commerciële verzoeken met beperkte gelijktijdigheid). Storingen per merk of per station worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend en de Triton-bron van Talpa leveren geen albumhoes-URL. Bij 538 Ochtendshow was de playlist leeg tijdens de controle; de stream is wel beschikbaar. Qmusic Thema kan per seizoen van genre veranderen. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
 
 ## Blueprints
 
@@ -61,19 +67,21 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Architectuur en roadmap
 
-Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt de drie merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
+Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt de drie merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. De Triton-adapter verwerkt XML voor Radio 538, Radio 10 en Sky Radio; de Qmusic-adapter verwerkt JSON-playlists. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
 
-- Volgende bèta's: Radio 538, Radio 10, Sky Radio, Qmusic, JOE en overige landelijke radio; alleen na validatie van databronnen.
+- Volgende bèta's: JOE en overige landelijke radio; alleen na validatie van databronnen.
 - Later: afspeelbediening, recente playlist, programmering, kaarten, favorieten, personaliseerbaar Control Center en fullscreenmodus.
 
 Top 2000 blijft een zelfstandige integratie.
 
 ## Bronnen, privacy en beperkingen
 
-Zie [onderzoek](docs/SOURCES.md) en [testverslag](docs/TESTING.md). Alleen openbare leesaanvragen naar de radiobron; geen account, telemetrie of loggegevens naar Quevinsta. Bij afspelen maakt je mediaspeler zelf verbinding met de streamingdienst. De publiek toegankelijke metadata-interface is geen gedocumenteerde API voor derden. Er is geen garantie of expliciete toestemming voor hergebruik vastgesteld; gebruik blijft afhankelijk van de voorwaarden van de provider. Geen officiële logo's, albumhoezen of audio worden meegeleverd.
+Zie [onderzoek](docs/SOURCES.md) en [testverslag](docs/TESTING.md). Alleen openbare leesaanvragen naar de radiobron; geen account, telemetrie of loggegevens naar Quevinsta. Bij afspelen maakt je mediaspeler zelf verbinding met de streamingdienst. De publiek toegankelijke metadata-interface is geen gedocumenteerde API voor derden. Er is geen garantie of expliciete toestemming voor hergebruik vastgesteld; gebruik blijft afhankelijk van de voorwaarden van de provider. Geen officiële zenderlogo's, albumhoezen of audio worden meegeleverd.
 
-Onafhankelijk communityproject, niet verbonden aan de radiozenders of Mediahuis.
+Onafhankelijk communityproject, niet verbonden aan de radiozenders of hun omroepen.
 
 ## Testen
 
 `python -m unittest discover -s tests -v` (Python 3.12+, aiohttp, PyYAML). Zie het testverslag voor Core-smoketest en blueprintvalidatie.
+
+Het eigen integratielogo is beschikbaar vanaf Home Assistant 2026.3; weergave in Marketplace kan verschillen afhankelijk van versie en catalogusstatus.

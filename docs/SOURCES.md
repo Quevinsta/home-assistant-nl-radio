@@ -37,3 +37,13 @@ Alle zeven streams gaven HTTP 200 met audio/mpeg op HEAD; geen audiobestanden op
 NPO Blend: `https://www.npoblend.nl/api/blendPlaylist/retrieve/3/withoutTimeslots/<HHMMSS>-0` met een Nederlandse tijdslot-cachekey; JSON bevat `tracks` met `song`, `artist`, `from`, `until`. De zes andere stations gebruiken artist/title/startdatetime/enddatetime. Tijden zonder UTC-offset worden geïnterpreteerd als Europe/Amsterdam. Dubbelzinnige of onbestaande lokale tijden rond de zomertijdwisseling worden conservatief geweigerd. Cover-URL's beperken we tot vertrouwde HTTPS-hosts uit de NPO-bron.
 
 NPO Soul & Jazz is sinds 1 september 2026 gestopt: https://www.npoblend.nl/soul-jazz. Daarom is NPO Blend opgenomen in plaats van de gesloten zender. Officiële NPO-radio-informatie: https://npo.nl/service/npo-luister-en-radio. Ook de NPO-metadata-interfaces zijn niet gedocumenteerd als ontwikkelaars-API; ze kunnen wijzigen.
+
+## Radio 538, Radio 10 en Sky Radio (bèta 4)
+
+De officiële catalogi op https://www.538.nl/zenders, https://www.radio10.nl/zenders en https://www.skyradio.nl/zenders en de openbare `/api/audio/<slug>`-routes van deze websites koppelen kanalen aan StreamTheWorld-mounts. De catalogus in `const.py` bevat 30 unieke mounts. Sky Non-Stop@Work en Non-Stop verwijzen naar dezelfde mount en zijn daarom één keer opgenomen. Radio 10 Love Songs had geen geldige zelfstandige audioverwijzing (HTTP 404). Alle 30 unieke opgenomen stream-URL's verwezen via HTTP 302 naar een audiostream; daadwerkelijke afspeeltests zijn niet uitgevoerd.
+
+Metadata: `https://np.tritondigital.com/public/nowplaying?mountName=<mount>&numberToFetch=2&eventType=track`. XML bevat artist, titel, start en speelduur in milliseconden; albumart ontbreekt. 29 mounts leverden trackrecords; 538 Ochtendshow leverde een geldige maar lege playlist. Deze zender blijft selecteerbaar voor de stream. Zie https://help.tritondigital.com/ voor Triton-documentatie. Geen API-sleutel vereist bij controle.
+
+## Qmusic (bèta 4)
+
+De officiële openbare catalogus `https://api.qmusic.nl/2.0/channels` gaf tien kanalen met MP3-bronnen op audio-streaming.qmusic.nl. Alle tien streams gaven HTTP 200 audio/mpeg via HEAD. `https://api.qmusic.nl/2.0/tracks/plays?limit=2&_station_id=<station>` gaf voor alle tien JSON-playlists met artiest, titel, starttijd met tijdzone, duur in seconden en thumbnail. Relatieve thumbnails worden gekoppeld aan de CDN-host van de officiële website (cdn-radio.dpgmedia.net). Qmusic Thema is een wisselend seizoenskanaal (Christmas tijdens verificatie); de ID blijft gelijk. De interface is niet contractueel gegarandeerd voor derden.
