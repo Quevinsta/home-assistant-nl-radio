@@ -1,16 +1,17 @@
 # NL Radio voor Home Assistant
 
-[English](README.en.md) · **v0.1.0-beta.2 — bèta 2**
+[English](README.en.md) · **v0.1.0-beta.3 — bèta 3**
 
 De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
 
-## Zenders (20)
+## Zenders (27)
 
 | Radiofamilie | Stations |
 |---|---|
 | Radio Veronica (5) | Radio Veronica, Non-Stop, 80s, Rock Radio, Top 3000 |
 | 100% NL (5) | 100% NL, Non-stop, Feest, 70s & 80s, 90s & 00s |
 | SLAM! (10) | SLAM!, Non-stop, Housuh in de Pauzuh, MixMarathon, 90s, 00s, 10s, The Boom Room, WKNDMX, Juize |
+| NPO (7) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend |
 
 De vijf Veronica-zenders staan standaard geselecteerd. Je kunt tijdens installatie meerdere stations direct aanvinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
 
@@ -27,11 +28,11 @@ Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictiev
 
 ### HACS
 
-Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repository toe, categorie Integratie. Selecteer de bètaversie v0.1.0-beta.2 (schakel zo nodig prereleases in) en herstart Home Assistant. Voeg NL Radio toe via Instellingen → Apparaten & diensten.
+Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repository toe, categorie Integratie. Selecteer de bètaversie v0.1.0-beta.3 (schakel zo nodig prereleases in) en herstart Home Assistant. Voeg NL Radio toe via Instellingen → Apparaten & diensten.
 
 ## Entiteiten
 
-Per geselecteerde zender één apparaat en acht entiteiten; maximaal 160 bij alle 20 zenders.
+Per geselecteerde zender één apparaat en acht entiteiten; maximaal 216 bij alle 27 zenders.
 
 | Naam | Type | Functie |
 |---|---|---|
@@ -46,7 +47,7 @@ Per geselecteerde zender één apparaat en acht entiteiten; maximaal 160 bij all
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
-Elke 30 seconden wordt maximaal één request per geselecteerde brand uitgevoerd. Een storing bij SLAM! onderbreekt dus niet Veronica of 100% NL. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
+Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-zender uitgevoerd (maximaal tien verzoeken per ronde). Storingen bij een provider of afzonderlijke NPO-zender worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend levert in deze versie geen albumhoes-URL. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
 
 ## Blueprints
 
@@ -60,9 +61,9 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Architectuur en roadmap
 
-Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt de drie merken. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
+Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt de drie merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
 
-- Volgende bèta's: NPO, Radio 538, Radio 10, Sky Radio, Qmusic, JOE en overige landelijke radio; alleen na validatie van databronnen.
+- Volgende bèta's: Radio 538, Radio 10, Sky Radio, Qmusic, JOE en overige landelijke radio; alleen na validatie van databronnen.
 - Later: afspeelbediening, recente playlist, programmering, kaarten, favorieten, personaliseerbaar Control Center en fullscreenmodus.
 
 Top 2000 blijft een zelfstandige integratie.

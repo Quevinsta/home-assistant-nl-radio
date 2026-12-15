@@ -16,6 +16,7 @@ from nl_radio_client_test.const import STATIONS, DEFAULT_STATIONS, selected_stat
 
 NOW = datetime(2026, 12, 15, 19, 30, tzinfo=timezone.utc)
 VERONICA = selected_stations(DEFAULT_STATIONS)
+MEDIAHUIS = tuple(s for s in STATIONS if s.provider == "mediahuis")
 
 def payload(stations=VERONICA):
     return {s.key: {"stationKey": s.key, "artist": "Example Artist",
@@ -62,10 +63,10 @@ class TestMetadata(unittest.TestCase):
         for url in ("https://evil.example/a", "https://cdn-metadata.mediahuisradio.nl@evil.example/x", "https://cdn-metadata.mediahuisradio.nl:123/x"):
             self.assertIsNone(api.cover_url(url))
     def test_streams_and_ids(self):
-        self.assertEqual(len(STATIONS), 20)
-        self.assertEqual(len({s.stream_url for s in STATIONS}), 20)
-        self.assertEqual(len({s.id for s in STATIONS}), 20)
-        self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam"})
+        self.assertEqual(len(STATIONS), 27)
+        self.assertEqual(len({s.stream_url for s in STATIONS}), 27)
+        self.assertEqual(len({s.id for s in STATIONS}), 27)
+        self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam", "npo"})
     def test_select_subset(self):
         chosen = selected_stations(["slam_slam", "100nl_web03"])
         self.assertEqual({s.id for s in chosen}, {"slam_slam", "100nl_web03"})
@@ -104,7 +105,7 @@ class TestHttp(unittest.IsolatedAsyncioTestCase):
         await self.session.close()
         await self.runner.cleanup()
         api.API_URL = self.previous
-    def client(self, stations=STATIONS):
+    def client(self, stations=MEDIAHUIS):
         return api.RadioClient(self.session, stations)
     async def test_http(self):
         self.assertEqual(len(await self.client().fetch()), 20)

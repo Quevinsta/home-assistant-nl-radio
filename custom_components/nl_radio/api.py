@@ -114,7 +114,8 @@ class RadioClient:
     """One bounded request per selected provider/brand; failures stay isolated."""
     def __init__(self, session, stations: tuple[Station, ...]):
         self.stations = stations
-        self.providers: dict[str, Provider] = {"mediahuis": MediahuisProvider(session)}
+        from .npo import NPOProvider
+        self.providers: dict[str, Provider] = {"mediahuis": MediahuisProvider(session), "npo": NPOProvider(session)}
 
     async def fetch(self) -> dict[str, Track]:
         groups = defaultdict(list)

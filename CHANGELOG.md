@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.3 — 2026-12-15
+
+- Zeven NPO-stations toegevoegd: Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX en Blend.
+- Afzonderlijke NPO-provider met openbare playlists, lokale tijdconversie en isolatie van storingen per station.
+- Bij ontbrekende actuele muziekinformatie wordt geen oud nummer als actueel weergegeven. NPO Blend levert nog geen albumhoes.
+- 27 stations, maximaal 216 entiteiten; bestaande ID’s en configuratie blijven intact.
+
 ## 0.1.0-beta.2 — 2026-12-15
 
 - Directe selectievakjes voor alle zenders bij installatie en opnieuw configureren.

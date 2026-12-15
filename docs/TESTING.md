@@ -27,3 +27,10 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - 25 unit- en verpakkingstests opnieuw geslaagd.
 - HA Core 2025.12.5-smoketest: native multiselect met lijstmodus, boolean voor alle zenders, geldige standaardselectie, foutmelding bij lege selectie, behouden selecties bij verbindingsfout en toevoegen van alle 20 stations via opnieuw configureren. De shortcut wordt niet opgeslagen in de config entry; de station-ID's blijven ongewijzigd.
 - De feitelijke visuele weergave op de Home Assistant-installatie van de gebruiker is nog niet getest.
+
+## Aanvullende tests voor v0.1.0-beta.3
+
+- 36 unit- en verpakkingstests geslaagd, inclusief NPO-intervalselectie, zomer-/wintertijd, ontbrekende metadata, veiligheidscontrole artwork, NPO Blend, HTTP-fouten en selectie-isolatie.
+- HA Core 2025.12.5-smoketest: bestaande 40 entiteiten, uitbreiding naar 216, bestaande ID's behouden, gedeeltelijke en volledige uitval, herstel en unload. Synthetische gegevens.
+- Live: alle zeven NPO JSON-interfaces via de adapter geretourneerd; zes stations met actuele muziek, Radio 1 met verlopen muziekmetadata. Zeven streams HTTP 200 audio/mpeg via HEAD.
+- Fysieke afspeelapparatuur en HA OS nog niet getest.
