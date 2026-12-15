@@ -1,0 +1,142 @@
+"""Small, read-only client for the public music metadata."""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
+import json
+from urllib.parse import urlsplit
+
+import aiohttp
+
+from .const import API_URL, Station
+from collections import defaultdict
+from typing import Protocol
+
+MAX_BYTES = 128 * 1024
+GRACE = timedelta(seconds=30)
+
+class MetadataError(Exception):
+    """API not reachable or unexpected response."""
+
+def clean_text(value: object, limit: int = 255) -> str | None:
+    return value.strip()[:limit] or None if isinstance(value, str) else None
+
+def cover_url(value: object) -> str | None:
+    if not isinstance(value, str) or len(value) > 2048:
+        return None
+    try:
+        parsed = urlsplit(value)
+        if (parsed.scheme == "https" and parsed.hostname == "cdn-metadata.mediahuisradio.nl"
+                and not parsed.username and not parsed.password and parsed.port in (None, 443)):
+            return value
+    except ValueError:
+        pass
+    return None
+
+def parse_time(value: object) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        result = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return result.astimezone(timezone.utc) if result.tzinfo else None
+    except (ValueError, OverflowError):
+        return None
+
+@dataclass(frozen=True)
+class Track:
+    artist: str | None
+    title: str | None
+    started_at: datetime | None
+    duration: int | None
+    artwork: str | None
+
+    @property
+    def label(self) -> str | None:
+        return " – ".join(filter(None, (self.artist, self.title)))[:255] or None
+
+    def is_current(self, now: datetime) -> bool:
+        if not (self.artist and self.title and self.started_at and self.duration):
+            return False
+        try:
+            return self.started_at - GRACE <= now <= self.started_at + timedelta(seconds=self.duration) + GRACE
+        except OverflowError:
+            return False
+
+def parse_payload(payload: object, stations: tuple[Station, ...]) -> dict[str, Track]:
+    if not isinstance(payload, dict):
+        raise MetadataError("Expected an object of stations")
+    result = {}
+    for station in stations:
+        item = payload.get(station.key)
+        if not isinstance(item, dict) or item.get("stationKey") != station.key:
+            continue
+        if not any(field in item for field in ("artist", "title", "createdAt")):
+            continue
+        duration = item.get("duration")
+        result[station.id] = Track(
+            clean_text(item.get("artist")), clean_text(item.get("title")),
+            parse_time(item.get("createdAt")),
+            duration if type(duration) is int and 0 < duration <= 86400 else None,
+            cover_url(item.get("albumArt")),
+        )
+    if not result:
+        raise MetadataError("No recognized station metadata")
+    return result
+
+class MediahuisProvider:
+    def __init__(self, session: aiohttp.ClientSession):
+        self.session = session
+
+    async def fetch(self, brand: str, stations: tuple[Station, ...]) -> dict[str, Track]:
+        params = {"stations": ",".join(s.key for s in stations), "brand": brand}
+        try:
+            async with self.session.get(API_URL, params=params,
+                    timeout=aiohttp.ClientTimeout(total=12),
+                    headers={"Accept": "application/json"}, allow_redirects=False) as response:
+                if response.status != 200:
+                    raise MetadataError(f"HTTP {response.status}")
+                if response.content_type != "application/json":
+                    raise MetadataError("Expected JSON")
+                data = bytearray()
+                async for part in response.content.iter_chunked(8192):
+                    data.extend(part)
+                    if len(data) > MAX_BYTES:
+                        raise MetadataError("Metadata response too large")
+                return parse_payload(json.loads(data), stations)
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError) as err:
+            raise MetadataError("Could not read metadata") from err
+
+class Provider(Protocol):
+    async def fetch(self, brand: str, stations: tuple[Station, ...]) -> dict[str, Track]: ...
+
+class RadioClient:
+    """One bounded request per selected provider/brand; failures stay isolated."""
+    def __init__(self, session, stations: tuple[Station, ...]):
+        self.stations = stations
+        self.providers: dict[str, Provider] = {"mediahuis": MediahuisProvider(session)}
+
+    async def fetch(self) -> dict[str, Track]:
+        groups = defaultdict(list)
+        for station in self.stations:
+            groups[(station.provider, station.brand)].append(station)
+        async def fetch_group(provider, brand, stations):
+            backend = self.providers.get(provider)
+            if backend is None:
+                raise MetadataError("Unknown metadata provider")
+            return await backend.fetch(brand, tuple(stations))
+
+        results = await asyncio.gather(*(
+            fetch_group(provider, brand, stations)
+            for (provider, brand), stations in groups.items()
+        ), return_exceptions=True)
+        tracks = {}
+        for result in results:
+            if isinstance(result, MetadataError):
+                continue
+            if isinstance(result, BaseException):
+                raise result
+            tracks.update(result)
+        if not tracks:
+            raise MetadataError("No selected stations returned metadata")
+        return tracks

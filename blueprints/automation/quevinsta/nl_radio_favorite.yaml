@@ -1,0 +1,52 @@
+blueprint:
+  name: NL Radio - Favorite artist or song
+  description: Runs your chosen action when a new current track matches the configured artist or title exactly (ignores capitalization).
+  domain: automation
+  input:
+    now_playing:
+      name: Now playing sensor
+      selector:
+        entity:
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    match_field:
+      name: Match on
+      default: artist
+      selector:
+        select:
+          options:
+            - label: Artist
+              value: artist
+            - label: Title
+              value: title
+    favorite:
+      name: Artist or track title
+      selector:
+        text:
+    notification_action:
+      name: Action (for example send a notification)
+      description: "Templates can use {{ artist }}, {{ title }}, {{ station }} and {{ message }}."
+      selector:
+        action:
+mode: single
+triggers:
+  - trigger: state
+    entity_id: !input now_playing
+    attribute: started_at
+variables:
+  field: !input match_field
+  favorite_value: !input favorite
+  artist: "{{ trigger.to_state.attributes.get('artist') if trigger.to_state else '' }}"
+  title: "{{ trigger.to_state.attributes.get('title') if trigger.to_state else '' }}"
+  station: "{{ trigger.to_state.attributes.get('station') if trigger.to_state else '' }}"
+  message: "{{ artist }} – {{ title }} · {{ station }}"
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.to_state is not none
+         and trigger.to_state.state not in ['unknown', 'unavailable']
+         and trigger.to_state.attributes.get('started_at') is not none
+         and (favorite_value | trim) != ''
+         and ((trigger.to_state.attributes.get(field, '') or '') | lower | trim) == (favorite_value | lower | trim) }}
+actions: !input notification_action

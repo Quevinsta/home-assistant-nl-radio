@@ -1,0 +1,54 @@
+blueprint:
+  name: NL Radio - AWTRIX Now Playing
+  description: Displays current track information on AWTRIX 3 / NG via MQTT. Clears the custom app when no current track is known.
+  domain: automation
+  input:
+    now_playing:
+      name: Now playing sensor
+      selector:
+        entity:
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    mqtt_prefix:
+      name: AWTRIX MQTT prefix
+      description: For example awtrix_123abc (without trailing slash).
+      selector:
+        text:
+    color:
+      name: Text color
+      default: [255, 255, 255]
+      selector:
+        color_rgb:
+    app_lifetime:
+      name: App lifetime in seconds
+      default: 100
+      selector:
+        number:
+          min: 70
+          max: 300
+          unit_of_measurement: s
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: !input now_playing
+  - trigger: time_pattern
+    minutes: "/1"
+  - trigger: homeassistant
+    event: start
+variables:
+  source: !input now_playing
+  prefix: !input mqtt_prefix
+  text_color: !input color
+  lifetime: !input app_lifetime
+actions:
+  - action: mqtt.publish
+    data:
+      topic: "{{ prefix.rstrip('/') }}/custom/nl_radio"
+      retain: false
+      payload: >-
+        {% if has_value(source) and state_attr(source, 'artist') and state_attr(source, 'title') %}
+          {{ {'text': states(source) | upper, 'color': text_color, 'lifetime': lifetime, 'scrollSpeed': 80} | to_json }}
+        {% else %}
+          {{ '' }}
+        {% endif %}

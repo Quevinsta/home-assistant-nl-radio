@@ -1,0 +1,39 @@
+blueprint:
+  name: NL Radio - Radio alarm
+  description: Starts the selected station at a chosen time on supported media players.
+  domain: automation
+  input:
+    alarm_time:
+      name: Start time
+      default: "07:00:00"
+      selector:
+        time:
+    stream_sensor:
+      name: Station stream URL sensor
+      description: Select the Stream URL sensor of the desired radio station.
+      selector:
+        entity:
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    player:
+      name: Media player
+      selector:
+        target:
+          entity:
+            domain: media_player
+mode: single
+triggers:
+  - trigger: time
+    at: !input alarm_time
+variables:
+  source: !input stream_sensor
+conditions:
+  - condition: template
+    value_template: "{{ has_value(source) and states(source) == state_attr(source, 'stream_url') and states(source).startswith('https://') }}"
+actions:
+  - action: media_player.play_media
+    target: !input player
+    data:
+      media_content_id: "{{ states(source) }}"
+      media_content_type: music

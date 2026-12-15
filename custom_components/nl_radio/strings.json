@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NL Radio",
+        "description": "Choose the desired stations. The five Veronica channels are selected by default. Only selected stations are fetched.",
+        "data": {
+          "stations": "Radio stations"
+        }
+      },
+      "reconfigure": {
+        "title": "NL Radio",
+        "description": "Change the stations to follow. Deselected entities may remain unavailable in HA.",
+        "data": {
+          "stations": "Radio stations"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "No metadata available for the selected stations.",
+      "invalid_stations": "Select at least one valid station."
+    },
+    "abort": {
+      "already_configured": "NL Radio is already configured.",
+      "reconfigure_successful": "Station selection updated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "now_playing": {
+        "name": "Now playing"
+      },
+      "artist": {
+        "name": "Artist"
+      },
+      "title": {
+        "name": "Title"
+      },
+      "album_art": {
+        "name": "Album art"
+      },
+      "started_at": {
+        "name": "Started at"
+      },
+      "duration": {
+        "name": "Duration"
+      },
+      "stream_url": {
+        "name": "Stream URL"
+      }
+    },
+    "binary_sensor": {
+      "current_metadata": {
+        "name": "Current track metadata"
+      }
+    }
+  }
+}

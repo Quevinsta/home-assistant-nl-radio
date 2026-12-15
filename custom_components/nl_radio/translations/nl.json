@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "NL Radio",
+        "description": "Kies de gewenste radiozenders. De vijf Veronica-zenders zijn standaard geselecteerd. Alleen geselecteerde zenders worden opgehaald.",
+        "data": {
+          "stations": "Radiozenders"
+        }
+      },
+      "reconfigure": {
+        "title": "NL Radio",
+        "description": "Wijzig de zenders om te volgen. Niet langer geselecteerde entiteiten kunnen in HA achterblijven als niet beschikbaar.",
+        "data": {
+          "stations": "Radiozenders"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Geen metadata beschikbaar voor de geselecteerde zenders.",
+      "invalid_stations": "Selecteer minstens één geldige zender."
+    },
+    "abort": {
+      "already_configured": "NL Radio is al ingesteld.",
+      "reconfigure_successful": "Zendervoorkeuren bijgewerkt."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "now_playing": {
+        "name": "Nu op de radio"
+      },
+      "artist": {
+        "name": "Artiest"
+      },
+      "title": {
+        "name": "Titel"
+      },
+      "album_art": {
+        "name": "Albumhoes"
+      },
+      "started_at": {
+        "name": "Starttijd"
+      },
+      "duration": {
+        "name": "Speelduur"
+      },
+      "stream_url": {
+        "name": "Stream-URL"
+      }
+    },
+    "binary_sensor": {
+      "current_metadata": {
+        "name": "Actuele nummerinformatie"
+      }
+    }
+  }
+}
