@@ -1,4 +1,5 @@
 """Bounded local playlist history for verified current tracks."""
+from dataclasses import replace
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
@@ -64,6 +65,12 @@ class PlaylistHistory:
             existing = self._tracks.setdefault(station, [])
             if existing:
                 last = existing[0]
+                if (track.artist == last.artist and track.title == last.title
+                        and abs(track.started_at - last.started_at) <= DUPLICATE_WINDOW
+                        and not last.artwork and track.artwork):
+                    existing[0] = replace(last, artwork=track.artwork)
+                    changed = True
+                    continue
                 # Late/repeated results must never populate the history twice.
                 if track.started_at <= last.started_at:
                     continue
@@ -80,3 +87,4 @@ class PlaylistHistory:
 
     def snapshot(self):
         return {station: self.rows(station) for station in self._tracks}
+

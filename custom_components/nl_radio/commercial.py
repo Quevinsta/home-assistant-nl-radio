@@ -9,6 +9,7 @@ from xml.etree import ElementTree
 
 import aiohttp
 
+from .artwork import isrc
 from .api import GRACE, MAX_BYTES, MetadataError, Track, clean_text, parse_time
 
 TRITON_URL = "https://np.tritondigital.com/public/nowplaying"
@@ -59,7 +60,7 @@ def parse_triton(data, mount, now):
         except (ValueError, TypeError):
             duration = None
         if artist and title and start:
-            tracks.append(Track(artist, title, start, duration, None))
+            tracks.append(Track(artist, title, start, duration, None, isrc(clean_text(props.get("track_id")))))
     return latest(tracks, now)
 
 
@@ -155,3 +156,4 @@ class QmusicProvider(CommercialProvider):
             return parse_qmusic(json.loads(data), datetime.now(timezone.utc))
         except (ValueError, UnicodeError) as err:
             raise MetadataError("Invalid Qmusic JSON") from err
+

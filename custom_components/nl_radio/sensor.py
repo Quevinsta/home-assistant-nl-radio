@@ -6,6 +6,7 @@ from . import NLRadioEntry
 from .entity import NLRadioEntity
 from .history import HISTORY_LIMIT
 from .const import BRAND_NAMES
+from .artwork import STATION_LOGOS
 from .programmes import SOURCES, current_and_next
 from datetime import datetime, timezone
 
@@ -53,7 +54,8 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
         if self.key == "stream_url":
             return {"station": self.station.name, "station_key": self.station.id,
                     "stream_url": self.station.stream_url, "nl_radio_kind": "stream",
-                    "brand_name": BRAND_NAMES[self.station.brand]}
+                    "brand_name": BRAND_NAMES[self.station.brand],
+                    "station_logo": STATION_LOGOS.get(self.station.key)}
         if self.key != "now_playing":
             return None
         current = self.current
@@ -68,6 +70,7 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
             "artist": current.artist if current else None,
             "title": current.title if current else None,
             "album_art": current.artwork if current else None,
+            "station_logo": STATION_LOGOS.get(self.station.key),
             "started_at": current.started_at.isoformat() if current else None,
             "duration": current.duration if current else None,
             "last_reported_track": track.label if track else None,

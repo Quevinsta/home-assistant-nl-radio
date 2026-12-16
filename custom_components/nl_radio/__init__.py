@@ -39,6 +39,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
         return False
     entry.runtime_data.history_closed = True
+    await entry.runtime_data.artwork.close()
     await entry.runtime_data.history.async_flush()
     return True
 

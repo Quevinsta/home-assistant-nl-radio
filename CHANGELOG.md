@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.8 — 2026-12-16
+
+- Official Talpa artwork via verified recording IDs, with a MusicBrainz / Cover Art Archive fallback for missing artwork across providers.
+- Background lookups, bounded local cache and conservative matching; no extra entities.
+- Station image fallback on the dashboard card; fill artwork in previously recorded current-track history.
+
 ## 0.1.0-beta.7 — 2026-12-16
 
 - Nieuwe automatisch geladen NL Radio-dashboardkaart met zenderkeuze per radiofamilie, huidige track en albumhoes, afspelen/stoppen op bestaande mediaspelers en recente playlist.

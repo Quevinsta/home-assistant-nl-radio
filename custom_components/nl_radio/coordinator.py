@@ -7,6 +7,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .api import MetadataError, Track, RadioClient
 from .const import DOMAIN, POLL_SECONDS
+from .artwork import ArtworkResolver
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -17,11 +18,15 @@ class NLRadioCoordinator(DataUpdateCoordinator[dict[str, Track]]):
         self.client = client
         self.history = history
         self.history_closed = False
+        self.artwork = ArtworkResolver(client.session)
+        self.entry = entry
 
     async def _async_update_data(self) -> dict[str, Track]:
         try:
             tracks = await self.client.fetch()
             if not self.history_closed:
+                tracks = self.artwork.enrich(tracks, self.client.stations,
+                    lambda coro: self.entry.async_create_background_task(self.hass, coro, "nl_radio_artwork"))
                 self.history.update(tracks)
             return tracks
         except MetadataError as err:

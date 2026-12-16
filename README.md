@@ -2,9 +2,13 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[English](README.en.md) · **v0.1.0-beta.7 — bèta**
+[English](README.en.md) · **v0.1.0-beta.8 — bèta**
 
 De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
+
+## Albumhoezen
+
+Sinds bèta 8 gebruikt NL Radio eerst de artwork van de zender. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
 
 ## Zenders (81)
 
@@ -112,7 +116,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.7` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.8` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 ## Blueprints
 

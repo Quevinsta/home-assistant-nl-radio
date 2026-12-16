@@ -35,7 +35,7 @@
       const a = state.attributes || {};
       if (!a.station_key || !a.station) continue;
       if (a.nl_radio_kind === "stream" && available(state) && a.stream_url)
-        streams.push({id: a.station_key, name: a.station, brand: a.brand_name || a.station});
+        streams.push({id: a.station_key, name: a.station, brand: a.brand_name || a.station, logo: a.station_logo});
       if (a.nl_radio_kind === "now_playing") now.set(a.station_key, state);
       if (a.nl_radio_kind === "history") history.set(a.station_key, state);
       if (a.nl_radio_kind === "programme") programmes.set(a.station_key, state);
@@ -103,7 +103,7 @@
       const track = element("div","track"), cover = element("div","cover");
       this._image = element("img"); this._image.alt = ""; this._image.referrerPolicy = "no-referrer";
       this._fallback = element("ha-icon"); this._fallback.setAttribute("icon","mdi:radio");
-      this._image.addEventListener("error", () => {this._image.hidden=true;this._fallback.hidden=false;});
+      this._image.addEventListener("error", () => {if(this._logo && this._image.src!==this._logo){this._image.src=this._logo;return;}this._image.hidden=true;this._fallback.hidden=false;});
       cover.append(this._image,this._fallback); track.append(cover);
       const trackText = element("div","track-text");
       this._stationName=element("div","station-name"); this._song=element("div","song"); this._artist=element("div","artist");
@@ -151,8 +151,8 @@
       const now=station&&data.now.get(station.id), attr=available(now)?now.attributes:{};
       this._stationName.textContent=station?.name||tr.chooseStation;
       this._song.textContent=text(attr.title)||tr.noTrack;this._artist.textContent=text(attr.artist);
-      const art=artURL(attr.album_art);
-      if(this._art!==art){this._art=art;this._image.hidden=!art;this._fallback.hidden=!!art;if(art)this._image.src=art;else this._image.removeAttribute("src");}
+      const art=artURL(attr.album_art), logo=artURL(station?.logo), image=art||logo;
+      if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
       const programme=station&&data.programmes.get(station.id), programmeAttrs=programme&&programme.state!=="unavailable"?programme.attributes:{};
       this._programmeSection.hidden=!programme;
       this._programmeName.textContent=text(programmeAttrs?.programme)||tr.noProgramme;

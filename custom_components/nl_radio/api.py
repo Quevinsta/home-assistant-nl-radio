@@ -50,6 +50,7 @@ class Track:
     started_at: datetime | None
     duration: int | None
     artwork: str | None
+    recording_id: str | None = None
 
     @property
     def label(self) -> str | None:
@@ -114,6 +115,7 @@ class RadioClient:
     """Provider-specific bounded polling; failures stay isolated."""
     def __init__(self, session, stations: tuple[Station, ...]):
         self.stations = stations
+        self.session = session
         from .npo import NPOProvider
         from .commercial import TalpaProvider, QmusicProvider
         triton = TalpaProvider(session)
@@ -147,3 +149,4 @@ class RadioClient:
         if not tracks:
             raise MetadataError("No selected stations returned metadata")
         return tracks
+

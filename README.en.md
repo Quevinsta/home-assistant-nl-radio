@@ -2,7 +2,7 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[Nederlands](README.md) · v0.1.0-beta.7 — beta.
+[Nederlands](README.md) · v0.1.0-beta.8 — beta.
 
 Independent integration by Quevinsta for Home Assistant. No separate server, account or API key. Supports 81 stations from Radio Veronica (5), 100% NL (5), SLAM! (10), NPO (7), Radio 538 (12), Radio 10 (8), Sky Radio (10) Qmusic (10), JOE (2), KINK (4), Sublime (5), Radio Noordzee (1) and BNR (2). See the [Dutch station table](README.md#zenders-81) for the full selection. Expand one of the thirteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
 
@@ -31,7 +31,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.7` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.8` as a JavaScript module in Dashboard Resources.
 
 ## Entities and blueprints
 
@@ -53,3 +53,7 @@ This independent community project is not affiliated with any radio station or b
 
 Local branding requires Home Assistant 2026.3 or later; Marketplace visibility may depend on its version and catalog status.
 
+
+## Album artwork
+
+Beta 8 prioritizes native artwork and uses recording IDs (ISRC) for the official Talpa image server where available. Missing covers are looked up in MusicBrainz and Cover Art Archive using public recording IDs or artist/title only. Results are cached in memory; background lookups may take more than one refresh. The card falls back to a station logo where available, or a radio icon. Missing art is never fabricated.

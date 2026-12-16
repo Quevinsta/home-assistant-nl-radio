@@ -17,5 +17,5 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
     ])
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.7")
+        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.8")
     hass.data[REGISTERED] = True
