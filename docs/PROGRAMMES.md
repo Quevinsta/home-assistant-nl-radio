@@ -1,0 +1,17 @@
+# Programmabronnen (bèta 7, 16 december 2026)
+
+De volgende openbare, niet-geauthenticeerde bronnen zijn gecontroleerd op structuur en actuele tijdsloten. Er worden uitsluitend titels, publiek vermelde presentatornamen en tijden verwerkt, geen contactgegevens, beschrijvingen of afbeeldingen.
+
+| Familie | Hoofdzenders | Bron |
+|---|---|---|
+| Mediahuis | Radio Veronica, 100% NL, SLAM!, Sublime | De officiële site `/api/epg.json` per merk; lokale tijdsloten, `show.name`, `users[].full_name` |
+| NPO | Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX | Publieke programmagids; SSR `__NEXT_DATA__` met expliciete datum, kanaal, tijdsloten, titel en presentatoren |
+| Talpa | Radio 538, Radio 10, Radio Noordzee | Publieke programmeringspagina; SSR `initialSchedule` met gedateerde tijdsloten en titels, zonder aparte presentatoren |
+| DPG | Qmusic, JOE | Openbare `/2.0/broadcasts` van api.qmusic.nl en api.joe.nl, met datum en station-ID; ISO-tijdstippen en presentatoren |
+| KINK | KINK | Publieke programmapagina; JSON-tijdsloten in Next.js-paginadata, inclusief eventuele vervangende DJ |
+
+Alle 16 bronnen leverden leesbare programmaslots. Radio 5 had tijdens de nachtcontrole geen gepland huidig programma, terecht onbekend. Sky Radio leverde een lege agenda; BNR had geen toegankelijk programmagegeven via de gecontroleerde pagina. NPO Blend en de overige themakanalen zijn niet opgenomen zonder bevestigde specifieke bron. Er wordt geen hoofdzenderprogramma gekopieerd naar themakanalen.
+
+De bronpagina's en endpoints zijn niet noodzakelijk gedocumenteerde API's voor derden; wijzigingen kunnen een adapter breken. Geen authenticatie, omzeiling van toegangsbeperkingen, scriptuitvoering of omroepaccount nodig. Bij ongeldige, verlopen of tegenstrijdige tijden wordt geen actueel programma getoond. Lokale tijden gebruiken Europe/Amsterdam, inclusief zomer-/wintertijd; dubbelzinnige tijden in een lokale agenda worden niet geraden. Actualiteit van vervangende presentatoren is afhankelijk van de omroep. Bij Talpa wordt de presentator niet afgeleid uit de programmatitel.
+
+De integratie vraagt alleen de bronnen van geselecteerde ondersteunde zenders op, maximaal één verzoek per vijf minuten per station, begrensd tot vier gelijktijdige verzoeken. De status wordt per minuut bijgewerkt. Dit is onafhankelijk van de muziekcoördinator; een storing in één programmabron verwijdert enkel de betreffende programma-informatie.

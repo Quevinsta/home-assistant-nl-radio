@@ -16,7 +16,7 @@ class Packaging(unittest.TestCase):
     def test_manifest(self):
         m = json.loads((COMP/"manifest.json").read_text())
         self.assertEqual(m["domain"], COMP.name)
-        self.assertEqual(m["version"], "0.1.0-beta.6")
+        self.assertEqual(m["version"], "0.1.0-beta.7")
         self.assertTrue(m["config_flow"])
         self.assertEqual(json.loads((ROOT/"hacs.json").read_text())["name"], m["name"])
     def test_brand_images(self):
@@ -69,3 +69,4 @@ class Packaging(unittest.TestCase):
             self.assertTrue(set(refs(doc)) <= set(doc["blueprint"]["input"]))
             self.assertIn("triggers", doc)
             self.assertIn("actions", doc)
+

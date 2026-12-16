@@ -5,6 +5,9 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import NLRadioEntry
 from .entity import NLRadioEntity
 from .history import HISTORY_LIMIT
+from .const import BRAND_NAMES
+from .programmes import SOURCES, current_and_next
+from datetime import datetime, timezone
 
 KEYS = ("now_playing", "artist", "title", "album_art", "started_at", "duration", "stream_url")
 
@@ -13,6 +16,10 @@ async def async_setup_entry(hass, entry: NLRadioEntry, async_add_entities: AddEn
                        for station in entry.runtime_data.client.stations for key in KEYS)
     async_add_entities(NLRadioHistorySensor(entry.runtime_data, station)
                        for station in entry.runtime_data.client.stations)
+    if entry.runtime_data.programmes:
+        async_add_entities(NLRadioProgrammeSensor(entry.runtime_data.programmes, station, key)
+                           for station in entry.runtime_data.programmes.client.stations
+                           for key in ("programme", "dj"))
 
 class NLRadioSensor(NLRadioEntity, SensorEntity):
     def __init__(self, coordinator, station, key):
@@ -44,13 +51,16 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         if self.key == "stream_url":
-            return {"station": self.station.name, "station_key": self.station.id, "stream_url": self.station.stream_url}
+            return {"station": self.station.name, "station_key": self.station.id,
+                    "stream_url": self.station.stream_url, "nl_radio_kind": "stream",
+                    "brand_name": BRAND_NAMES[self.station.brand]}
         if self.key != "now_playing":
             return None
         current = self.current
         track = self.track
         return {
             "station": self.station.name, "station_key": self.station.id,
+            "nl_radio_kind": "now_playing",
             "source_station_key": self.station.key,
             "provider": self.station.provider,
             "brand": self.station.brand,
@@ -86,4 +96,42 @@ class NLRadioHistorySensor(NLRadioEntity, SensorEntity):
     @property
     def extra_state_attributes(self):
         return {"station": self.station.name, "station_key": self.station.id,
-                "limit": HISTORY_LIMIT, "tracks": self.coordinator.history.rows(self.station.id)}
+                "nl_radio_kind": "history", "limit": HISTORY_LIMIT, "tracks": self.coordinator.history.rows(self.station.id)}
+
+
+class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
+    """Current scheduled programme and presenters for verified programme sources."""
+    def __init__(self, coordinator, station, key):
+        super().__init__(coordinator, station, key)
+        self.key = key
+        self._attr_icon = "mdi:radio-tower" if key == "programme" else "mdi:microphone"
+
+    @property
+    def available(self):
+        return self.coordinator.last_update_success and bool((self.coordinator.data or {}).get(self.station.id))
+
+    @property
+    def schedule(self):
+        return current_and_next((self.coordinator.data or {}).get(self.station.id, ()), datetime.now(timezone.utc))
+
+    @property
+    def native_value(self):
+        current, _ = self.schedule
+        return (current.title if self.key == "programme" else current.dj) if current else None
+
+    @property
+    def extra_state_attributes(self):
+        current, following = self.schedule
+        return {
+            "nl_radio_kind": self.key,
+            "station_key": self.station.id,
+            "station": self.station.name,
+            "source": SOURCES[self.station.id][1],
+            "programme": current.title if current else None,
+            "presenters": list(current.presenters) if current else [],
+            "started_at": current.start.isoformat() if current else None,
+            "ends_at": current.end.isoformat() if current else None,
+            "next_programme": following.title if following else None,
+            "next_presenters": list(following.presenters) if following else [],
+            "next_started_at": following.start.isoformat() if following else None,
+        }

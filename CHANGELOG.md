@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.7 — 2026-12-16
+
+- Nieuwe automatisch geladen NL Radio-dashboardkaart met zenderkeuze per radiofamilie, huidige track en albumhoes, afspelen/stoppen op bestaande mediaspelers en recente playlist.
+- Visuele kaarteditor met titel, standaardzender, standaardmediaspeler en instelbaar aantal recente nummers (0–25).
+- Nederlandstalige en Engelstalige kaart, responsieve indeling, afspelen bij ontbrekende metadata; geen nieuwe entiteiten of bronverzoeken.
+- Stabiele sensorattributen voor kaartdetectie, ook bij hernoemde entiteiten. Alle bestaande 81 zenders en 729 basisentiteiten blijven behouden.
+- Programma's en DJ's/presentatoren voor 16 geverifieerde hoofdzenders; huidig/volgend programma, begin- en eindtijd en presentatoren indien beschikbaar. Twee extra sensoren per ondersteunde zender, maximaal 761 entiteiten.
+- De dashboardkaart toont programma-informatie onafhankelijk van de huidige muziektrack. Programmabronnen elke vijf minuten vernieuwd, met afzonderlijke foutisolatie.
+
 ## 0.1.0-beta.6 — 2026-12-15
 
 - Inklapbare secties gebruiken nu de echte zendernamen, ook bij ontbrekende vertalingen; geen technische `group_*`-labels meer.
@@ -49,3 +58,4 @@
 - AWTRIX, favoriete artiest/nummer en radiowekker-blueprints behouden en aangepast.
 - NL/EN vertalingen; migratiehandleiding, HACS-structuur.
 - 25 offline tests, 3 blueprintvalidaties en Core-smoketest.
+

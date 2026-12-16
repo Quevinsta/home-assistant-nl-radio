@@ -210,6 +210,12 @@
       },
       "recent_tracks": {
         "name": "Recent afgespeelde nummers"
+      },
+      "programme": {
+        "name": "Programma"
+      },
+      "dj": {
+        "name": "DJ / Presentator"
       }
     },
     "binary_sensor": {

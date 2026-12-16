@@ -26,3 +26,15 @@ class NLRadioCoordinator(DataUpdateCoordinator[dict[str, Track]]):
             return tracks
         except MetadataError as err:
             raise UpdateFailed(str(err)) from err
+
+
+
+class NLRadioProgrammeCoordinator(DataUpdateCoordinator):
+    """Refresh programme status independently from music and playback."""
+    def __init__(self, hass, client, entry):
+        super().__init__(hass, _LOGGER, name=f"{DOMAIN}_programmes",
+                         update_interval=timedelta(seconds=60), config_entry=entry)
+        self.client = client
+
+    async def _async_update_data(self):
+        return await self.client.fetch()

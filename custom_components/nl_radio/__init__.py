@@ -5,26 +5,34 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import RadioClient
-from .coordinator import NLRadioCoordinator
+from .coordinator import NLRadioCoordinator, NLRadioProgrammeCoordinator
+from .programmes import ProgrammeClient
 from .const import CONF_STATIONS, selected_stations
 from .playback import async_register_playback
 from .history_store import PersistentHistory, history_store
+from .dashboard import async_register_dashboard
 
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 type NLRadioEntry = ConfigEntry[NLRadioCoordinator]
 
 async def async_setup(hass: HomeAssistant, config) -> bool:
     async_register_playback(hass)
+    await async_register_dashboard(hass)
     return True
 
 async def async_setup_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
     history = PersistentHistory(hass, entry.entry_id)
     await history.async_load()
-    coordinator = NLRadioCoordinator(hass, RadioClient(async_get_clientsession(hass),
+    session = async_get_clientsession(hass)
+    coordinator = NLRadioCoordinator(hass, RadioClient(session,
         selected_stations(entry.data[CONF_STATIONS])), history, entry)
+    programme_client = ProgrammeClient(session, coordinator.client.stations)
+    coordinator.programmes = NLRadioProgrammeCoordinator(hass, programme_client, entry) if programme_client.stations else None
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    if coordinator.programmes:
+        entry.async_create_background_task(hass, coordinator.programmes.async_refresh(), 'nl_radio_programmes_first_refresh')
     return True
 
 async def async_unload_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
@@ -37,3 +45,4 @@ async def async_unload_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
 
 async def async_remove_entry(hass: HomeAssistant, entry: NLRadioEntry) -> None:
     await history_store(hass, entry.entry_id).async_remove()
+

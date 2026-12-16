@@ -32,14 +32,21 @@ async def main():
             with patch("ifaddr.get_adapters", return_value=[loopback]):
                 await bootstrap.async_from_config_dict({"homeassistant": {}, "http": {
                     "server_port": 18123, "server_host": "127.0.0.1"},
-                    "media_source": {}, "media_player": {}}, hass)
-            assert {"media_player", "media_source"} <= set(hass.config.components)
+                    "media_source": {}, "media_player": {}, "frontend": {}}, hass)
+            assert {"media_player", "media_source", "frontend"} <= set(hass.config.components)
             from custom_components.nl_radio.api import Track, MediahuisProvider, MetadataError
             from custom_components.nl_radio.npo import NPOProvider
             from custom_components.nl_radio.commercial import TalpaProvider, QmusicProvider
             from custom_components.nl_radio import config_flow
             from custom_components import nl_radio
             from custom_components.nl_radio.const import STATIONS, DEFAULT_STATIONS
+            from custom_components.nl_radio.programmes import ProgrammeClient, Programme, SOURCES
+            from datetime import timedelta
+            programme_failed = set()
+            async def fake_programmes(self, now=None):
+                moment = datetime.now(timezone.utc)
+                return {s.id: (() if s.id in programme_failed else (Programme("Test programme", ("Test DJ",), moment-timedelta(minutes=1), moment+timedelta(hours=1)),)) for s in self.stations}
+            ProgrammeClient.fetch = fake_programmes
             config_flow.async_get_clientsession = lambda _: None
             nl_radio.async_get_clientsession = lambda _: None
             failed = set()
@@ -110,8 +117,20 @@ async def main():
                 assert result["type"] == FlowResultType.CREATE_ENTRY, result
                 await hass.async_block_till_done()
                 entry=result["result"]
+                from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
+                from custom_components.nl_radio.dashboard import CARD_URL
+                assert f"{CARD_URL}?v=0.1.0-beta.7" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
+                markers = [hass.states.get(i).attributes for i in ids(entry)
+                           if hass.states.get(i).attributes.get("nl_radio_kind")]
+                assert len([a for a in markers if a["nl_radio_kind"] in ("stream","now_playing","history")])==15
+                assert {"stream", "now_playing", "history", "programme", "dj"} <= {a["nl_radio_kind"] for a in markers}
+                assert all(a["brand_name"]=="Radio Veronica" for a in markers if a["nl_radio_kind"]=="stream")
+                await entry.runtime_data.programmes.async_refresh()
                 initial=ids(entry)
-                assert len(initial)==45,initial
+                assert len(initial)==47,initial
+                assert sum(hass.states.get(i).state=="Test programme" for i in initial)==1
+                assert sum(hass.states.get(i).state=="Test DJ" for i in initial)==1
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5
                 history_entities = [e for e in er.async_get(hass).entities.get_entries_for_config_entry_id(entry.entry_id) if e.unique_id.endswith("_recent_tracks")]
                 assert len(history_entities) == 5
@@ -146,8 +165,10 @@ async def main():
                 assert result["type"]==FlowResultType.ABORT and result["reason"]=="reconfigure_successful",result
                 await hass.async_block_till_done()
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
+                await entry.runtime_data.programmes.async_refresh()
                 all_ids=ids(entry)
-                assert len(all_ids)==len(STATIONS)*9,len(all_ids)
+                assert len(all_ids)==len(STATIONS)*9+2*len(SOURCES),len(all_ids)
+                assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert set(initial)<=set(all_ids)
                 assert hass.states.get(example_history).state == "1", hass.states.get(example_history)
                 # Reconfiguration unload saved history and a duplicate is not inserted.
@@ -193,6 +214,11 @@ async def main():
                     pass
                 else:
                     raise AssertionError("Invalid media player was accepted")
+                programme_failed.add("veronica_veronica")
+                await entry.runtime_data.programmes.async_refresh()
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==2
+                programme_failed.clear()
+                await entry.runtime_data.programmes.async_refresh()
                 # One group outage (10 SLAM stations; stream URL sensors still available).
                 failed.add("slam")
                 await entry.runtime_data.async_refresh()
@@ -204,6 +230,7 @@ async def main():
                 await hass.async_block_till_done()
                 assert not entry.runtime_data.last_update_success
                 assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==len(STATIONS)*7
+                assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert hass.states.get(example_history).state == "2"
                 failed.clear()
                 await entry.runtime_data.async_refresh()
@@ -218,9 +245,10 @@ async def main():
                     raise AssertionError("Unloaded station was still playable")
                 await hass.async_block_till_done()
                 assert all(hass.states.get(i) is None or hass.states.get(i).state=="unavailable" for i in all_ids)
-            print("HA smoke passed: thirteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 45 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, history persistence/dedup/outage, unload")
+            print("HA smoke passed: thirteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 47 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, history persistence/dedup/outage, frontend module and route, card sensor markers, independent programme/DJ outage handling, unload")
         finally:
             await hass.async_stop(force=True)
 
 if __name__ == "__main__":
     asyncio.run(main())
+

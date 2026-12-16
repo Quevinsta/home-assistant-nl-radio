@@ -61,3 +61,20 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - 57 unit- en verpakkingstests geslaagd, inclusief zeven nieuwe geschiedenis-tests voor onder andere dubbele/verlopen nummers, herhaalde nummers, stationisolatie, begrenzing en herstel uit lokale opslag. Python compileall geslaagd.
 - HA Core 2025.12.5-smoketest: dertien native inklapbare secties met echte merknamen in het geserialiseerde formulier, 45 entiteiten bij de standaardselectie en maximaal 729 bij alle 81 zenders. Behoud van selectie en bestaande entiteits-ID’s, Media Browser, afspeelactie, herconfiguratie, deduplicatie, lokale opslag en beschikbaarheid van geschiedenis bij metadata-uitval getest met fictieve gegevens.
 - Nog te testen: visuele weergave op de echte gebruikersinstallatie, fysieke afspeelapparatuur en langlopende live polling.
+
+
+## Aanvullende tests voor v0.1.0-beta.7
+
+- Alle 57 Python unit- en verpakkingstests geslaagd; compileall met Python 3.13 geslaagd.
+- HA Core 2025.12.5-smoketest met frontend: bestaande selectie-, geschiedenis-, afspeel- en storingsscenario's, plus registratie van de lokale kaartmodule, HTTP-route en stabiele sensorattributen; alle geslaagd. Fictieve metadata en mediaspeler.
+- Chromium/Playwright-browserfixture geslaagd: gegroepeerde zenders, hernoemde entiteiten, veilige tekstweergave en artwork-URL, afspeel- en stopactie, afhandeling van mislukte actie, metadata-uitval, geschiedenis, NL/EN, editor en smalle weergave.
+- Herhalen van de frontendtest: `npm install --no-save playwright`, `npx playwright install chromium`, `node tests/test_dashboard.cjs`. Optioneel `CHROMIUM_PATH` instellen op een lokaal Chromium-executable.
+- Nog te testen op een daadwerkelijke HA OS-installatie: kaartpicker, themavarianten, fysiek Sonos/Music Assistant-afspelen en langdurige live polling.
+
+### Programma- en DJ-uitbreiding (bèta 7)
+
+- 66 Python unit- en verpakkingstests geslaagd, waaronder negen aanvullende tests voor de vijf programmaformaten, datum-/kanaalvalidatie, middernacht, tijdzone, overlappende programma's, selectie en fout-/cachegedrag.
+- 16/16 publieke bronnen bereikbaar via HTTP 200 zonder redirects; de opgehaalde gegevens met de werkelijke adapters verwerkt. 15 bronnen hadden op het controlemoment een actueel programma; Radio 5 geen nachtprogramma.
+- Home Assistant Core 2025.12.5-smoketest: 47 entiteiten voor de standaard Veronica-selectie, maximaal 761 bij alle zenders, bestaande ID's behouden, onafhankelijke programma-uitval bij beschikbare muziek en beschikbare programma's bij muziekuitval.
+- Chromium-fixture: programma, meerdere DJ-namen en volgende programma zichtbaar; muziekuitval heeft geen invloed op de programmaweergave en een niet-ondersteunde zender toont geen lege programmakaart.
+- Fysieke HA OS-/mediaspelertest en langdurig live gedrag blijven te controleren.
