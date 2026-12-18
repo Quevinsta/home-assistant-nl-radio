@@ -4,6 +4,10 @@ from homeassistant.components.media_source import BrowseMediaSource, MediaSource
 
 from .const import DOMAIN, BRAND_NAMES
 from .playback import active_stations
+from .station_logos import station_logo
+
+def stream_mime(station):
+    return "audio/aac" if station.id == "regional_flevoland" else "audio/mpeg"
 
 
 async def async_get_media_source(hass):
@@ -40,7 +44,7 @@ class NLRadioMediaSource(MediaSource):
             station_id = identifier.removeprefix("station/")
             for station in active_stations(self.hass):
                 if station.id == station_id:
-                    return PlayMedia(station.stream_url, "audio/mpeg")
+                    return PlayMedia(station.stream_url, stream_mime(station))
         raise Unresolvable("Radio station not selected")
 
     @staticmethod
@@ -54,5 +58,6 @@ class NLRadioMediaSource(MediaSource):
     def station(station):
         return BrowseMediaSource(
             domain=DOMAIN, identifier=f"station/{station.id}", media_class=MediaClass.MUSIC,
-            media_content_type="audio/mpeg", title=station.name,
+            media_content_type=stream_mime(station), title=station.name, thumbnail=station_logo(station),
             can_play=True, can_expand=False)
+

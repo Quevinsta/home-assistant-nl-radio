@@ -85,6 +85,12 @@
             "data": {
               "stations": "Radio stations"
             }
+          },
+          "Regionaal": {
+            "name": "Regional",
+            "data": {
+              "stations": "Radio stations"
+            }
           }
         }
       },
@@ -172,6 +178,12 @@
             "data": {
               "stations": "Radio stations"
             }
+          },
+          "Regionaal": {
+            "name": "Regional",
+            "data": {
+              "stations": "Radio stations"
+            }
           }
         }
       }
@@ -222,6 +234,11 @@
       "current_metadata": {
         "name": "Current track metadata"
       }
+    },
+    "image": {
+      "album_image": {
+        "name": "Album cover"
+      }
     }
   },
   "services": {
@@ -246,6 +263,16 @@
     },
     "invalid_player": {
       "message": "Choose a valid media player."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NL Radio",
+        "data": {
+          "show_control_center": "Show Control Center in sidebar"
+        }
+      }
     }
   }
 }

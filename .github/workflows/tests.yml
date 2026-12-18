@@ -21,3 +21,5 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/test_dashboard.cjs
+      - run: node --check custom_components/nl_radio/frontend/nl-radio-panel.js
+      - run: node tests/test_panel.cjs

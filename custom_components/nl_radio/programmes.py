@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 import aiohttp
 
 from .api import MetadataError, clean_text, parse_time
+from .talpa_presenters import presenters as talpa_presenters
 
 NL = ZoneInfo("Europe/Amsterdam")
 REFRESH = timedelta(minutes=5)
@@ -30,9 +31,9 @@ SOURCES = {
     "npo_klassiek": ("npo", "https://www.npoklassiek.nl/gids", "npo-radio-4"),
     "npo_radio5": ("npo", "https://www.nporadio5.nl/programmering", "npo-radio-5"),
     "npo_funx": ("npo", "https://www.funx.nl/programmering", "npo-funx"),
-    "radio_538": ("talpa", "https://www.538.nl/programmering", ""),
-    "radio_10": ("talpa", "https://www.radio10.nl/programmering", ""),
-    "radio_noordzee": ("talpa", "https://www.radionoordzee.nl/programmering", ""),
+    "radio_538": ("talpa", "https://www.538.nl/programmering", "538"),
+    "radio_10": ("talpa", "https://www.radio10.nl/programmering", "radio10"),
+    "radio_noordzee": ("talpa", "https://www.radionoordzee.nl/programmering", "noordzee"),
     "qmusic": ("dpg", "https://api.qmusic.nl/2.0/broadcasts", "qmusic_nl"),
     "joe": ("dpg", "https://api.joe.nl/2.0/broadcasts", "joe_nl"),
     "kink": ("kink", "https://kink.nl/programmering", ""),
@@ -159,7 +160,7 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
                 if not start or start.astimezone(NL).strftime("%H:%M") != row.get("startTime"):
                     continue
                 _, end = _interval(start.astimezone(NL).date(), row.get("startTime"), row.get("endTime"))
-                result.append(_programme(row.get("title"), (), start, end))
+                result.append(_programme(row.get("title"), talpa_presenters(channel, row), start, end))
     elif kind == "dpg":
         for row in json.loads(body).get("broadcasts", []):
             result.append(_programme(row.get("title"), _names(row.get("presenters"), "name"),

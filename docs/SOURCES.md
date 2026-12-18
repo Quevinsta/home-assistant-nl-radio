@@ -57,3 +57,13 @@ De officiële openbare catalogus `https://api.qmusic.nl/2.0/channels` gaf tien k
 - **BNR**: BNR_NIEUWSRADIO en BNR_BUSINESS_BEATS geverifieerd via StreamTheWorld MP3-redirects en Triton-feed. De hoofdwebsite was niet toegankelijk voor de testclient; stream-ID's werden ook in openbare radiolijsten gevonden. Nieuwsradio gaf een lege trackfeed; Business Beats geeft artiest/titel/start maar geen duur. Geen fictieve speelduur of actuele muziekstatus. Beide kunnen als stream worden geselecteerd.
 
 Alle 14 metadata-interfaces leverden een response via de adapters; 12 hadden actuele muziekmetadata. Geen audio opgenomen. Geen artwork uit Triton.
+
+## Regionale uitbreiding (bèta 9)
+
+| Station | Directe stream | Metadata |
+|---|---|---|
+| Omroep Brabant Radio | `https://av.omroepbrabant.nl/icecast/omroepbrabant/mp3` | Stream-only |
+| Radio M Utrecht | `https://media.rtvutrecht.nl/radiomutrecht-bb-mp3` | Stream-only |
+| Omroep Flevoland Radio | `https://stream.omroepflevoland.nl/icecast/omroepflevoland/stream1` | Stream-only |
+
+Deze drie publieke audiostreams zijn tijdens de ontwikkeling gecontroleerd op een geldige audiorespons. Er wordt geen muziek- of programmametadata voor deze regionale kanalen afgeleid uit andere stations.

@@ -5,6 +5,8 @@ from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 
 CARD_URL = "/nl_radio/nl-radio-card.js"
+PANEL_PATH = "nl-radio-control"
+PANEL_URL = "/nl_radio/nl-radio-panel.js"
 REGISTERED = "nl_radio_card_registered"
 
 
@@ -14,8 +16,30 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
     path = Path(__file__).parent / "frontend" / "nl-radio-card.js"
     await hass.http.async_register_static_paths([
         StaticPathConfig(CARD_URL, str(path), False),
+        StaticPathConfig(PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
+        StaticPathConfig("/nl_radio/brand.png", str(path.parent.parent / "brand" / "icon.png"), True),
     ])
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.8")
+        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.9")
     hass.data[REGISTERED] = True
+
+
+def async_remove_panel(hass):
+    from homeassistant.components import frontend
+    if hass.data.pop("nl_radio_panel_registered", False):
+        frontend.async_remove_panel(hass, PANEL_PATH)
+
+
+async def async_sync_panel(hass, entry):
+    from homeassistant.components import panel_custom
+    if not entry.options.get("show_control_center", True):
+        async_remove_panel(hass)
+        return
+    if hass.data.get("nl_radio_panel_registered"):
+        return
+    await panel_custom.async_register_panel(hass, frontend_url_path=PANEL_PATH,
+        webcomponent_name="nl-radio-panel", sidebar_title="NL Radio", sidebar_icon="mdi:radio",
+        module_url=f"{PANEL_URL}?v=0.1.0-beta.9", require_admin=False,
+        config={"version": "0.1.0-beta.9"})
+    hass.data["nl_radio_panel_registered"] = True

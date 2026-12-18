@@ -167,6 +167,12 @@ play_station:
             label: Veronica Rock Radio
           - value: veronica_web06
             label: Veronica Top 3000
+          - value: regional_brabant
+            label: Omroep Brabant Radio
+          - value: regional_utrecht
+            label: Radio M Utrecht
+          - value: regional_flevoland
+            label: Omroep Flevoland Radio
           mode: dropdown
           multiple: false
     media_player:
@@ -175,3 +181,4 @@ play_station:
         entity:
           filter:
           - domain: media_player
+

@@ -6,17 +6,17 @@ from . import NLRadioEntry
 from .entity import NLRadioEntity
 from .history import HISTORY_LIMIT
 from .const import BRAND_NAMES
-from .artwork import STATION_LOGOS
+from .station_logos import station_logo
 from .programmes import SOURCES, current_and_next
-from datetime import datetime, timezone
+from datetime import datetime, time, timedelta, timezone
 
 KEYS = ("now_playing", "artist", "title", "album_art", "started_at", "duration", "stream_url")
 
 async def async_setup_entry(hass, entry: NLRadioEntry, async_add_entities: AddEntitiesCallback):
     async_add_entities(NLRadioSensor(entry.runtime_data, station, key)
-                       for station in entry.runtime_data.client.stations for key in KEYS)
+                       for station in entry.runtime_data.client.stations for key in (("stream_url",) if station.provider == "stream_only" else KEYS))
     async_add_entities(NLRadioHistorySensor(entry.runtime_data, station)
-                       for station in entry.runtime_data.client.stations)
+                       for station in entry.runtime_data.client.stations if station.provider != "stream_only")
     if entry.runtime_data.programmes:
         async_add_entities(NLRadioProgrammeSensor(entry.runtime_data.programmes, station, key)
                            for station in entry.runtime_data.programmes.client.stations
@@ -55,7 +55,8 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
             return {"station": self.station.name, "station_key": self.station.id,
                     "stream_url": self.station.stream_url, "nl_radio_kind": "stream",
                     "brand_name": BRAND_NAMES[self.station.brand],
-                    "station_logo": STATION_LOGOS.get(self.station.key)}
+                    "station_logo": station_logo(self.station),
+                    "metadata_supported": self.station.provider != "stream_only"}
         if self.key != "now_playing":
             return None
         current = self.current
@@ -70,7 +71,7 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
             "artist": current.artist if current else None,
             "title": current.title if current else None,
             "album_art": current.artwork if current else None,
-            "station_logo": STATION_LOGOS.get(self.station.key),
+            "station_logo": station_logo(self.station),
             "started_at": current.started_at.isoformat() if current else None,
             "duration": current.duration if current else None,
             "last_reported_track": track.label if track else None,
@@ -104,6 +105,8 @@ class NLRadioHistorySensor(NLRadioEntity, SensorEntity):
 
 class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
     """Current scheduled programme and presenters for verified programme sources."""
+    _unrecorded_attributes = frozenset({"day_schedule"})
+
     def __init__(self, coordinator, station, key):
         super().__init__(coordinator, station, key)
         self.key = key
@@ -137,4 +140,16 @@ class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
             "next_programme": following.title if following else None,
             "next_presenters": list(following.presenters) if following else [],
             "next_started_at": following.start.isoformat() if following else None,
+            "day_schedule": self.day_schedule if self.key == "programme" else [],
         }
+
+    @property
+    def day_schedule(self):
+        from .programmes import NL
+        today = datetime.now(timezone.utc).astimezone(NL).date()
+        start = datetime.combine(today, time.min, tzinfo=NL)
+        end = datetime.combine(today + timedelta(days=1), time.min, tzinfo=NL)
+        rows = (self.coordinator.data or {}).get(self.station.id, ())
+        return [{"programme": p.title, "presenters": list(p.presenters),
+                 "start": p.start.isoformat(), "end": p.end.isoformat()}
+                for p in rows if p.start < end and p.end > start][:96]

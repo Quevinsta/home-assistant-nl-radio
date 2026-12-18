@@ -1,5 +1,6 @@
 """Opt-in Home Assistant Core 2025.12.5 smoke test; synthetic metadata."""
 import asyncio
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
 import shutil
@@ -49,6 +50,10 @@ async def main():
             ProgrammeClient.fetch = fake_programmes
             config_flow.async_get_clientsession = lambda _: None
             nl_radio.async_get_clientsession = lambda _: None
+            # This fixture never contacts external artwork endpoints. Avoid HA DNS multicast
+            # in restricted containers; downloader behavior is tested with a local HTTP fixture.
+            from custom_components.nl_radio import image as image_platform
+            image_platform.async_get_clientsession = lambda _: None
             failed = set()
             start = datetime.now(timezone.utc)
             title_prefix = "Test"
@@ -56,7 +61,7 @@ async def main():
                 if brand in failed:
                     raise MetadataError("test outage")
                 return {s.id: Track("Test Artist", f"{title_prefix} {s.id}",
-                    start, 240, None) for s in stations}
+                    start, 240, "https://img.talparad.io/tracks/USAT22600009.jpg") for s in stations}
 
             def ids(entry):
                 return [e.entity_id for e in er.async_get(hass).entities.get_entries_for_config_entry_id(entry.entry_id)]
@@ -119,7 +124,7 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL
-                assert f"{CARD_URL}?v=0.1.0-beta.7" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.9" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
                            if hass.states.get(i).attributes.get("nl_radio_kind")]
@@ -128,7 +133,26 @@ async def main():
                 assert all(a["brand_name"]=="Radio Veronica" for a in markers if a["nl_radio_kind"]=="stream")
                 await entry.runtime_data.programmes.async_refresh()
                 initial=ids(entry)
-                assert len(initial)==47,initial
+                assert len(initial)==52,initial
+                image_entities=[i for i in initial if i.startswith("image.")]
+                assert len(image_entities)==5
+                assert all(hass.states.get(i).attributes.get("entity_picture", "").startswith("/api/image_proxy/") for i in image_entities)
+                from homeassistant.components.frontend import DATA_PANELS
+                def async_panel_exists(hass, panel):
+                    return panel in hass.data.get(DATA_PANELS,{})
+                from homeassistant.components.image.const import DATA_COMPONENT
+                image_entity = hass.data[DATA_COMPONENT].get_entity(image_entities[0])
+                from unittest.mock import AsyncMock
+                with patch.object(image_entity._cover, "fetch", AsyncMock(return_value=(b"fixture image", "image/png"))):
+                    assert await image_entity.async_image() == b"fixture image"
+                    assert image_entity.content_type == "image/png"
+                assert async_panel_exists(hass,"nl-radio-control")
+                hass.config_entries.async_update_entry(entry, options={"show_control_center":False})
+                await hass.async_block_till_done()
+                assert not async_panel_exists(hass,"nl-radio-control")
+                hass.config_entries.async_update_entry(entry, options={"show_control_center":True})
+                await hass.async_block_till_done()
+                assert async_panel_exists(hass,"nl-radio-control")
                 assert sum(hass.states.get(i).state=="Test programme" for i in initial)==1
                 assert sum(hass.states.get(i).state=="Test DJ" for i in initial)==1
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5
@@ -167,7 +191,7 @@ async def main():
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
                 await entry.runtime_data.programmes.async_refresh()
                 all_ids=ids(entry)
-                assert len(all_ids)==len(STATIONS)*9+2*len(SOURCES),len(all_ids)
+                assert len(all_ids)==(len(STATIONS)-3)*10+3+2*len(SOURCES),len(all_ids)
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert set(initial)<=set(all_ids)
                 assert hass.states.get(example_history).state == "1", hass.states.get(example_history)
@@ -186,7 +210,7 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 assert len(entry.runtime_data.history.rows(DEFAULT_STATIONS[0])) == 2
                 assert hass.states.get(example_history).state == "2"
-                assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)
+                assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)-3
                 # Reconfigure with all stations selected: every subgroup remembers its state.
                 reconfig = await hass.config_entries.flow.async_init("nl_radio", context={"source": "reconfigure", "entry_id": entry.entry_id})
                 check_form(reconfig, [s.id for s in STATIONS])
@@ -224,12 +248,12 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert entry.runtime_data.last_update_success
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==70
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==80
                 failed.update(s.brand for s in STATIONS)
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert not entry.runtime_data.last_update_success
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==len(STATIONS)*7
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-3)*8
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert hass.states.get(example_history).state == "2"
                 failed.clear()
@@ -245,10 +269,11 @@ async def main():
                     raise AssertionError("Unloaded station was still playable")
                 await hass.async_block_till_done()
                 assert all(hass.states.get(i) is None or hass.states.get(i).state=="unavailable" for i in all_ids)
-            print("HA smoke passed: thirteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 47 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, history persistence/dedup/outage, frontend module and route, card sensor markers, independent programme/DJ outage handling, unload")
+            print("HA smoke passed: fourteen collapsed radio-family sections, serialized checkbox schema, all-stations shortcut, empty selection, 52 Veronica entities, reconfiguration to all stations, duplicate guard, partial/full outage and recovery, media browser and play action, history persistence/dedup/outage, frontend module and route, card sensor markers, independent programme/DJ outage handling, unload")
         finally:
             await hass.async_stop(force=True)
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
     asyncio.run(main())
 

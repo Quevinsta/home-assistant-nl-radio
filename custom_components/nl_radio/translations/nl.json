@@ -85,6 +85,12 @@
             "data": {
               "stations": "Radiozenders"
             }
+          },
+          "Regionaal": {
+            "name": "Regionaal",
+            "data": {
+              "stations": "Radiozenders"
+            }
           }
         }
       },
@@ -172,6 +178,12 @@
             "data": {
               "stations": "Radiozenders"
             }
+          },
+          "Regionaal": {
+            "name": "Regionaal",
+            "data": {
+              "stations": "Radiozenders"
+            }
           }
         }
       }
@@ -222,6 +234,11 @@
       "current_metadata": {
         "name": "Actuele nummerinformatie"
       }
+    },
+    "image": {
+      "album_image": {
+        "name": "Albumhoes"
+      }
     }
   },
   "services": {
@@ -246,6 +263,16 @@
     },
     "invalid_player": {
       "message": "Kies een geldige mediaspeler."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "NL Radio",
+        "data": {
+          "show_control_center": "Control Center tonen in zijbalk"
+        }
+      }
     }
   }
 }

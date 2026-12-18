@@ -49,7 +49,7 @@ BRAND_NAMES = {
     "100nl": "100% NL", "bnr": "BNR", "joe": "JOE", "kink": "KINK",
     "npo": "NPO", "qmusic": "Qmusic", "538": "Radio 538", "radio10": "Radio 10",
     "noordzee": "Radio Noordzee", "veronica": "Radio Veronica", "sky": "Sky Radio",
-    "slam": "SLAM!", "sublime": "Sublime",
+    "slam": "SLAM!", "sublime": "Sublime", "regional": "Regionaal",
 }
 
 STATIONS = (
@@ -176,6 +176,12 @@ STATIONS = (
            "https://www.bnr.nl/", "BNR"),
     triton("bnr", "bnr_business_beats", "BNR Business Beats", "BNR_BUSINESS_BEATS",
            "https://www.bnr.nl/", "BNR"),
+    Station("regional_brabant", "Omroep Brabant Radio", "stream_only", "regional", "brabant",
+            "https://av.omroepbrabant.nl/icecast/omroepbrabant/mp3", "https://www.omroepbrabant.nl/", "Omroep Brabant"),
+    Station("regional_utrecht", "Radio M Utrecht", "stream_only", "regional", "utrecht",
+            "https://media.rtvutrecht.nl/radiomutrecht-bb-mp3", "https://www.rtvutrecht.nl/", "RTV Utrecht"),
+    Station("regional_flevoland", "Omroep Flevoland Radio", "stream_only", "regional", "flevoland",
+            "https://stream.omroepflevoland.nl/icecast/omroepflevoland/stream1", "https://www.omroepflevoland.nl/", "Omroep Flevoland"),
 )
 STATION_BY_ID = {s.id: s for s in STATIONS}
 DEFAULT_STATIONS = tuple(s.id for s in STATIONS if s.brand == "veronica")
@@ -188,3 +194,4 @@ def selected_stations(ids):
         raise ValueError("Invalid station selection")
     selected = set(ids)
     return tuple(s for s in STATIONS if s.id in selected)
+

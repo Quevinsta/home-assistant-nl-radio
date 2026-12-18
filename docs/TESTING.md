@@ -78,3 +78,11 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Home Assistant Core 2025.12.5-smoketest: 47 entiteiten voor de standaard Veronica-selectie, maximaal 761 bij alle zenders, bestaande ID's behouden, onafhankelijke programma-uitval bij beschikbare muziek en beschikbare programma's bij muziekuitval.
 - Chromium-fixture: programma, meerdere DJ-namen en volgende programma zichtbaar; muziekuitval heeft geen invloed op de programmaweergave en een niet-ondersteunde zender toont geen lege programmakaart.
 - Fysieke HA OS-/mediaspelertest en langdurig live gedrag blijven te controleren.
+
+## Aanvullende tests voor v0.1.0-beta.9
+
+- 79 unit- en verpakkingstests geslaagd, inclusief beschermde albumhoesdownloads, caching, begrensde bestandsgrootte, regionale stream-only stations en Talpa-programmatitelkoppeling. Python compileall geslaagd.
+- HA Core 2025.12.5-smoketest: 52 entiteiten voor de standaardselectie, maximaal 845 voor alle 84 stations; bestaande ID's behouden; echte `image`-entiteiten met `/api/image_proxy/`-URL en synthetische afbeeldingsbytes; Control Center-register, aan/uit-optie, herconfiguratie, media browser, afspeelactie, geschiedenis, storingsisolatie en unload geslaagd. Netwerkinterface-enumeratie en externe artworkfetch zijn gesimuleerd vanwege de geïsoleerde testcontainer; een niet-gerelateerde analytics-component kon daar geen multicastsocket openen.
+- Beide Chromium/Playwright-fixtures geslaagd: dashboardkaart en Control Center; native cover-URL en cache-busting, veilige tekst, zoeken, favorieten na herladen, actuele/volgende programma's en geschiedenis, afspeel/pauze/stop/volume-acties en smalle weergave.
+- Live drie regionale streamresponsen bevestigd: Omroep Brabant Radio en Radio M Utrecht (`audio/mpeg`), Omroep Flevoland Radio (`audio/aacp`). Geen bevestigde regionale muziek- of programmametadata.
+- Nog te testen op de eigen HA OS-installatie: daadwerkelijke afspeelapparaten, langlopende metadata- en artwork-actualiteit, logo's bij alle providers en de sidebar-/dashboardweergave.

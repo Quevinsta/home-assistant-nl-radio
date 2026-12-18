@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.9 — 2026-12-18
+
+- New optional native NL Radio Control Center: station groups, search, favorites (browser-local), native album cover entities, daily schedules, history and existing media-player playback/volume controls.
+- Add image entities for existing 81 music stations while keeping URL sensors; local image cache and bounded downloads.
+- Add 3 verified regional stream-only stations: Omroep Brabant, Radio M Utrecht and Omroep Flevoland (84 total).
+- Public broadcaster logos or website icons, with family logos for some theme stations.
+- Fix missing Talpa DJ names: station-specific verified title/slug matches for Radio 538, Radio 10 (including Top 4000) and Radio Noordzee.
+- Preserve unknown status for unidentified shows and non-stop broadcasts; scheduled presenters are not live-confirmed.
+
 ## 0.1.0-beta.8 — 2026-12-16
 
 - Official Talpa artwork via verified recording IDs, with a MusicBrainz / Cover Art Archive fallback for missing artwork across providers.

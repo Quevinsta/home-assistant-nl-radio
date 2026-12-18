@@ -19,7 +19,7 @@
     return v && Number.isFinite(d.getTime()) ? d.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"}) : "";
   };
   const artURL = value => {
-    try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
+    try { if (value === "/nl_radio/brand.png" || (typeof value === "string" && /^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value))) return value; const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
     catch { return ""; }
   };
   function element(tag, cls, value) {
@@ -29,9 +29,9 @@
     return e;
   }
   function radioData(states) {
-    const streams = [], now = new Map(), history = new Map(), programmes = new Map();
+    const streams = [], now = new Map(), history = new Map(), programmes = new Map(), images = new Map();
     for (const [id, state] of Object.entries(states || {})) {
-      if (!id.startsWith("sensor.")) continue;
+      if (!id.startsWith("sensor.") && !id.startsWith("image.")) continue;
       const a = state.attributes || {};
       if (!a.station_key || !a.station) continue;
       if (a.nl_radio_kind === "stream" && available(state) && a.stream_url)
@@ -39,9 +39,10 @@
       if (a.nl_radio_kind === "now_playing") now.set(a.station_key, state);
       if (a.nl_radio_kind === "history") history.set(a.station_key, state);
       if (a.nl_radio_kind === "programme") programmes.set(a.station_key, state);
+      if (a.nl_radio_kind === "album_image") images.set(a.station_key, state);
     }
     streams.sort((a,b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
-    return {streams, now, history, programmes};
+    return {streams, now, history, programmes, images};
   }
   class NLRadioCard extends HTMLElement {
     static getStubConfig() { return { title: "NL Radio", history_limit: 5 }; }
@@ -103,7 +104,7 @@
       const track = element("div","track"), cover = element("div","cover");
       this._image = element("img"); this._image.alt = ""; this._image.referrerPolicy = "no-referrer";
       this._fallback = element("ha-icon"); this._fallback.setAttribute("icon","mdi:radio");
-      this._image.addEventListener("error", () => {if(this._logo && this._image.src!==this._logo){this._image.src=this._logo;return;}this._image.hidden=true;this._fallback.hidden=false;});
+      this._image.addEventListener("error", () => {if(this._logo && this._image.getAttribute("src")!==this._logo){this._image.src=this._logo;return;}this._image.hidden=true;this._fallback.hidden=false;});
       cover.append(this._image,this._fallback); track.append(cover);
       const trackText = element("div","track-text");
       this._stationName=element("div","station-name"); this._song=element("div","song"); this._artist=element("div","artist");
@@ -151,7 +152,9 @@
       const now=station&&data.now.get(station.id), attr=available(now)?now.attributes:{};
       this._stationName.textContent=station?.name||tr.chooseStation;
       this._song.textContent=text(attr.title)||tr.noTrack;this._artist.textContent=text(attr.artist);
-      const art=artURL(attr.album_art), logo=artURL(station?.logo), image=art||logo;
+      const imageState = station && data.images.get(station.id);
+      const imagePath = available(imageState) ? artURL(imageState.attributes.entity_picture) : "";
+      const art=imagePath ? imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state) : artURL(attr.album_art), logo=artURL(station?.logo), image=art||logo;
       if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
       const programme=station&&data.programmes.get(station.id), programmeAttrs=programme&&programme.state!=="unavailable"?programme.attributes:{};
       this._programmeSection.hidden=!programme;

@@ -111,6 +111,12 @@ class MediahuisProvider:
 class Provider(Protocol):
     async def fetch(self, brand: str, stations: tuple[Station, ...]) -> dict[str, Track]: ...
 
+class StreamOnlyProvider:
+    """Static streams; deliberately expose no fabricated music metadata."""
+    async def fetch(self, brand, stations):
+        return {s.id: Track(None, None, None, None, None) for s in stations}
+
+
 class RadioClient:
     """Provider-specific bounded polling; failures stay isolated."""
     def __init__(self, session, stations: tuple[Station, ...]):
@@ -122,7 +128,7 @@ class RadioClient:
         dpg = QmusicProvider(session)
         self.providers: dict[str, Provider] = {
             "mediahuis": MediahuisProvider(session), "npo": NPOProvider(session),
-            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg,
+            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg, "stream_only": StreamOnlyProvider(),
         }
 
     async def fetch(self) -> dict[str, Track]:
@@ -146,7 +152,8 @@ class RadioClient:
             if isinstance(result, BaseException):
                 raise result
             tracks.update(result)
-        if not tracks:
+        has_metadata = any(s.provider != "stream_only" for s in self.stations)
+        if not tracks or (has_metadata and not any(s.id in tracks for s in self.stations if s.provider != "stream_only")):
             raise MetadataError("No selected stations returned metadata")
         return tracks
 

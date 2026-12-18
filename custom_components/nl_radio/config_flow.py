@@ -1,7 +1,8 @@
 """Configure a single entry using collapsible radio-family sections."""
 import voluptuous as vol
 
-from homeassistant.config_entries import ConfigFlow
+from homeassistant.config_entries import ConfigFlow, OptionsFlow
+from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import BooleanSelector, SelectSelector, SelectSelectorConfig, SelectSelectorMode
@@ -56,6 +57,11 @@ def read_selection(user_input):
 class NLRadioConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry):
+        return NLRadioOptionsFlow()
+
     async def async_step_user(self, user_input=None):
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
@@ -93,3 +99,13 @@ class NLRadioConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={"selected_count": str(len(default)), "total_count": str(len(STATIONS))},
         )
+
+
+
+class NLRadioOptionsFlow(OptionsFlow):
+    async def async_step_init(self, user_input=None):
+        if user_input is not None:
+            return self.async_create_entry(title="", data=user_input)
+        return self.async_show_form(step_id="init", data_schema=vol.Schema({
+            vol.Required("show_control_center", default=self.config_entry.options.get("show_control_center", True)): BooleanSelector(),
+        }))

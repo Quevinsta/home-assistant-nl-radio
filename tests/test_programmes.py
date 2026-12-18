@@ -37,6 +37,37 @@ class ProgrammeTests(unittest.TestCase):
         self.assertEqual(current.title,"Show")
         self.assertIsNone(current.dj)
 
+    def test_talpa_actual_schedule_shapes(self):
+        def row(slug, title, start, end):
+            return {"slug": slug, "title": title,
+                    "broadcastDate": "2026-12-16T"+start+":00+01:00",
+                    "startTime": start, "endTime": end}
+        cases = [
+            ("538", row("de-538-ochtendshow", "DE 538 OCHTENDSHOW", "09:00", "10:00"),
+             ("Tim Klijn", "Rick Romijn", "Niels van Baarlen")),
+            ("radio10", row("top-4000-martijn-kolkman", "Top 4000 Martijn Kolkman", "09:00", "10:00"),
+             ("Martijn Kolkman",)),
+            ("radio10", row("top-4000-radio-10-staat-op", "Top 4000 Jan-Willem Roodbeen en Jeroen Kijk in de Vegte", "09:00", "10:00"),
+             ("Jan-Willem Roodbeen", "Jeroen Kijk in de Vegte")),
+            ("noordzee", row("radio-noordzee-ochtendshow", "De Noordzee Ochtendshow", "09:00", "10:00"),
+             ("Silvan Stoet",)),
+        ]
+        for brand, programme, expected in cases:
+            with self.subTest(brand=brand, title=programme["title"]):
+                following = row("unknown-special", "Special", "10:00", "11:00")
+                current, next_show = current_and_next(parse_schedule("talpa",html({"initialSchedule":[{"items":[programme, following]}]}),NOW,brand),NOW)
+                self.assertEqual(current.presenters,expected)
+                self.assertIsNone(next_show.dj)
+        for brand, programme in [
+            ("538", row("53n8-non-stop","53N8 NON STOP","09:00","10:00")),
+            ("538", row("de-538-ochtendshow","Special met invaller","09:00","10:00")),
+            ("radio10", row("de-538-ochtendshow","DE 538 OCHTENDSHOW","09:00","10:00")),
+            ("radio10", row("de-top-4000","Top 4000","09:00","10:00")),
+            ("noordzee", row("radio-noordzee-lunch-met","Lunchen met...","09:00","10:00")),
+        ]:
+            current,_=current_and_next(parse_schedule("talpa",html({"initialSchedule":[{"items":[programme]}]}),NOW,brand),NOW)
+            self.assertIsNone(current.dj)
+
     def test_dpg(self):
         body=json.dumps({"broadcasts":[{"title":"Show","start":"2026-12-16T09:00:00+01:00","stop":"2026-12-16T10:00:00+01:00","presenters":[{"name":"A"},{"name":"B"}]}]})
         current,_=current_and_next(parse_schedule("dpg",body,NOW),NOW)
