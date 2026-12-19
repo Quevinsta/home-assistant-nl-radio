@@ -39,6 +39,28 @@ class Parse(unittest.TestCase):
         self.assertEqual(t.started_at, NOW)
         self.assertIsNone(t.artwork)
         self.assertTrue(t.is_current(NOW))
+    def test_538_title_formatting(self):
+        for original, expected in (
+            ("FEVER DREAM", "Fever Dream"),
+            ("NEVER FORGET YOU", "Never Forget You"),
+            ("DON'T STOP THE MUSIC", "Don't Stop the Music"),
+            ("DJ IN THE MIX (PART II)", "DJ in the Mix (Part II)"),
+            ("R&B IN THE USA", "R&B in the USA"),
+            ("ÉÉN NACHT IN PARIJS", "Één Nacht in Parijs"),
+            ("Don't Stop the Music", "Don't Stop the Music"),
+        ):
+            with self.subTest(original=original):
+                raw = xml("RADIO538").replace(b"Title & More", original.encode())
+                self.assertEqual(c.parse_triton(raw, "RADIO538", NOW).title, expected)
+        for station in (s for s in STATIONS if s.brand == "538"):
+            raw = xml(station.key).replace(b"Title & More", b"FEVER DREAM").replace(b">Artist<", b">ALEX WARREN<")
+            track = c.parse_triton(raw, station.key, NOW)
+            self.assertEqual(track.title, "Fever Dream")
+            self.assertEqual(track.artist, "ALEX WARREN")
+        for station in (s for s in STATIONS if s.provider == "talpa" and s.brand != "538"):
+            raw = xml(station.key).replace(b"Title & More", b"FEVER DREAM")
+            self.assertEqual(c.parse_triton(raw, station.key, NOW).title, "FEVER DREAM")
+
     def test_stale_and_future(self):
         self.assertFalse(c.parse_triton(xml("R", NOW-timedelta(minutes=20)), "R", NOW).is_current(NOW))
         self.assertEqual(c.parse_triton(xml("R", NOW+timedelta(minutes=20)), "R", NOW), c.EMPTY)
@@ -132,3 +154,4 @@ class HTTP(unittest.IsolatedAsyncioTestCase):
                         await api.RadioClient(session, chosen).fetch()
         finally:
             await runner.cleanup()
+

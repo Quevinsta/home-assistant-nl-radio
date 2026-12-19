@@ -228,6 +228,9 @@
       },
       "dj": {
         "name": "DJ / Presentator"
+      },
+      "listening": {
+        "name": "NL Radio luistertijd"
       }
     },
     "binary_sensor": {
@@ -238,6 +241,9 @@
     "image": {
       "album_image": {
         "name": "Albumhoes"
+      },
+      "station_logo": {
+        "name": "Zenderlogo"
       }
     }
   },
@@ -253,6 +259,27 @@
         "media_player": {
           "name": "Mediaspeler",
           "description": "Kies een mediaspeler die directe radiostreams ondersteunt."
+        }
+      }
+    },
+    "sleep_timer": {
+      "name": "Slaaptimer instellen",
+      "description": "Stopt de huidige stream na de gekozen tijd, als de bron niet is gewijzigd.",
+      "fields": {
+        "media_player": {
+          "name": "Mediaspeler"
+        },
+        "minutes": {
+          "name": "Minuten"
+        }
+      }
+    },
+    "cancel_sleep_timer": {
+      "name": "Slaaptimer annuleren",
+      "description": "Annuleert de ingestelde timer.",
+      "fields": {
+        "media_player": {
+          "name": "Mediaspeler"
         }
       }
     }

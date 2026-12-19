@@ -1,0 +1,36 @@
+blueprint:
+  name: NL Radio - NFC radio shortcut
+  description: Start a configured radio station on a chosen player using a Home Assistant NFC tag.
+  domain: automation
+  input:
+    tag_id:
+      name: NFC tag
+      selector:
+        text:
+    station_stream:
+      name: NL Radio stream URL sensor
+      selector:
+        entity:
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    media_player:
+      name: Media player
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+mode: single
+triggers:
+  - trigger: tag
+    tag_id: !input tag_id
+variables:
+  stream_sensor: !input station_stream
+conditions:
+  - condition: template
+    value_template: "{{ has_value(stream_sensor) and state_attr(stream_sensor, 'nl_radio_kind') == 'stream' and state_attr(stream_sensor, 'station_key') is not none }}"
+actions:
+  - action: nl_radio.play_station
+    data:
+      station: "{{ state_attr(stream_sensor, 'station_key') }}"
+      media_player: !input media_player

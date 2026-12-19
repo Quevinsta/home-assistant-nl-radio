@@ -209,7 +209,7 @@ class ProgrammeClient:
         local_day = now.astimezone(NL).date()
         if (cached := self.cache.get(station.id)) and cached[0].astimezone(NL).date() == local_day and now-cached[0] < REFRESH:
             return station.id, cached[1]
-        params = {"begin": local_day.isoformat(), "end": (local_day+timedelta(days=1)).isoformat(), "_station_id": channel} if kind=="dpg" else None
+        params = {"begin": local_day.isoformat(), "end": (local_day+timedelta(days=7)).isoformat(), "_station_id": channel} if kind=="dpg" else None
         rows = ()
         try:
             async with self.lock:

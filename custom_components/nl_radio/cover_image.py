@@ -26,14 +26,16 @@ def safe_image_url(url):
 
 
 class CoverImage:
-    def __init__(self, session):
+    def __init__(self, session, validator=None, types=None):
         self.session = session
+        self.validator = validator or safe_image_url
+        self.types = types or TYPES
         self.url = None
         self.cached = None
         self.lock = asyncio.Lock()
 
     def update(self, url):
-        url = safe_image_url(url)
+        url = self.validator(url)
         if url == self.url:
             return False
         self.url = url
@@ -59,11 +61,11 @@ class CoverImage:
                             # before checking the destination and never follow other hosts.
                             if source_host == "coverartarchive.org" and target.startswith("http://"):
                                 target = "https://" + target[7:]
-                            url = safe_image_url(target)
+                            url = self.validator(target)
                             if not url:
                                 return None
                             continue
-                        if response.status != 200 or response.content_type not in TYPES:
+                        if response.status != 200 or response.content_type not in self.types:
                             return None
                         data = bytearray()
                         async for part in response.content.iter_chunked(65536):

@@ -5,7 +5,7 @@ from unittest.mock import patch
 from aiohttp import web, ClientSession
 from test_api import STATIONS, NOW, api
 from nl_radio_client_test.cover_image import CoverImage, safe_image_url, MAX_IMAGE_BYTES
-from nl_radio_client_test.station_logos import station_logo
+from nl_radio_client_test.station_logos import station_logo, safe_logo_url
 
 ART = "https://img.talparad.io/tracks/USAT22600009.jpg"
 
@@ -67,10 +67,17 @@ class TestImage(unittest.IsolatedAsyncioTestCase):
 
     async def test_regional_streams_have_no_fake_metadata(self):
         regional=tuple(s for s in STATIONS if s.provider=="stream_only")
-        self.assertEqual(len(regional),3)
+        self.assertEqual(len(regional),13)
         rows=await api.RadioClient(None,regional).fetch()
         self.assertEqual(set(rows),{s.id for s in regional})
         self.assertTrue(all(not r.is_current(NOW) for r in rows.values()))
 
     def test_logo_coverage(self):
         self.assertTrue(all(station_logo(s) for s in STATIONS))
+        for station in STATIONS:
+            logo=station_logo(station)
+            if logo.startswith("https:"):
+                self.assertEqual(safe_logo_url(logo),logo)
+        self.assertIsNone(safe_logo_url("https://s.regiogroei.cloud.evil.example/logo.png"))
+        self.assertIsNone(safe_logo_url("https://s.regiogroei.cloud@evil.example/logo.png"))
+        self.assertIsNone(safe_logo_url("https://s.regiogroei.cloud:8080/a"))

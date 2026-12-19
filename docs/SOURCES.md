@@ -67,3 +67,18 @@ Alle 14 metadata-interfaces leverden een response via de adapters; 12 hadden act
 | Omroep Flevoland Radio | `https://stream.omroepflevoland.nl/icecast/omroepflevoland/stream1` | Stream-only |
 
 Deze drie publieke audiostreams zijn tijdens de ontwikkeling gecontroleerd op een geldige audiorespons. Er wordt geen muziek- of programmametadata voor deze regionale kanalen afgeleid uit andere stations.
+
+### Regionale uitbreiding bèta 10
+
+Op 19 december 2026 geverifieerd met begrensde GET (HTTP 200 audio/mpeg) of HEAD voor NH Radio. Bronlijst: https://mediamagazine.nl/live-links-nederland/livestreams-regionale-radiozenders/ en https://webradiostreams.nl/. NH Radio volgt een dynamische redirect; de initiële HTTPS-URL wordt opgeslagen.
+
+- L1 Radio: `https://d34pj260kw1xmk.cloudfront.net/icecast/l1/radio-bb-mp3`
+- Omroep Zeeland Radio: `https://d3isaxd2t6q8zm.cloudfront.net/icecast/omroepzeeland/omroepzeeland_radio`
+- Omrop Fryslân Radio: `https://d3pvma9xb2775h.cloudfront.net/icecast/omropfryslan/radio.mp3`
+- Radio Drenthe: `https://cdn.rtvdrenthe.nl/icecast/rtvdrenthe/rtvradio`
+- Radio Gelderland: `https://d2od87akyl46nm.cloudfront.net/icecast/omroepgelderland/radiogelderland`
+- Radio Noord: `https://media.rtvnoord.nl/icecast/rtvnoord/radio`
+- NH Radio: `https://api.nh-at5.nl/feed/audio/radio`
+- Radio Rijnmond: `https://d2e9xgjjdd9cr5.cloudfront.net/icecast/rijnmond/radio-mp3`
+- Radio West: `https://d3jhv0ayn0z3fg.cloudfront.net/icecast/omroepwest/radio`
+- Radio Oost: `https://streams.rtvoost.nl/audio/oost/mp3`

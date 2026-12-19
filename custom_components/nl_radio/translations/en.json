@@ -228,6 +228,9 @@
       },
       "dj": {
         "name": "DJ / Presenter"
+      },
+      "listening": {
+        "name": "NL Radio listening time"
       }
     },
     "binary_sensor": {
@@ -238,6 +241,9 @@
     "image": {
       "album_image": {
         "name": "Album cover"
+      },
+      "station_logo": {
+        "name": "Station logo"
       }
     }
   },
@@ -253,6 +259,27 @@
         "media_player": {
           "name": "Media player",
           "description": "Choose a player that supports direct radio streams."
+        }
+      }
+    },
+    "sleep_timer": {
+      "name": "Set sleep timer",
+      "description": "Stop current playback after the selected time if its source has not changed.",
+      "fields": {
+        "media_player": {
+          "name": "Media player"
+        },
+        "minutes": {
+          "name": "Minutes"
+        }
+      }
+    },
+    "cancel_sleep_timer": {
+      "name": "Cancel sleep timer",
+      "description": "Cancel the active timer.",
+      "fields": {
+        "media_player": {
+          "name": "Media player"
         }
       }
     }

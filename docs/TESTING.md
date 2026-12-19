@@ -86,3 +86,18 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Beide Chromium/Playwright-fixtures geslaagd: dashboardkaart en Control Center; native cover-URL en cache-busting, veilige tekst, zoeken, favorieten na herladen, actuele/volgende programma's en geschiedenis, afspeel/pauze/stop/volume-acties en smalle weergave.
 - Live drie regionale streamresponsen bevestigd: Omroep Brabant Radio en Radio M Utrecht (`audio/mpeg`), Omroep Flevoland Radio (`audio/aacp`). Geen bevestigde regionale muziek- of programmametadata.
 - Nog te testen op de eigen HA OS-installatie: daadwerkelijke afspeelapparaten, langlopende metadata- en artwork-actualiteit, logo's bij alle providers en de sidebar-/dashboardweergave.
+
+## Aanvullende tests voor v0.1.0-beta.10
+
+- Live Radio 538 Triton XML bevestigde volledig hoofdlettergebruik bij `FEVER DREAM` en `NEVER FORGET YOU`.
+- 81 unit- en verpakkingstests geslaagd, inclusief omzetting voor alle 12 Radio 538-stations, behoud van artiestennamen en andere zenderfamilies, afkortingen, apostrofs, accenten en bestaande afspeelgeschiedenis. Python 3.13 compileall geslaagd.
+- De visuele weergave op Home Assistant OS is nog niet opnieuw getest.
+
+### Uitbreiding op 19 december
+
+- 84 Python unit- en verpakkingstests geslaagd, inclusief listening-statistieken, aanvullende Talpa-presentatoren, native artwork-fallback en regionale catalogus. Python 3.13 compileall en JavaScript-syntaxcontrole geslaagd.
+- HA Core 2025.12.5-smoketest: 58 entiteiten bij de standaardselectie, maximaal 950 voor alle 94 stations, bestaande ID's behouden, native albumhoes- en logo-entiteiten, lokale luisterstatistieken en aflooptijd/annulering van de slaaptimer (ook bij bronwissel), onafhankelijke storingen en herstel. Externe artworkfetch en netwerkinterface-enumeratie zijn gesimuleerd; de niet-gerelateerde analytics-component kon geen multicastsocket openen in de testcontainer.
+- Alle zes blueprints zijn geldig volgens het Home Assistant-schema.
+- Beide Chromium/Playwright-fixtures geslaagd: dashboardkaart en Control Center, native afbeeldingen, meerdaagse programmagids, favorieten, aanpasbare indeling, fullscreen, acht losse kaarten, gedeelde zenderselectie, timerbediening, veilige tekst, foutafhandeling, vertalingen en mobiele viewport.
+- Live tien nieuwe regionale streams gecontroleerd: negen GET-responses en één HEAD-response met audio/mpeg. Regionale stations zijn stream-only; muziekmetadata is niet bevestigd. Qmusic en JOE leverden meerdere dagen programmaplanning; overige bronnen tonen alleen daadwerkelijk beschikbare programma's.
+- Nog te testen op de eigen HA OS-installatie: fysieke Sonos/Music Assistant-afspeelapparatuur, werkelijke browser-/tv-weergave en langdurige stream- en metadata-actualiteit.

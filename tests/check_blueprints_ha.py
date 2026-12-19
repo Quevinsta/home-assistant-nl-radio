@@ -16,6 +16,15 @@ inputs = {
     "alarm_time": "07:00:00",
     "stream_sensor": "sensor.veronica_80s_stream_url",
     "player": {"entity_id": "media_player.example"},
+    "uppercase": True,
+    "show_station": False,
+    "scroll_speed": 80,
+    "programme": "sensor.radio_veronica_programme",
+    "tag_id": "test-tag-123",
+    "station_stream": "sensor.veronica_80s_stream_url",
+    "media_player": "media_player.example",
+    "favorites": "Artist – Title",
+
 }
 import asyncio
 import tempfile
@@ -27,7 +36,7 @@ async def main():
     for path in (ROOT / "blueprints").rglob("*.yaml"):
         doc = yaml.load_yaml(str(path))
         Blueprint(doc, expected_domain="automation", schema=BLUEPRINT_SCHEMA)
-        expanded = yaml.substitute(doc, inputs)
+        expanded = yaml.substitute(doc, {**inputs, **({"now_playing": ["sensor.veronica_80s_now_playing"]} if path.stem.endswith("favorite_tracks") else {})})
         expanded.pop("blueprint")
         expanded["alias"] = path.stem
         expanded["id"] = path.stem
@@ -39,3 +48,4 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+

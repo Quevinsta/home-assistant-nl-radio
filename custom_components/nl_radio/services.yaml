@@ -173,6 +173,26 @@ play_station:
             label: Radio M Utrecht
           - value: regional_flevoland
             label: Omroep Flevoland Radio
+          - value: regional_l1
+            label: L1 Radio
+          - value: regional_zeeland
+            label: Omroep Zeeland Radio
+          - value: regional_fryslan
+            label: Omrop Fryslân Radio
+          - value: regional_drenthe
+            label: Radio Drenthe
+          - value: regional_gelderland
+            label: Radio Gelderland
+          - value: regional_noord
+            label: Radio Noord
+          - value: regional_nh
+            label: NH Radio
+          - value: regional_rijnmond
+            label: Radio Rijnmond
+          - value: regional_west
+            label: Radio West
+          - value: regional_oost
+            label: Radio Oost
           mode: dropdown
           multiple: false
     media_player:
@@ -182,3 +202,26 @@ play_station:
           filter:
           - domain: media_player
 
+sleep_timer:
+  fields:
+    media_player:
+      required: true
+      selector:
+        entity:
+          filter:
+          - domain: media_player
+    minutes:
+      required: true
+      selector:
+        number:
+          min: 1
+          max: 180
+          unit_of_measurement: min
+cancel_sleep_timer:
+  fields:
+    media_player:
+      required: true
+      selector:
+        entity:
+          filter:
+          - domain: media_player

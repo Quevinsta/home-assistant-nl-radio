@@ -49,6 +49,10 @@ class ProgrammeTests(unittest.TestCase):
              ("Martijn Kolkman",)),
             ("radio10", row("top-4000-radio-10-staat-op", "Top 4000 Jan-Willem Roodbeen en Jeroen Kijk in de Vegte", "09:00", "10:00"),
              ("Jan-Willem Roodbeen", "Jeroen Kijk in de Vegte")),
+            ("538", row("538-lindo-duvall", "LINDO", "09:00", "10:00"), ("Lindo Duvall",)),
+            ("538", row("538-weekendmix", "538 WEEKENDMIX", "09:00", "10:00"), ("Jordi Warners",)),
+            ("radio10", row("wouter-kooiman", "Wouter Kooiman", "09:00", "10:00"), ("Wouter Kooiman",)),
+            ("noordzee", row("de-noordzee-top-30", "De Noordzee Top 30", "09:00", "10:00"), ("Luuk van den Braak",)),
             ("noordzee", row("radio-noordzee-ochtendshow", "De Noordzee Ochtendshow", "09:00", "10:00"),
              ("Silvan Stoet",)),
         ]

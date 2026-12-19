@@ -63,9 +63,9 @@ class TestMetadata(unittest.TestCase):
         for url in ("https://evil.example/a", "https://cdn-metadata.mediahuisradio.nl@evil.example/x", "https://cdn-metadata.mediahuisradio.nl:123/x"):
             self.assertIsNone(api.cover_url(url))
     def test_streams_and_ids(self):
-        self.assertEqual(len(STATIONS), 84)
-        self.assertEqual(len({s.stream_url for s in STATIONS}), 84)
-        self.assertEqual(len({s.id for s in STATIONS}), 84)
+        self.assertEqual(len(STATIONS), 94)
+        self.assertEqual(len({s.stream_url for s in STATIONS}), 94)
+        self.assertEqual(len({s.id for s in STATIONS}), 94)
         self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam", "npo", "538", "radio10", "sky", "qmusic", "sublime", "joe", "kink", "bnr", "noordzee", "regional"})
     def test_select_subset(self):
         chosen = selected_stations(["slam_slam", "100nl_web03"])

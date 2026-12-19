@@ -1,0 +1,46 @@
+blueprint:
+  name: NL Radio - Favorite tracks list
+  description: Match artist and title against a line-based favorites list (case-insensitive).
+  domain: automation
+  input:
+    now_playing:
+      name: Now playing sensors
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    favorites:
+      name: Favorite tracks
+      description: "One Artist – Title combination per line. Use an en dash or a normal hyphen with spaces."
+      selector:
+        text:
+          multiline: true
+    notification_action:
+      name: Action
+      description: "Use {{ artist }}, {{ title }}, {{ station }} or {{ message }}."
+      selector:
+        action:
+mode: queued
+max: 10
+triggers:
+  - trigger: state
+    entity_id: !input now_playing
+    attribute: started_at
+variables:
+  list_value: !input favorites
+  artist: "{{ trigger.to_state.attributes.get('artist') if trigger.to_state else '' }}"
+  title: "{{ trigger.to_state.attributes.get('title') if trigger.to_state else '' }}"
+  station: "{{ trigger.to_state.attributes.get('station') if trigger.to_state else '' }}"
+  message: "{{ artist }} – {{ title }} · {{ station }}"
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.to_state is not none
+         and trigger.to_state.state not in ['unknown', 'unavailable']
+         and trigger.to_state.attributes.get('started_at') is not none
+         and artist and title
+         and ((artist ~ ' – ' ~ title) | lower | trim) in
+           (list_value.replace(' - ', ' – ').splitlines() | map('trim') | map('lower') | list) }}
+actions: !input notification_action

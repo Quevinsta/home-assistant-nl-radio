@@ -31,6 +31,8 @@ SHOWS = {
         ("julia-van-reyendam", "JULIA"): ("Julia van Reyendam",),
         ("538-kylian", "KYLIAN"): ("Kylian van Luijt",),
         ("538-top-50", "538 TOP 50"): ("Mark Labrand",),
+        ("538-lindo-duvall", "LINDO"): ("Lindo Duvall",),
+        ("538-weekendmix", "538 WEEKENDMIX"): ("Jordi Warners",),
         ("a-state-of-trance", "A STATE OF TRANCE"): ("Armin van Buuren",),
         ("club-life-tiesto", "PRISMATIC"): ("Tiësto",),
         ("global-dance-chart", "GLOBAL DANCE CHART"): ("Wessel van Diepen",),
@@ -51,6 +53,7 @@ SHOWS = {
         ("noordzee-cruijff-en-de-mol", "Cruijff & De Mol"): ("Estelle Cruijff", "Johnny de Mol"),
         # Only the main presenter: sidekicks vary by day.
         ("noordzee-wat-een-middag", "Wat Een Middag"): ("René Verkerk",),
+        ("de-noordzee-top-30", "De Noordzee Top 30"): ("Luuk van den Braak",),
     },
 }
 
@@ -63,7 +66,7 @@ NAMES = {
         "Gijs Staverman", "Edwin Ouwehand", "Edwin Diergaarde",
         "Jan-Paul Grootentraast", "Dennis Verheugd", "Lex Gaarthuis",
         "Martijn Kolkman", "Kimberly van de Berkt", "Robert Feller",
-        "Silvan Stoet", "Erik de Zwart", "Albert-Jan Sluis", "Alfred van de Wege",
+        "Silvan Stoet", "Erik de Zwart", "Albert-Jan Sluis", "Alfred van de Wege", "Wouter Kooiman",
     ),
     "noordzee": ("Estelle Cruijff", "Johnny de Mol", "Luuk van den Braak",
                  "Marlayne Sahupala", "René Verkerk", "Silvan Stoet", "Wouter Kooiman"),

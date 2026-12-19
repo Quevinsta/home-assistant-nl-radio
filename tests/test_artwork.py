@@ -70,6 +70,17 @@ class Background(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(resolver.enrich({STATION.id: new}, [STATION], asyncio.create_task, NOW)[STATION.id].artwork)
         await resolver.close()
 
+    async def test_rejected_native_gets_fallback(self):
+        resolver = a.ArtworkResolver(object())
+        native = replace(TRACK, artwork="https://img.talparad.io/native.jpg")
+        resolver.reject_image(native.artwork)
+        resolver.lookup = AsyncMock(return_value=URL)
+        tracks = {STATION.id: native}
+        self.assertIsNone(resolver.enrich(tracks, [STATION], asyncio.create_task, NOW)[STATION.id].artwork)
+        await resolver.worker
+        self.assertEqual(resolver.enrich(tracks, [STATION], asyncio.create_task, NOW)[STATION.id].artwork, URL)
+        await resolver.close()
+
     async def test_talpa_first(self):
         resolver = a.ArtworkResolver(object())
         resolver.image_exists = AsyncMock(return_value=True)

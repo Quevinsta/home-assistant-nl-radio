@@ -17,6 +17,7 @@ async def async_setup_entry(hass, entry: NLRadioEntry, async_add_entities: AddEn
                        for station in entry.runtime_data.client.stations for key in (("stream_url",) if station.provider == "stream_only" else KEYS))
     async_add_entities(NLRadioHistorySensor(entry.runtime_data, station)
                        for station in entry.runtime_data.client.stations if station.provider != "stream_only")
+    async_add_entities([NLRadioListeningSensor(entry)])
     if entry.runtime_data.programmes:
         async_add_entities(NLRadioProgrammeSensor(entry.runtime_data.programmes, station, key)
                            for station in entry.runtime_data.programmes.client.stations
@@ -105,7 +106,7 @@ class NLRadioHistorySensor(NLRadioEntity, SensorEntity):
 
 class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
     """Current scheduled programme and presenters for verified programme sources."""
-    _unrecorded_attributes = frozenset({"day_schedule"})
+    _unrecorded_attributes = frozenset({"day_schedule", "available_schedule"})
 
     def __init__(self, coordinator, station, key):
         super().__init__(coordinator, station, key)
@@ -141,6 +142,7 @@ class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
             "next_presenters": list(following.presenters) if following else [],
             "next_started_at": following.start.isoformat() if following else None,
             "day_schedule": self.day_schedule if self.key == "programme" else [],
+            "available_schedule": self.available_schedule if self.key == "programme" else [],
         }
 
     @property
@@ -153,3 +155,42 @@ class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
         return [{"programme": p.title, "presenters": list(p.presenters),
                  "start": p.start.isoformat(), "end": p.end.isoformat()}
                 for p in rows if p.start < end and p.end > start][:96]
+
+    @property
+    def available_schedule(self):
+        from .programmes import NL
+        today = datetime.now(timezone.utc).astimezone(NL).date()
+        start = datetime.combine(today, time.min, tzinfo=NL)
+        end = datetime.combine(today + timedelta(days=7), time.min, tzinfo=NL)
+        rows = (self.coordinator.data or {}).get(self.station.id, ())
+        return [{"programme": p.title, "presenters": list(p.presenters),
+                 "start": p.start.isoformat(), "end": p.end.isoformat()}
+                for p in rows if p.start < end and p.end > start][:672]
+
+
+class NLRadioListeningSensor(SensorEntity):
+    _attr_has_entity_name = True
+    _attr_translation_key = "listening"
+    _attr_icon = "mdi:headphones"
+    _attr_native_unit_of_measurement = "s"
+    _attr_device_class = SensorDeviceClass.DURATION
+    _attr_should_poll = False
+    _unrecorded_attributes = frozenset({"stations", "sleep_timers"})
+
+    def __init__(self, entry):
+        self.tracker = entry.runtime_data.listening
+        self._attr_unique_id = f"{entry.entry_id}_listening"
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.tracker.listeners.add(self.async_write_ha_state)
+        self.async_on_remove(lambda: self.tracker.listeners.discard(self.async_write_ha_state))
+
+    @property
+    def native_value(self):
+        return sum(row["seconds"] for row in self.tracker.snapshot().values())
+
+    @property
+    def extra_state_attributes(self):
+        return {"nl_radio_kind": "listening", "stations": self.tracker.snapshot(),
+                "sleep_timers": {p: t[0].isoformat() for p, t in self.tracker.timers.items()}}

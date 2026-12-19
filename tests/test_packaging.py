@@ -16,7 +16,7 @@ class Packaging(unittest.TestCase):
     def test_manifest(self):
         m = json.loads((COMP/"manifest.json").read_text())
         self.assertEqual(m["domain"], COMP.name)
-        self.assertEqual(m["version"], "0.1.0-beta.9")
+        self.assertEqual(m["version"], "0.1.0-beta.10")
         self.assertTrue(m["config_flow"])
         self.assertEqual(json.loads((ROOT/"hacs.json").read_text())["name"], m["name"])
     def test_brand_images(self):
@@ -62,7 +62,7 @@ class Packaging(unittest.TestCase):
             elif isinstance(obj, list):
                 for v in obj: yield from refs(v)
         paths = list((ROOT/"blueprints").rglob("*.yaml"))
-        self.assertEqual(len(paths), 3)
+        self.assertEqual(len(paths), 6)
         for path in paths:
             doc = yaml.load(path.read_text(), Loader=InputLoader)
             self.assertEqual(doc["blueprint"]["domain"], "automation")

@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
 from .api import Track, clean_text, parse_time
+from .titles import RADIO_538_IDS, format_538_title
 
 HISTORY_LIMIT = 25
 DUPLICATE_WINDOW = timedelta(seconds=5)
@@ -52,6 +53,8 @@ class PlaylistHistory:
                 if isinstance(rows, list):
                     tracks = [_restore_row(row) for row in rows[:HISTORY_LIMIT]]
                     restored = [track for track in tracks if track is not None]
+                    if station in RADIO_538_IDS:
+                        restored = [replace(track, title=format_538_title(track.title)) for track in restored]
                     if restored:
                         self._tracks[station] = sorted(restored, key=lambda x: x.started_at, reverse=True)
 
@@ -67,7 +70,7 @@ class PlaylistHistory:
                 last = existing[0]
                 if (track.artist == last.artist and track.title == last.title
                         and abs(track.started_at - last.started_at) <= DUPLICATE_WINDOW
-                        and not last.artwork and track.artwork):
+                        and track.artwork and last.artwork != track.artwork):
                     existing[0] = replace(last, artwork=track.artwork)
                     changed = True
                     continue

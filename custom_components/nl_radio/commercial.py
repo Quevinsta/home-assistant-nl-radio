@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 import aiohttp
 
 from .artwork import isrc
+from .titles import RADIO_538_MOUNTS, format_538_title
 from .api import GRACE, MAX_BYTES, MetadataError, Track, clean_text, parse_time
 
 TRITON_URL = "https://np.tritondigital.com/public/nowplaying"
@@ -51,6 +52,8 @@ def parse_triton(data, mount, now):
         props = {p.get("name"): p.text for p in row.findall("property")}
         artist = clean_text(props.get("track_artist_name"))
         title = clean_text(props.get("cue_title"))
+        if mount in RADIO_538_MOUNTS:
+            title = format_538_title(title)
         start = epoch(props.get("cue_time_start"), 1000)
         if start is None:
             start = epoch(row.get("timestamp"), 1)

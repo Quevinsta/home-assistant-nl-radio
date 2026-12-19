@@ -122,7 +122,20 @@ class ArtworkResolver:
         self.session = session
         self.cache = OrderedDict()
         self.pending = {}
+        self.failed_urls = OrderedDict()
         self.worker = None
+
+    def reject_image(self, url):
+        """A native artwork entity could not load this image. Retry after cooldown."""
+        if not url:
+            return
+        self.failed_urls[url] = time.monotonic() + 300
+        self.failed_urls.move_to_end(url)
+        while len(self.failed_urls) > CACHE_LIMIT:
+            self.failed_urls.popitem(last=False)
+
+    def rejected(self, url):
+        return bool(url and self.failed_urls.get(url, 0) > time.monotonic())
 
     def enrich(self, tracks, stations, schedule, now=None):
         """Return promptly; await no HTTP during metadata refresh."""
@@ -133,11 +146,16 @@ class ArtworkResolver:
         result = dict(tracks)
         for station in stations:
             track = tracks.get(station.id)
-            if not track or track.artwork or not track.is_current(now):
+            if not track or not track.is_current(now):
                 continue
+            if track.artwork and not self.rejected(track.artwork):
+                continue
+            if track.artwork:
+                track = replace(track, artwork=None)
+                result[station.id] = track
             key = key_for(station, track)
             cached = self.cache.get(key)
-            if cached and cached[0] > time.monotonic():
+            if cached and cached[0] > time.monotonic() and not self.rejected(cached[1]):
                 self.cache.move_to_end(key)
                 if cached[1]:
                     result[station.id] = replace(track, artwork=cached[1])
@@ -187,7 +205,7 @@ class ArtworkResolver:
         if brand and code:
             url = TALPA_ART + code + ".jpg"
             try:
-                if await self.image_exists(url):
+                if not self.rejected(url) and await self.image_exists(url):
                     return url
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                 # Artwork source failure must not block other sources.
@@ -215,6 +233,8 @@ class ArtworkResolver:
                 payload = json.loads(data)
         for group in release_groups(payload, track):
             url = CAA + group + "/front-250"
+            if self.rejected(url):
+                continue
             # CAA redirects to Internet Archive; only send the fixed public URL
             # to clients when CAA confirms that a cover is present.
             async with self.session.head(url, timeout=aiohttp.ClientTimeout(total=6),
@@ -225,7 +245,10 @@ class ArtworkResolver:
                             and (location.hostname == "archive.org" or location.hostname.endswith(".archive.org"))
                             and not location.username and not location.password
                             and location.port in (None, 80, 443)):
-                        return location._replace(scheme="https").geturl() if len(location.geturl()) <= 255 else url
+                        candidate = location._replace(scheme="https").geturl() if len(location.geturl()) <= 255 else url
+                        if not self.rejected(candidate):
+                            return candidate
+                        continue
                     continue
                 if response.status == 200 and response.content_type.startswith("image/"):
                     return url

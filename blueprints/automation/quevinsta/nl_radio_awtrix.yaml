@@ -28,6 +28,24 @@ blueprint:
           min: 70
           max: 300
           unit_of_measurement: s
+    uppercase:
+      name: Uppercase text
+      default: true
+      selector:
+        boolean:
+    show_station:
+      name: Include station name
+      default: false
+      selector:
+        boolean:
+    scroll_speed:
+      name: Scroll speed
+      default: 80
+      selector:
+        number:
+          min: 20
+          max: 200
+          mode: slider
 mode: restart
 triggers:
   - trigger: state
@@ -41,6 +59,9 @@ variables:
   prefix: !input mqtt_prefix
   text_color: !input color
   lifetime: !input app_lifetime
+  uppercase: !input uppercase
+  show_station: !input show_station
+  scroll_speed: !input scroll_speed
 actions:
   - action: mqtt.publish
     data:
@@ -48,7 +69,9 @@ actions:
       retain: false
       payload: >-
         {% if has_value(source) and state_attr(source, 'artist') and state_attr(source, 'title') %}
-          {{ {'text': states(source) | upper, 'color': text_color, 'lifetime': lifetime, 'scrollSpeed': 80} | to_json }}
+          {% set label = ((state_attr(source, 'station') ~ ' · ') if show_station else '') ~ states(source) %}
+          {{ {'text': (label | upper if uppercase else label), 'color': text_color, 'lifetime': lifetime, 'scrollSpeed': scroll_speed} | to_json }}
         {% else %}
           {{ '' }}
         {% endif %}
+

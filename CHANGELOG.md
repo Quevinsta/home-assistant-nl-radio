@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-beta.10 — 2026-12-19
+
+- Normalize fully uppercase Radio 538 song titles across the 538 family, including existing stored playlist history. Preserve mixed-case titles, common abbreviations and artist names. Other radio families remain unchanged.
+- Configurable Control Center with hide/reorder/compact/wide, fullscreen and locally saved favorite tracks.
+- Eight standalone dashboard cards; shared browser selection and existing card compatibility.
+- Native station logo image entities for all stations (generic fallback where needed).
+- Multi-day programme guide (up to source availability), verified new Talpa presenter associations and failed artwork fallback.
+- Local listening statistics for recognizable direct streams and guarded server-side sleep timer.
+- Ten additional verified regional audio streams (94 total, 13 regional), across all Dutch provinces.
+- DJ/programme, favorite track list and NFC blueprints; AWTRIX settings expanded.
+- Control Center source status and Home Assistant diagnostics.
+
 ## 0.1.0-beta.9 — 2026-12-18
 
 - New optional native NL Radio Control Center: station groups, search, favorites (browser-local), native album cover entities, daily schedules, history and existing media-player playback/volume controls.

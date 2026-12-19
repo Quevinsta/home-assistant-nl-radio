@@ -1,0 +1,53 @@
+blueprint:
+  name: NL Radio - DJ or programme notification
+  description: Run an action when a new scheduled programme starts and matches your chosen presenter or programme title.
+  domain: automation
+  input:
+    programme:
+      name: Programme sensor
+      selector:
+        entity:
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    match_field:
+      name: Match on
+      default: dj
+      selector:
+        select:
+          options:
+            - label: DJ / presenter
+              value: dj
+            - label: Programme
+              value: programme
+    favorite:
+      name: Exact presenter or programme name
+      selector:
+        text:
+    notification_action:
+      name: Action
+      description: "Use {{ programme }}, {{ presenters }}, {{ station }} or {{ message }}."
+      selector:
+        action:
+mode: single
+triggers:
+  - trigger: state
+    entity_id: !input programme
+    attribute: started_at
+variables:
+  field: !input match_field
+  favorite_value: !input favorite
+  programme: "{{ trigger.to_state.attributes.get('programme') if trigger.to_state else '' }}"
+  presenters: "{{ trigger.to_state.attributes.get('presenters', []) if trigger.to_state else [] }}"
+  station: "{{ trigger.to_state.attributes.get('station') if trigger.to_state else '' }}"
+  message: "{{ programme }} · {{ presenters | join(', ') }} · {{ station }}"
+conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.from_state is not none and trigger.to_state is not none
+         and trigger.to_state.state not in ['unknown', 'unavailable']
+         and trigger.to_state.attributes.get('started_at') is not none
+         and (favorite_value | trim) != ''
+         and ((field == 'dj' and (favorite_value | trim | lower) in (presenters | map('lower') | list))
+           or (field == 'programme' and (programme | string | trim | lower) == (favorite_value | trim | lower))) }}
+actions: !input notification_action
