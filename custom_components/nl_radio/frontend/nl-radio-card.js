@@ -177,7 +177,7 @@
         if(!rows.length)this._historyList.append(element("div","empty",tr.noHistory));
         for(const r of rows){if(!r||typeof r!=="object")continue;const row=element("div","row"),main=element("div","row-main");
           main.append(element("div","row-title",text(r.title)),element("div","row-artist",text(r.artist)));
-          row.append(main,element("span","row-time",time(r.started_at,lang)));this._historyList.append(row);}
+          row.append(main,element("span","row-time",(r.started_at?"":"~ ")+time(r.started_at||r.observed_at,lang)));this._historyList.append(row);}
       }
     }
     async _action(action){

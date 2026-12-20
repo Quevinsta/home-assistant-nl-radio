@@ -82,3 +82,8 @@ Op 19 december 2026 geverifieerd met begrensde GET (HTTP 200 audio/mpeg) of HEAD
 - Radio Rijnmond: `https://d2e9xgjjdd9cr5.cloudfront.net/icecast/rijnmond/radio-mp3`
 - Radio West: `https://d3jhv0ayn0z3fg.cloudfront.net/icecast/omroepwest/radio`
 - Radio Oost: `https://streams.rtvoost.nl/audio/oost/mp3`
+
+## Regionale metadata (20 december 2026)
+
+- De officiële streams van Brabant, Zeeland, Fryslân, Gelderland en Rijnmond (URL’s in `const.py`) leveren ICY `StreamTitle` als artiest – titel. Twee live meetrondes bevestigden verschillende nummers per zender. ICY geeft geen exacte start, duur of artwork; de bestaande coverlookup werkt op artiest/titel. De eigen stream wordt maximaal eenmaal per minuut kort geopend; audio wordt niet opgeslagen. Andere streams gaven lege labels, stationstekst of een wisselend programma-/titel-formaat (NH). Deze worden niet als muziekbron toegevoegd.
+- Programmaschema’s: zie `docs/PROGRAMMES.md` en de vaste officiële URLs in `programmes.py`.

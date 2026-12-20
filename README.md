@@ -2,7 +2,7 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[English](README.en.md) · **v0.1.0-beta.10 — bèta**
+[English](README.en.md) · **v0.1.0-beta.11 — bèta**
 
 De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
 
@@ -14,14 +14,14 @@ Na installatie en herstart verschijnt **NL Radio** in de zijbalk. Open het Contr
 
 Albumhoezen hebben nu een eigen `image.*`-entiteit, te kiezen via het apparaat of een Afbeeldingsentiteit-kaart. De afbeelding wordt via Home Assistant opgehaald en tijdelijk in het geheugen bewaard. Oude URL-sensoren blijven beschikbaar voor compatibiliteit. Zenderlogo's komen uit openbare bronlogo's en website-iconen; themakanalen gebruiken soms het logo van hun radiofamilie.
 
-Regionale zenders zijn stream-only: alle 13 streams zijn gecontroleerd op een geldige audiorespons, muziekmetadata en DJ's worden niet verzonnen.
+Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY-stream; elf hebben een officiële dagprogrammagids. De overige acht hebben geen geverifieerde muziekmetadata. Zie de regionale dekking hieronder.
 
 ### Nieuw in bèta 10
 
 - **Indeling:** klik op Indeling in het Control Center om secties te tonen/verbergen, omhoog/omlaag te verplaatsen en compact/breed te maken. Herstel de standaardindeling met één knop. Fullscreen toont een grote albumhoes, titel, artiest, zender en programma.
 - **Favoriete nummers:** bewaar een nummer via het hartje bij de actuele track of de afspeelgeschiedenis. Maximaal 200 nummers, lokaal per gebruiker/browser, niet automatisch gesynchroniseerd met andere apparaten of de blueprint-invoerlijsten.
 - **Programmagids:** kies de beschikbare dag voor de gekozen zender. Qmusic en JOE vragen maximaal zeven dagen op; andere bronnen kunnen alleen vandaag of een korter bereik aanbieden. Niet-aangeleverde tijdsloten worden niet verzonnen.
-- **Luisterstatistieken:** Home Assistant telt afgespeelde tijd en herkende afspeelsessies per station vanaf bèta 10, op basis van een exact herkenbare directe stream in `media_content_id`. Tijd van meerdere spelers wordt opgeteld; pauzeren en onherkenbare Music Assistant/Sonos-ID’s worden niet meegeteld. De telling is lokaal gedeeld, geen persoonsmeting en geen historisch terugrekenen.
+- **Luisterstatistieken:** Home Assistant telt afgespeelde tijd en herkende afspeelsessies per station vanaf bèta 10. Bèta 11 herkent naast directe stream-URL’s ook radio-URI’s van Music Assistant met een herkenbare zendernaam. Een gedeelde Music Assistant-wachtrij telt één keer; afzonderlijke wachtrijen en onafhankelijke spelers worden opgeteld. Herkenbare dubbele entiteiten van hetzelfde apparaat of dezelfde groep worden bij dezelfde zender samengevoegd. Gepauzeerde of onherkenbare bronnen tellen niet mee. De telling is lokaal gedeeld, geen persoonsmeting en geen historische import uit Music Assistant.
 - **Slaaptimer:** kies een actieve mediaspeler met een herkenbare media-content-ID en 1–180 minuten. De timer loopt server-side, ook met de browser gesloten. Bij bronwissel, stoppen of offline gaan wordt hij geannuleerd. Herstart/herlaad van HA annuleert timers; timers worden niet persistent hersteld.
 - **Diagnostiek:** uitklapbare bronstatus in Control Center en HA-integratiediagnostiek met actuele metadata-, artwork- en programmastatus, zonder persoonlijke speler-ID’s. Bronstatus is geen stream-/audio-garantie.
 - **Albumhoes:** als ophalen van een bronhoes mislukt, wordt die URL tijdelijk vermeden en wordt een betrouwbare fallback opgezocht; geen verkeerde oude hoes.
@@ -47,7 +47,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.10` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.11` als JavaScript-module toe.
 
 ## DJ’s bij Talpa
 
@@ -56,6 +56,26 @@ Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officië
 ## Albumhoezen
 
 Sinds bèta 8 gebruikt NL Radio eerst de artwork van de zender. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
+
+### Regionale dekking (bèta 11)
+
+| Zender | Muziekmetadata en albumhoesfallback | Officiële programmagids |
+|---|---|---|
+| Omroep Brabant Radio | Ja | Ja |
+| Omroep Zeeland Radio | Ja | Ja |
+| Omrop Fryslân Radio | Ja | Ja |
+| Radio Gelderland | Ja | Ja |
+| Radio Rijnmond | Ja | Ja |
+| Radio M Utrecht | — | Ja |
+| L1 Radio | — | Ja |
+| Radio Drenthe | — | Ja |
+| Radio Noord | — | Ja |
+| Radio West | — | Ja |
+| Radio Oost | — | Ja |
+| NH Radio | — | — |
+| Omroep Flevoland Radio | — | — |
+
+ICY levert geen begintijd of speelduur. `observed_at` is het tijdstip waarop de integratie het nummer waarnam; deze tijd wordt ook gebruikt voor de lokale geschiedenis, niet als exacte uitzendtijd. Een leeg of ongeldig streamlabel geeft geen actuele track. Alleen geselecteerde ICY-zenders worden eenmaal per minuut bemonsterd (maximaal twee kleine audioblokken, geen audio-opslag of -doorgifte). Afhankelijk van de metadata-interval en streamrespons gebruikt dit extra netwerkverkeer. Bij een herhaald identiek label wordt conservatief één geschiedenisitem bijgehouden. De bestaande MusicBrainz/Cover Art Archive-fallback kan albumhoezen vinden. De regionale gidsen hebben geen betrouwbaar apart presentatorenveld; DJ blijft onbekend. Brabant gebruikt de volgende gepubliceerde starttijd als einde; een laatste blok zonder bevestigde eindtijd wordt niet getoond.
 
 ## Zenders (94)
 
@@ -95,7 +115,7 @@ Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repos
 
 ## Entiteiten
 
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 16 zenders zijn er daarnaast twee programma-entiteiten. De dertien regionale stream-only stations hebben een stream-URL sensor en een zenderlogo-afbeelding. Er is één gedeelde sensor voor luistertijd. Maximaal 950 entiteiten bij alle 94 zenders.
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 27 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1017 entiteiten bij alle 94 zenders.
 
 | Naam | Type | Functie |
 |---|---|---|
@@ -111,8 +131,8 @@ Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 16 ze
 | Stream-URL | sensor | Directe radiostreamlink |
 | Actuele nummerinformatie | binary_sensor | Metadata is niet verlopen |
 | Recent afgespeelde nummers | sensor | Aantal opgeslagen nummers en playlist in het attribuut `tracks` |
-| Programma (16 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
-| DJ / Presentator (16 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
+| Programma (27 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
+| DJ / Presentator (27 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
@@ -126,7 +146,7 @@ De lijst wordt opgebouwd vanaf de installatie van bèta 6; er worden geen eerder
 
 ## Programma's en DJ's
 
-De 16 hoofdzenders Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE en KINK hebben programma-informatie. De twee nieuwe sensoren tonen het geplande programma en DJ/presentator indien de bron die vermeldt. Attributen bevatten `presenters`, `started_at`, `ends_at`, `next_programme`, `next_presenters` en `next_started_at`. Het programma bevat ook `day_schedule` en `available_schedule` met de beschikbare tijdsloten (maximaal zeven kalenderdagen, afhankelijk van de bron). De kaart toont het huidige en volgende programma en de beschikbare presentatoren.
+De 16 landelijke hoofdzenders Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE en KINK hebben programma-informatie, plus elf regionale zenders (zie regionale dekking). De twee nieuwe sensoren tonen het geplande programma en DJ/presentator indien de bron die vermeldt. Attributen bevatten `presenters`, `started_at`, `ends_at`, `next_programme`, `next_presenters` en `next_started_at`. Het programma bevat ook `day_schedule` en `available_schedule` met de beschikbare tijdsloten (maximaal zeven kalenderdagen, afhankelijk van de bron). De kaart toont het huidige en volgende programma en de beschikbare presentatoren.
 
 Het gaat om de openbare programmagids, niet om een garantie wie op dat moment daadwerkelijk in de studio zit. Radio 538, Radio 10 en Radio Noordzee leveren geen aparte presentatorvelden; waar de geplande presentator betrouwbaar kan worden gekoppeld wordt deze sinds bèta 9 getoond. Bij een non-stopprogramma zonder DJ, ontbrekende broninformatie of een gat in de agenda wordt niets verzonnen. Sky Radio, BNR, NPO Blend en de overige themakanalen hebben nog geen ondersteunde programmabron. De gids wordt onafhankelijk van muziekmetadata elke vijf minuten opgehaald (uitsluitend geselecteerde hoofdzenders), en de programmastatus wordt elke minuut bijgewerkt. Bij bronuitval blijven muziekmetadata en afspelen onafhankelijk werken.
 
@@ -167,7 +187,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.10` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.11` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 ## Blueprints
 

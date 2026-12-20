@@ -19,3 +19,7 @@ De integratie vraagt alleen de bronnen van geselecteerde ondersteunde zenders op
 ### Bèta 10
 
 Qmusic en JOE retourneren bij een aanvraag voor zeven dagen meerdere gepubliceerde programmadagen; de gids toont alleen daadwerkelijk aangeleverde tijdsloten (geen garantie op zeven volledige dagen). Andere bronnen blijven op hun eigen beschikbare bereik. De Talpa-agenda is op 19 december opnieuw bekeken; Lindo, Weekendmix (https://www.538.nl/shows/538-weekendmix), Wouter Kooiman (https://www.radio10.nl/djs/wouter-kooiman) en Noordzee Top 30 (https://www.radionoordzee.nl/shows/de-noordzee-top-30) kregen aanvullende matches. Herhalingen en programma’s zonder expliciet bevestigde presentator blijven oningevuld.
+
+## Regionale gidsen (bèta 11, 20 december)
+
+Tien Regiogroei-radiopagina’s (Utrecht, L1, Zeeland, Fryslân, Drenthe, Gelderland, Noord, Rijnmond, West, Oost) leveren een ingebedde daggids met expliciete UTC-start- en eindtijden. Alleen de dataliteralen van het geselecteerde radiokanaal worden gelezen; geen JavaScript uitgevoerd. De gevraagde lokale datum en kanaal-ID moeten overeenkomen. Omroep Brabant publiceert een JSON-gids in `/radio/gids`; de volgende starttijd bepaalt het einde, een laatste blok zonder volgende start wordt overgeslagen. Aaneengesloten slots met dezelfde titel worden samengevoegd. Geen betrouwbaar gestructureerd presentatorenveld gevonden; geen namen uit vrije tekst afgeleid. NH en Flevoland hebben geen geverifieerde dagelijkse radiogids op hun onderzochte openbare pagina’s.

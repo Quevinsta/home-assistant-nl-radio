@@ -14,6 +14,7 @@ import aiohttp
 
 from .api import MetadataError, clean_text, parse_time
 from .talpa_presenters import presenters as talpa_presenters
+from .regional_programmes import regiogroei_rows
 
 NL = ZoneInfo("Europe/Amsterdam")
 REFRESH = timedelta(minutes=5)
@@ -37,6 +38,17 @@ SOURCES = {
     "qmusic": ("dpg", "https://api.qmusic.nl/2.0/broadcasts", "qmusic_nl"),
     "joe": ("dpg", "https://api.joe.nl/2.0/broadcasts", "joe_nl"),
     "kink": ("kink", "https://kink.nl/programmering", ""),
+    "regional_brabant": ("brabant", "https://www.omroepbrabant.nl/radio/gids", "radio"),
+    "regional_utrecht": ("regiogroei", "https://www.rtvutrecht.nl/radio", "radio-m-utrecht"),
+    "regional_l1": ("regiogroei", "https://www.l1.nl/radio", "l1-radio"),
+    "regional_zeeland": ("regiogroei", "https://www.omroepzeeland.nl/radio", "omroep-zeeland-radio"),
+    "regional_fryslan": ("regiogroei", "https://www.omropfryslan.nl/fy/radio", "omrop-fryslan-radio"),
+    "regional_drenthe": ("regiogroei", "https://www.rtvdrenthe.nl/radio", "radio-drenthe"),
+    "regional_gelderland": ("regiogroei", "https://www.gld.nl/radio", "radio-gelderland"),
+    "regional_noord": ("regiogroei", "https://www.rtvnoord.nl/radio", "radio-noord"),
+    "regional_rijnmond": ("regiogroei", "https://www.rijnmond.nl/radio", "radio-rijnmond"),
+    "regional_west": ("regiogroei", "https://www.omroepwest.nl/radio", "radio-west"),
+    "regional_oost": ("regiogroei", "https://www.oost.nl/radio", "radio-oost"),
 }
 
 @dataclass(frozen=True)
@@ -45,6 +57,7 @@ class Programme:
     presenters: tuple[str, ...]
     start: datetime
     end: datetime
+    description: str | None = None
 
     @property
     def dj(self):
@@ -85,10 +98,10 @@ def _interval(day, start, end):
     return a, b
 
 
-def _programme(title, names, start, end):
+def _programme(title, names, start, end, description=None):
     title = clean_text(title)
     if title and start and end and timedelta(0) < end-start <= timedelta(hours=26):
-        return Programme(title, names, start, end)
+        return Programme(title, names, start, end, clean_text(description, 500))
     return None
 
 
@@ -165,6 +178,24 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
         for row in json.loads(body).get("broadcasts", []):
             result.append(_programme(row.get("title"), _names(row.get("presenters"), "name"),
                                      parse_time(row.get("start")), parse_time(row.get("stop"))))
+    elif kind == "regiogroei":
+        for row in regiogroei_rows(body, channel, day):
+            result.append(_programme(row.get("programTitle"), (), parse_time(row.get("scheduleStart")),
+                                     parse_time(row.get("scheduleEnd")), row.get("synopsis")))
+    elif kind == "brabant":
+        props = _props(body).get("props", {})
+        if props.get("mediaType") != channel:
+            raise MetadataError("Unexpected Brabant guide channel")
+        slots = []
+        for row in props.get("items", []):
+            if not isinstance(row, dict) or type(row.get("time")) is not int:
+                continue
+            start = datetime.fromtimestamp(row["time"], timezone.utc)
+            if start.astimezone(NL).date() in (day, day + timedelta(days=1)):
+                slots.append((start, clean_text(row.get("title")), clean_text(row.get("description"), 500)))
+        slots.sort(key=lambda slot: slot[0])
+        for (start, title, description), (end, _, _) in zip(slots, slots[1:]):
+            result.append(_programme(title, (), start, end, description))
     elif kind == "kink":
         parser = _Scripts()
         parser.feed(body)
@@ -184,6 +215,15 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
     else:
         raise MetadataError("Unknown programme source")
     result = tuple(sorted(set(p for p in result if p), key=lambda p:p.start))
+    if kind in ("regiogroei", "brabant"):
+        merged = []
+        for p in result:
+            if merged and merged[-1].title == p.title and merged[-1].end == p.start:
+                previous = merged[-1]
+                merged[-1] = Programme(p.title, p.presenters, previous.start, p.end, previous.description or p.description)
+            else:
+                merged.append(p)
+        result = tuple(merged)
     if not result:
         raise MetadataError("Empty programme schedule")
     return result

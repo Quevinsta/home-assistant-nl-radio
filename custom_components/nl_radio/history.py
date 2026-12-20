@@ -29,6 +29,9 @@ def _restore_row(row):
     artist, title = clean_text(row.get("artist")), clean_text(row.get("title"))
     start = parse_time(row.get("started_at"))
     duration = row.get("duration")
+    observed = parse_time(row.get("observed_at"))
+    if artist and title and start is None and duration is None and observed is not None:
+        return Track(artist, title, None, None, _artwork(row.get("album_art")), observed_at=observed)
     if not artist or not title or start is None or type(duration) is not int or not 0 < duration <= 86400:
         return None
     return Track(artist, title, start, duration, _artwork(row.get("album_art")))
@@ -37,7 +40,8 @@ def _restore_row(row):
 def _row(track):
     return {
         "artist": track.artist, "title": track.title,
-        "started_at": track.started_at.isoformat(),
+        "started_at": track.started_at.isoformat() if track.started_at else None,
+        **({"observed_at": track.observed_at.isoformat()} if track.observed_at else {}),
         "duration": track.duration, "album_art": track.artwork,
     }
 
@@ -56,18 +60,37 @@ class PlaylistHistory:
                     if station in RADIO_538_IDS:
                         restored = [replace(track, title=format_538_title(track.title)) for track in restored]
                     if restored:
-                        self._tracks[station] = sorted(restored, key=lambda x: x.started_at, reverse=True)
+                        self._tracks[station] = sorted(restored, key=lambda x: x.started_at or x.observed_at, reverse=True)
 
     def update(self, tracks: dict[str, Track], now: datetime | None = None) -> bool:
         """Record new observed tracks; never record expired, future or incomplete tracks."""
         now = now or datetime.now(timezone.utc)
         changed = False
         for station, track in tracks.items():
-            if station not in self._allowed or not track.is_current(now) or track.started_at > now:
+            if station not in self._allowed or not track.is_current(now) or (track.started_at or track.observed_at) > now:
                 continue
             existing = self._tracks.setdefault(station, [])
             if existing:
                 last = existing[0]
+                if track.observed_at and not track.started_at:
+                    if last.observed_at and not last.started_at and track.artist == last.artist and track.title == last.title:
+                        if track.artwork and last.artwork != track.artwork:
+                            existing[0] = replace(last, artwork=track.artwork)
+                            changed = True
+                        continue
+                    if track.observed_at <= (last.started_at or last.observed_at):
+                        continue
+                    existing.insert(0, track)
+                    del existing[HISTORY_LIMIT:]
+                    changed = True
+                    continue
+                if last.started_at is None:
+                    if track.started_at <= last.observed_at:
+                        continue
+                    existing.insert(0, track)
+                    del existing[HISTORY_LIMIT:]
+                    changed = True
+                    continue
                 if (track.artist == last.artist and track.title == last.title
                         and abs(track.started_at - last.started_at) <= DUPLICATE_WINDOW
                         and track.artwork and last.artwork != track.artwork):

@@ -4,9 +4,10 @@ import time
 from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_time_interval, async_call_later, async_track_state_change_event
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers import entity_registry as er
 from homeassistant.exceptions import ServiceValidationError
 from .const import DOMAIN
-from .listening import ListeningMeter
+from .listening import ListeningMeter, PlayerObservation
 
 
 def stats_store(hass, entry_id):
@@ -33,31 +34,33 @@ class ListeningTracker:
 
     async def start(self):
         self.meter = ListeningMeter(self.stations, await self.store.async_load())
-        for state in self.hass.states.async_all("media_player"):
-            self._observe(state.entity_id, state)
+        self._refresh()
         self.unsub = [
             self.hass.bus.async_listen("state_changed", self._change),
             async_track_time_interval(self.hass, self._tick, timedelta(seconds=30)),
         ]
 
     @callback
-    def _observe(self, entity_id, state):
-        self.meter.observe(entity_id, state.state if state else None,
-                           state.attributes.get("media_content_id") if state else None, time.monotonic())
+    def _refresh(self):
+        registry = er.async_get(self.hass)
+        players = []
+        for state in self.hass.states.async_all("media_player"):
+            entry = registry.async_get(state.entity_id)
+            players.append(PlayerObservation(state.entity_id, state.state, state.attributes,
+                entry.platform if entry else None, entry.config_entry_id if entry else None,
+                entry.device_id if entry else None))
+        return self.meter.reconcile(players, time.monotonic())
 
     @callback
     def _change(self, event):
         entity_id = event.data.get("entity_id", "")
-        if not entity_id.startswith("media_player."):
-            return
-        before = entity_id in self.meter.active
-        self._observe(entity_id, event.data.get("new_state"))
-        if before or entity_id in self.meter.active:
+        if entity_id.startswith("media_player.") and self._refresh():
             self._notify()
 
     @callback
     def _tick(self, _now):
-        if self.meter.active:
+        changed = self._refresh()
+        if changed or self.meter.active:
             self._notify()
 
     @callback

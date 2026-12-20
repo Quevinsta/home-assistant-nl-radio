@@ -51,12 +51,15 @@ class Track:
     duration: int | None
     artwork: str | None
     recording_id: str | None = None
+    observed_at: datetime | None = None
 
     @property
     def label(self) -> str | None:
         return " – ".join(filter(None, (self.artist, self.title)))[:255] or None
 
     def is_current(self, now: datetime) -> bool:
+        if self.artist and self.title and self.observed_at and self.started_at is None and self.duration is None:
+            return self.observed_at <= now <= self.observed_at + timedelta(seconds=95)
         if not (self.artist and self.title and self.started_at and self.duration):
             return False
         try:
@@ -124,11 +127,12 @@ class RadioClient:
         self.session = session
         from .npo import NPOProvider
         from .commercial import TalpaProvider, QmusicProvider
+        from .regional import RegionalProvider
         triton = TalpaProvider(session)
         dpg = QmusicProvider(session)
         self.providers: dict[str, Provider] = {
             "mediahuis": MediahuisProvider(session), "npo": NPOProvider(session),
-            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg, "stream_only": StreamOnlyProvider(),
+            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg, "stream_only": StreamOnlyProvider(), "regional_icy": RegionalProvider(session),
         }
 
     async def fetch(self) -> dict[str, Track]:

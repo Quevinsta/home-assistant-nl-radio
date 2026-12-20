@@ -14,7 +14,7 @@ def html(props):
 
 class ProgrammeTests(unittest.TestCase):
     def test_catalogue(self):
-        self.assertEqual(len(SOURCES),16)
+        self.assertEqual(len(SOURCES),27)
         self.assertTrue(set(SOURCES) <= {s.id for s in STATIONS})
         self.assertNotIn("veronica_dab01", SOURCES)
 

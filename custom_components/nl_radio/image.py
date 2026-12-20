@@ -5,7 +5,7 @@ from homeassistant.components.image import ImageEntity
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .entity import NLRadioEntity
-from .cover_image import CoverImage, TYPES
+from .cover_image import CoverImage, TYPES, ICO_TYPES
 from .station_logos import station_logo, safe_logo_url
 from pathlib import Path
 
@@ -60,7 +60,7 @@ class NLRadioLogo(NLRadioEntity, ImageEntity):
         NLRadioEntity.__init__(self, coordinator, station, "station_logo")
         ImageEntity.__init__(self, hass, verify_ssl=True)
         self._logo = CoverImage(async_get_clientsession(hass), validator=safe_logo_url,
-                                types=TYPES | {"image/x-icon", "image/vnd.microsoft.icon"})
+                                types=TYPES | ICO_TYPES)
         self._logo.update(station_logo(station))
         self._attr_image_last_updated = datetime.now(timezone.utc)
         self._fallback = None

@@ -37,6 +37,7 @@ async def main():
             assert {"media_player", "media_source", "frontend"} <= set(hass.config.components)
             from custom_components.nl_radio.api import Track, MediahuisProvider, MetadataError
             from custom_components.nl_radio.npo import NPOProvider
+            from custom_components.nl_radio.regional import RegionalProvider
             from custom_components.nl_radio.commercial import TalpaProvider, QmusicProvider
             from custom_components.nl_radio import config_flow
             from custom_components import nl_radio
@@ -60,6 +61,9 @@ async def main():
             async def fake_fetch(self, brand, stations):
                 if brand in failed:
                     raise MetadataError("test outage")
+                if brand == "regional":
+                    return {s.id: Track("Test Artist", f"{title_prefix} {s.id}", None, None,
+                        "https://img.talparad.io/tracks/USAT22600009.jpg", observed_at=datetime.now(timezone.utc)) for s in stations}
                 return {s.id: Track("Test Artist", f"{title_prefix} {s.id}",
                     start, 240, "https://img.talparad.io/tracks/USAT22600009.jpg") for s in stations}
 
@@ -100,7 +104,7 @@ async def main():
                 assert schema(form_data(expected))
                 return {"all_stations": by_name["all_stations"]["default"]}
 
-            with patch.object(MediahuisProvider, "fetch", fake_fetch), patch.object(NPOProvider, "fetch", fake_fetch), patch.object(TalpaProvider, "fetch", fake_fetch), patch.object(QmusicProvider, "fetch", fake_fetch):
+            with patch.object(MediahuisProvider, "fetch", fake_fetch), patch.object(NPOProvider, "fetch", fake_fetch), patch.object(TalpaProvider, "fetch", fake_fetch), patch.object(QmusicProvider, "fetch", fake_fetch), patch.object(RegionalProvider, "fetch", fake_fetch):
                 failed.update(s.brand for s in STATIONS)
                 flow = await hass.config_entries.flow.async_init("nl_radio", context={"source": "user"})
                 assert flow["type"] == FlowResultType.FORM
@@ -124,7 +128,7 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL
-                assert f"{CARD_URL}?v=0.1.0-beta.10" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.11" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
                            if hass.states.get(i).attributes.get("nl_radio_kind")]
@@ -151,6 +155,14 @@ async def main():
                 logo_entity=hass.data[DATA_COMPONENT].get_entity(logos[0])
                 with patch.object(logo_entity._logo, "fetch", AsyncMock(return_value=None)):
                     assert (await logo_entity.async_image()).startswith(b"\x89PNG")
+                    assert logo_entity.content_type == "image/png"
+                import struct
+                from homeassistant.components.image import async_get_image
+                png=logo_entity._fallback
+                ico=struct.pack("<HHHBBBBHHII",0,1,1,0,0,0,0,1,32,len(png),22)+png
+                with patch.object(logo_entity._logo, "fetch", AsyncMock(return_value=(ico,"image/x-icon"))):
+                    served=await async_get_image(hass,logos[0])
+                    assert served.content_type=="image/x-icon" and served.content==ico
                 assert async_panel_exists(hass,"nl-radio-control")
                 hass.config_entries.async_update_entry(entry, options={"show_control_center":False})
                 await hass.async_block_till_done()
@@ -196,9 +208,13 @@ async def main():
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
                 await entry.runtime_data.programmes.async_refresh()
                 all_ids=ids(entry)
-                assert len(all_ids)==(len(STATIONS)-13)*11+13*2+2*len(SOURCES)+1,len(all_ids)
+                assert len(all_ids)==(len(STATIONS)-8)*11+8*2+2*len(SOURCES)+1,len(all_ids)
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert set(initial)<=set(all_ids)
+                regional_now = next(hass.states.get(i) for i in all_ids if hass.states.get(i).attributes.get("station_key")=="regional_brabant" and hass.states.get(i).attributes.get("nl_radio_kind")=="now_playing")
+                assert regional_now.attributes["observed_at"] and regional_now.attributes["started_at"] is None and regional_now.attributes["duration"] is None
+                assert regional_now.state.startswith("Test Artist")
+                assert entry.runtime_data.history.rows("regional_brabant")[0]["observed_at"]
                 assert hass.states.get(example_history).state == "1", hass.states.get(example_history)
                 # Reconfiguration unload saved history and a duplicate is not inserted.
                 import json
@@ -215,7 +231,7 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 assert len(entry.runtime_data.history.rows(DEFAULT_STATIONS[0])) == 2
                 assert hass.states.get(example_history).state == "2"
-                assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)-13
+                assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)-8
                 # Reconfigure with all stations selected: every subgroup remembers its state.
                 reconfig = await hass.config_entries.flow.async_init("nl_radio", context={"source": "reconfigure", "entry_id": entry.entry_id})
                 check_form(reconfig, [s.id for s in STATIONS])
@@ -248,7 +264,7 @@ async def main():
                 from custom_components.nl_radio.diagnostics import async_get_config_entry_diagnostics
                 diagnostics = await async_get_config_entry_diagnostics(hass, entry)
                 assert len(diagnostics["stations"]) == len(STATIONS)
-                assert sum(r["metadata_supported"] for r in diagnostics["stations"]) == 81
+                assert sum(r["metadata_supported"] for r in diagnostics["stations"]) == 86
                 player = "media_player.test"
                 hass.states.async_set(player,"playing",{"media_content_id":item.url})
                 await hass.async_block_till_done()
@@ -281,6 +297,29 @@ async def main():
                     assert player not in tracker.timers
                 hass.states.async_remove(player)
                 await hass.async_block_till_done()
+                # Real HA state events with representative Music Assistant queue attributes.
+                ma1, ma2 = "media_player.ma_test_one", "media_player.ma_test_two"
+                ma_attrs = {"app_id": "music_assistant", "mass_player_type": "player",
+                            "active_queue": "test_queue", "media_content_id": "library://radio/23",
+                            "media_album_name": "Radio Veronica 80s",
+                            "media_title": "Test song", "media_artist": "Test artist"}
+                hass.states.async_set(ma1, "playing", ma_attrs)
+                hass.states.async_set(ma2, "playing", ma_attrs)
+                await hass.async_block_till_done()
+                assert len(tracker.meter.active) == 1
+                assert tracker.snapshot()["veronica_dab01"]["sessions"] == 1
+                hass.states.async_set(ma1, "playing", {**ma_attrs, "media_title": "Next song"})
+                await hass.async_block_till_done()
+                assert tracker.snapshot()["veronica_dab01"]["sessions"] == 1
+                hass.states.async_set(ma1, "paused", ma_attrs)
+                await hass.async_block_till_done()
+                assert len(tracker.meter.active) == 1
+                hass.states.async_set(ma2, "paused", ma_attrs)
+                await hass.async_block_till_done()
+                assert not tracker.meter.active
+                hass.states.async_remove(ma1)
+                hass.states.async_remove(ma2)
+                await hass.async_block_till_done()
                 programme_failed.add("veronica_veronica")
                 await entry.runtime_data.programmes.async_refresh()
                 assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==2
@@ -296,7 +335,7 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert not entry.runtime_data.last_update_success
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-13)*8
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-8)*8
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert hass.states.get(example_history).state == "2"
                 failed.clear()

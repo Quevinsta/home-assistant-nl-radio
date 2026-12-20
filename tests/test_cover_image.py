@@ -1,16 +1,57 @@
 """Artwork downloads do not trust arbitrary URLs or stale track responses."""
 import asyncio
+import struct
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 from aiohttp import web, ClientSession
 from test_api import STATIONS, NOW, api
-from nl_radio_client_test.cover_image import CoverImage, safe_image_url, MAX_IMAGE_BYTES
+from nl_radio_client_test.cover_image import CoverImage, safe_image_url, MAX_IMAGE_BYTES, TYPES, ICO_TYPES, valid_ico
 from nl_radio_client_test.station_logos import station_logo, safe_logo_url
 
 ART = "https://img.talparad.io/tracks/USAT22600009.jpg"
 
 
 class TestImage(unittest.IsolatedAsyncioTestCase):
+    async def test_logo_ico_missing_mime(self):
+        png = (Path(__file__).resolve().parents[1] / "custom_components/nl_radio/brand/icon.png").read_bytes()
+        ico = struct.pack("<HHHBBBBHHII", 0, 1, 1, 0, 0, 0, 0, 1, 32, len(png), 22) + png
+        self.assertTrue(valid_ico(ico))
+        self.assertFalse(valid_ico(ico[:-1]))
+        self.assertFalse(valid_ico(b"<html>not an icon</html>"))
+
+        async def handler(request):
+            name = request.match_info["name"]
+            if name == "error.ico":
+                return web.Response(body=b"<html>not an icon</html>")
+            if name == "declared.ico":
+                return web.Response(body=ico, content_type="image/vnd.microsoft.icon")
+            if name == "html.ico":
+                return web.Response(body=ico, content_type="text/html")
+            return web.Response(body=ico)
+
+        app = web.Application()
+        app.router.add_get("/{name}", handler)
+        runner = web.AppRunner(app)
+        await runner.setup()
+        try:
+            await web.TCPSite(runner, "127.0.0.1", 0).start()
+            base = f"http://127.0.0.1:{runner.addresses[0][1]}"
+            validator = lambda u: u if u and u.startswith(base + "/") else None
+            async with ClientSession() as session:
+                logo = CoverImage(session, validator=validator, types=TYPES | ICO_TYPES)
+                for name in ("missing.ico", "declared.ico"):
+                    logo.update(f"{base}/{name}")
+                    self.assertEqual(await logo.fetch(), (ico, "image/x-icon"))
+                for name in ("error.ico", "html.ico", "missing.png"):
+                    logo.update(f"{base}/{name}")
+                    self.assertIsNone(await logo.fetch())
+                album = CoverImage(session, validator=validator)
+                album.update(f"{base}/missing.ico")
+                self.assertIsNone(await album.fetch())
+        finally:
+            await runner.cleanup()
+
     def test_allowed_urls(self):
         self.assertEqual(safe_image_url(ART), ART)
         for url in ("http://img.talparad.io/x", "https://img.talparad.io.evil.org/x",
@@ -67,7 +108,7 @@ class TestImage(unittest.IsolatedAsyncioTestCase):
 
     async def test_regional_streams_have_no_fake_metadata(self):
         regional=tuple(s for s in STATIONS if s.provider=="stream_only")
-        self.assertEqual(len(regional),13)
+        self.assertEqual(len(regional),8)
         rows=await api.RadioClient(None,regional).fetch()
         self.assertEqual(set(rows),{s.id for s in regional})
         self.assertTrue(all(not r.is_current(NOW) for r in rows.values()))

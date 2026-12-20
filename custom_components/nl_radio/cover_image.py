@@ -1,5 +1,6 @@
 """Bounded image download; only verified provider hosts, no arbitrary redirects."""
 import asyncio
+import struct
 from urllib.parse import urlsplit, urljoin
 import aiohttp
 
@@ -9,6 +10,26 @@ MAX_IMAGE_BYTES = 2 * 1024 * 1024
 HOSTS = ART_HOSTS | {"cdn-metadata.mediahuisradio.nl", "cdn-radio.dpgmedia.net",
                     "img.talparad.io", "coverartarchive.org", "archive.org"}
 TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
+ICO_TYPES = {"image/x-icon", "image/vnd.microsoft.icon"}
+
+
+def valid_ico(data):
+    """Check the ICO directory and bounded embedded image payloads."""
+    if len(data) < 22 or data[:4] != b"\x00\x00\x01\x00":
+        return False
+    count = struct.unpack_from("<H", data, 4)[0]
+    end = 6 + 16 * count
+    if not count or end > len(data):
+        return False
+    for index in range(count):
+        size, offset = struct.unpack_from("<II", data, 6 + 16 * index + 8)
+        if size < 8 or offset < end or offset + size > len(data):
+            return False
+        if data[offset:offset + 8] != b"\x89PNG\r\n\x1a\n":
+            dib_size = struct.unpack_from("<I", data, offset)[0]
+            if dib_size not in (12, 40, 52, 56, 64, 108, 124) or dib_size > size:
+                return False
+    return True
 
 
 def safe_image_url(url):
@@ -65,7 +86,14 @@ class CoverImage:
                             if not url:
                                 return None
                             continue
-                        if response.status != 200 or response.content_type not in self.types:
+                        kind = response.content_type
+                        # Some broadcaster favicon endpoints omit Content-Type entirely.
+                        # Only static, allowlisted logo downloads may infer ICO; never
+                        # relax the album-art policy or accept HTML as an image.
+                        infer_ico = (bool(self.types & ICO_TYPES)
+                                     and urlsplit(url).path.lower().endswith(".ico")
+                                     and kind in ("application/octet-stream", ""))
+                        if response.status != 200 or (kind not in self.types and not infer_ico):
                             return None
                         data = bytearray()
                         async for part in response.content.iter_chunked(65536):
@@ -74,7 +102,11 @@ class CoverImage:
                                 return None
                         if self.url != original or not data:
                             return None
-                        self.cached = (bytes(data), response.content_type)
+                        if infer_ico or kind in ICO_TYPES:
+                            if not valid_ico(data):
+                                return None
+                            kind = "image/x-icon"
+                        self.cached = (bytes(data), kind)
                         return self.cached
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                 return None

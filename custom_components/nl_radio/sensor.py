@@ -73,10 +73,11 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
             "title": current.title if current else None,
             "album_art": current.artwork if current else None,
             "station_logo": station_logo(self.station),
-            "started_at": current.started_at.isoformat() if current else None,
+            "started_at": current.started_at.isoformat() if current and current.started_at else None,
             "duration": current.duration if current else None,
             "last_reported_track": track.label if track else None,
-            "last_reported_at": track.started_at.isoformat() if track and track.started_at else None,
+            "last_reported_at": (track.started_at or track.observed_at).isoformat() if track and (track.started_at or track.observed_at) else None,
+            "observed_at": current.observed_at.isoformat() if current and current.observed_at else None,
         }
 
 
@@ -135,10 +136,12 @@ class NLRadioProgrammeSensor(NLRadioEntity, SensorEntity):
             "station": self.station.name,
             "source": SOURCES[self.station.id][1],
             "programme": current.title if current else None,
+            "description": current.description if current else None,
             "presenters": list(current.presenters) if current else [],
             "started_at": current.start.isoformat() if current else None,
             "ends_at": current.end.isoformat() if current else None,
             "next_programme": following.title if following else None,
+            "next_description": following.description if following else None,
             "next_presenters": list(following.presenters) if following else [],
             "next_started_at": following.start.isoformat() if following else None,
             "day_schedule": self.day_schedule if self.key == "programme" else [],

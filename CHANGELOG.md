@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.11 — 2026-12-20
+
+- Restore Mediahuis station logo images (Radio Veronica, 100% NL, SLAM! and Sublime) when official ICO endpoints omit Content-Type. Validate the bounded ICO directory and payload before serving with the correct image MIME type; album artwork restrictions remain unchanged.
+- Regional radio: verified ICY artist/title from five broadcasters, observed-time local history and artwork fallback; 11 official daily radio guides with independent programme polling. No invented durations or presenters.
+
+- Include Music Assistant radio playback in local listening statistics using radio queue URIs and unambiguous station names; deduplicate shared queues and identifiable mirrored players, preserve existing totals, and exclude paused and unrecognized playback.
+
 ## 0.1.0-beta.10 — 2026-12-19
 
 - Normalize fully uppercase Radio 538 song titles across the 538 family, including existing stored playlist history. Preserve mixed-case titles, common abbreviations and artist names. Other radio families remain unchanged.

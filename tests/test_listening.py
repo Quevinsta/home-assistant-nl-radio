@@ -21,3 +21,61 @@ class ListeningTest(unittest.TestCase):
         self.assertEqual(m.snapshot(150),{station.id:{"seconds":50,"sessions":2}})
         self.assertIsNone(stream_identity("file:///etc/passwd"))
         self.assertIsNone(stream_identity("https://user@a.example/a"))
+
+
+class MusicAssistantListeningTest(unittest.TestCase):
+    def setUp(self):
+        from nl_radio_client_test.listening import PlayerObservation
+        self.player = PlayerObservation
+        self.veronica = next(s for s in STATIONS if s.id == "veronica_dab01")
+        self.joe = next(s for s in STATIONS if s.id == "joe")
+        self.m = ListeningMeter([self.veronica,self.joe])
+
+    def ma(self, entity, *, state="playing", queue="q1", name="Radio Veronica 80s", uri="library://radio/23", device=None, config="ma1", **extra):
+        attrs = {"app_id":"music_assistant", "mass_player_type":"player", "active_queue":queue,
+                 "media_content_id":uri, "media_album_name":name, "media_title":"Song name", "media_artist":"Artist"}
+        attrs.update(extra)
+        return self.player(entity,state,attrs,"music_assistant",config,device)
+
+    def test_radio_uri_station_album_and_no_track_false_positive(self):
+        matcher=self.m.matcher
+        self.assertEqual(matcher.match(self.ma("a")),self.veronica.id)
+        self.assertEqual(matcher.match(self.ma("a",uri="radiobrowser--test://radio/123",name=None,media_artist=None,media_title="Veronica 80s")),self.veronica.id)
+        self.assertIsNone(matcher.match(self.ma("a",uri="library://track/23")))
+        self.assertIsNone(matcher.match(self.ma("a",name="Radio Veronica")))  # not selected
+        self.assertIsNone(matcher.match(self.ma("a",name="Veronica 80s other station")))
+        self.assertIsNone(matcher.match(self.ma("a",name=None,media_title="Veronica 80s")))  # track artist present
+        self.assertIsNone(matcher.match(self.ma("a",state="paused")))
+        self.assertIsNone(matcher.match(self.player("a","playing",{"media_content_id":"library://radio/23","media_album_name":"Veronica 80s"})))
+
+    def test_queue_dedup_independent_sessions_and_same_device(self):
+        a=self.ma("a",device="speaker-a",group_members=["b"])
+        b=self.ma("b",device="speaker-b")
+        direct=self.player("sonos","playing",{"media_content_id":self.veronica.stream_url},"sonos",None,"speaker-a")
+        solo=self.player("solo","playing",{"media_content_id":self.veronica.stream_url},"sonos",None,"speaker-c")
+        independent=self.ma("c",queue="q2",device="speaker-d")
+        self.m.reconcile([a,b,direct],100)
+        self.assertEqual(self.m.snapshot(110)[self.veronica.id],{"seconds":10,"sessions":1})
+        self.m.reconcile([a,b,direct,solo,independent],110)
+        self.assertEqual(self.m.snapshot(120)[self.veronica.id],{"seconds":40,"sessions":3})
+        self.m.reconcile([self.ma("a",state="paused"),self.ma("b",state="paused"),solo,independent],120)
+        self.assertEqual(self.m.snapshot(130)[self.veronica.id],{"seconds":60,"sessions":3})
+        self.m.reconcile([],130)
+        self.assertEqual(self.m.snapshot(150)[self.veronica.id],{"seconds":60,"sessions":3})
+
+    def test_queue_change_and_separate_servers(self):
+        a=self.ma("a");b=self.ma("b");c=self.ma("c",config="ma2")
+        self.m.reconcile([a,b,c],100)
+        self.assertEqual(self.m.snapshot(120)[self.veronica.id],{"seconds":40,"sessions":2})
+        new=self.ma("a",name="JOE",uri="library://radio/56")
+        # Group members update asynchronously; hold the old station until coherent.
+        self.m.reconcile([new,b,c],120)
+        self.assertNotIn(self.joe.id,self.m.snapshot(121))
+        self.m.reconcile([new,self.ma("b",name="JOE",uri="library://radio/56"),c],121)
+        self.assertEqual(self.m.snapshot(131)[self.joe.id],{"seconds":10,"sessions":1})
+
+    def test_unknown_alias_and_direct_url_on_ma(self):
+        self.assertEqual(self.m.matcher.match(self.ma("a",uri=self.veronica.stream_url,name=None)),self.veronica.id)
+        # Unknown library ID is not a station mapping; names are authoritative.
+        self.assertIsNone(self.m.matcher.match(self.ma("a",uri="library://radio/23",name="Unknown")))
+        self.assertEqual(self.m.matcher.match(self.ma("a",uri="library://radio/23",name="JOE")),self.joe.id)

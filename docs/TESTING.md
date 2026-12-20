@@ -101,3 +101,22 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Beide Chromium/Playwright-fixtures geslaagd: dashboardkaart en Control Center, native afbeeldingen, meerdaagse programmagids, favorieten, aanpasbare indeling, fullscreen, acht losse kaarten, gedeelde zenderselectie, timerbediening, veilige tekst, foutafhandeling, vertalingen en mobiele viewport.
 - Live tien nieuwe regionale streams gecontroleerd: negen GET-responses en één HEAD-response met audio/mpeg. Regionale stations zijn stream-only; muziekmetadata is niet bevestigd. Qmusic en JOE leverden meerdere dagen programmaplanning; overige bronnen tonen alleen daadwerkelijk beschikbare programma's.
 - Nog te testen op de eigen HA OS-installatie: fysieke Sonos/Music Assistant-afspeelapparatuur, werkelijke browser-/tv-weergave en langdurige stream- en metadata-actualiteit.
+
+## Aanvullende tests voor v0.1.0-beta.11
+
+- 85 unit- en verpakkingstests geslaagd, inclusief ICO met ontbrekend MIME-type, afgekapte/onjuiste bestandsinhoud, HTML, verkeerde extensie en behoud van het albumhoesbeleid.
+- Live GET op alle vier Mediahuis-logo-URL’s: HTTP 200 zonder Content-Type; de nieuwe downloader levert alle vier geldige ICO-afbeeldingen als `image/x-icon`.
+- HA Core 2025.12.5-smoketest geslaagd, inclusief omschakeling van de PNG-fallback naar een ICO-afbeelding via Home Assistants native image-API. Synthetische metadata en afbeeldingsfetch; live broncontrole hierboven.
+
+### Regionale uitbreiding op 20 december
+
+- 90 unit- en verpakkingstests geslaagd, inclusief ICY-sampling, cache, bronisolatie, onbekende tijden, geschiedenis, Regiogroei-literalparser, zender-/datumvalidatie en Brabant-gids. Python 3.13 compileall en JavaScript-syntaxcontrole geslaagd.
+- Twee live ICY-rondes leverden verschillende artiest/titel-combinaties bij Brabant, Zeeland, Fryslân, Gelderland en Rijnmond. Een derde live controle met de werkelijke adapter leverde vier actuele nummers en één lege labelresponse (Gelderland). Alle elf nieuwe officiële programmabronnen via de werkelijke adapter succesvol gelezen (4–11 samengevoegde slots per bron op het controlemoment).
+- Home Assistant Core 2025.12.5-smoketest: 58 entiteiten bij de standaardselectie, 1017 bij alle 94 stations, bestaande ID's behouden, regionale muziekwaarneming zonder verzonnen starttijd/speelduur, onafhankelijke programma-entiteiten, geschiedenis, afspelen via synthetische speler en bronuitval/herstel geslaagd. Netwerkinterfaces en externe artworkfetch opnieuw gesimuleerd; de niet-gerelateerde analytics-component kon geen multicastsocket openen in de container.
+- Niet opnieuw visueel getest in een echte HA OS-browser of met fysieke mediaspelers. ICY-gegevens kunnen tijdelijk leeg of onvolledig zijn; geen lange duurtest gedaan.
+
+### Music Assistant-luisterstatistieken
+
+- 94 unit- en verpakkingstests geslaagd, inclusief radio-URI's, exacte zenderalias, wisselende trackmetadata, onbekende en niet-geselecteerde zenders, gedeelde en onafhankelijke wachtrijen, gelijktijdige directe streams, deduplicatie via apparaatregistratie en pauzeren.
+- HA Core 2025.12.5-smoketest geslaagd met synthetische Music Assistant-spelerstatussen via de echte Home Assistant-eventbus: twee spelers op dezelfde wachtrij vormen één sessie, wisselende songtitels starten geen nieuwe sessie en pauzeren beëindigt de telling zodra geen groepsspeler meer afspeelt.
+- Werkelijke Music Assistant-server, fysieke Sonos-spelers en andere HA Core-versies zijn niet live getest. Herkenning vereist een bekende stream-URL of radio-URI met herkenbare stationsnaam; dubbele spelers zonder herkenbare apparaat-/groepsrelatie kunnen afzonderlijk worden geteld. Geen import van oude Music Assistant-luistergeschiedenis.
