@@ -1,20 +1,62 @@
-# NL Radio voor Home Assistant
+<div align="center">
 
-![HA NL Radio](custom_components/nl_radio/brand/logo.png)
+<img src="custom_components/nl_radio/brand/logo@2x.png" width="300" alt="NL Radio — Home Assistant">
 
-[English](README.en.md) · **v0.1.0-beta.12 — bèta**
+<h1>NL Radio voor Home Assistant</h1>
 
-De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
+<p><strong>Heel Nederland op de radio. Gewoon in Home Assistant.</strong></p>
 
-Sinds bèta 10 worden volledig in hoofdletters aangeleverde songtitels van de Radio 538-familie automatisch leesbaar gemaakt; reeds gemengde titels en artiestennamen blijven behouden.
+<p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
+
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.12"><strong>v0.1.0-beta.12</strong></a> · HACS · <a href="README.en.md">English</a></p>
+
+<p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
+
+</div>
+
+---
+
+| Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
+| :---: | :---: | :---: | :---: |
+| **94** | **13** | **27** | **8** |
+
+Een onafhankelijke integratie van Quevinsta. Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel.
+
+## Installatie
+
+### HACS — aanbevolen
+
+1. Open HACS en voeg de repository [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) toe als aangepaste repository, categorie **Integratie**.
+2. Download de nieuwste gepubliceerde bètaversie (schakel zo nodig prereleases in) en herstart Home Assistant.
+3. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek **NL Radio**.
+4. Vink je favoriete zenders aan of selecteer alles in één keer.
+
+Minimale beoogde HA-versie: 2025.12.5. Het eigen integratielogo is beschikbaar vanaf HA 2026.3; weergave in Marketplace kan verschillen afhankelijk van versie en catalogusstatus.
+
+<details>
+<summary><strong>Handmatige installatie</strong></summary>
+
+1. Maak een back-up van Home Assistant.
+2. Pak de ZIP uit en kopieer `custom_components/nl_radio` naar `/config/custom_components/nl_radio`.
+3. Herstart Home Assistant.
+4. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek **NL Radio**.
+5. Selecteer de gewenste stations en bevestig.
+6. Controleer de sensoren en het logboek.
+
+Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictieve gegevens; HA OS en fysieke mediaspelers nog testen.
+
+</details>
 
 ## NL Radio Control Center
 
-Na installatie en herstart verschijnt **NL Radio** in de zijbalk. Open het Control Center voor zendergroepen, zoeken, favorieten, albumhoezen, programmagids en recente nummers. Kies je bestaande Sonos-, Music Assistant- of andere compatibele mediaspeler. Afspelen gebruikt de directe stream; pauzeren, stoppen, hervatten, dempen en volume werken als de speler die acties ondersteunt. Radio is live en kan niet naar een volgend individueel nummer springen. Favorieten en laatst gekozen zender/speler worden per gebruiker in de browser bewaard. Schakel het Control Center uit via **Instellingen → Apparaten & diensten → NL Radio → Configureren**.
+Open **NL Radio** in de zijbalk na installatie en herstart. Het Control Center brengt je radiozenders, actuele muziek en afspeelbediening samen in één compacte weergave.
 
-Albumhoezen hebben nu een eigen `image.*`-entiteit, te kiezen via het apparaat of een Afbeeldingsentiteit-kaart. De afbeelding wordt via Home Assistant opgehaald en tijdelijk in het geheugen bewaard. Oude URL-sensoren blijven beschikbaar voor compatibiliteit. Zenderlogo's komen uit openbare bronlogo's en website-iconen; themakanalen gebruiken soms het logo van hun radiofamilie.
-
-Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY-stream; elf hebben een officiële dagprogrammagids. De overige acht hebben geen geverifieerde muziekmetadata. Zie de regionale dekking hieronder.
+| Live & afspelen | Programma’s & muziek |
+|---|---|
+| **Zenderkiezer** — zoeken, zendergroepen en favorieten | **Programmagids** — huidig en volgend programma, DJ en beschikbare dagen |
+| **Nu op de radio** — artiest, titel en albumhoes | **Geschiedenis** — recent afgespeelde nummers |
+| **Afspeelbediening** — kies je mediaspeler, speel af, pauzeer of stop | **Favoriete nummers** — bewaar je favoriete tracks |
+| **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
 
 ### Nieuw in bèta 12 — vormgeving
 
@@ -25,7 +67,19 @@ Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY
 - Luisterstatistieken tonen ook de totale luistertijd, afspeelsessies, het aantal herkende beluisterde zenders en relatieve balkjes per station. Bestaande statistieken, favorieten en zender-/spelerselectie blijven behouden.
 - Bestaande standaardindelingen worden automatisch compacter; eigen ingestelde breedte van de hoofdkaarten blijft behouden. Via **Indeling** kun je de hoofdkaarten en informatietabs afzonderlijk ordenen/verbergen. De losse dashboardkaarten en fullscreenweergave blijven beschikbaar.
 
-### Functionaliteit sinds bèta 10
+<details>
+<summary><strong>Bediening, personalisatie en compatibiliteit</strong></summary>
+
+Na installatie en herstart verschijnt **NL Radio** in de zijbalk. Open het Control Center voor zendergroepen, zoeken, favorieten, albumhoezen, programmagids en recente nummers. Kies je bestaande Sonos-, Music Assistant- of andere compatibele mediaspeler. Afspelen gebruikt de directe stream; pauzeren, stoppen, hervatten, dempen en volume werken als de speler die acties ondersteunt. Radio is live en kan niet naar een volgend individueel nummer springen. Favorieten en laatst gekozen zender/speler worden per gebruiker in de browser bewaard. Schakel het Control Center uit via **Instellingen → Apparaten & diensten → NL Radio → Configureren**.
+
+Albumhoezen hebben nu een eigen `image.*`-entiteit, te kiezen via het apparaat of een Afbeeldingsentiteit-kaart. De afbeelding wordt via Home Assistant opgehaald en tijdelijk in het geheugen bewaard. Oude URL-sensoren blijven beschikbaar voor compatibiliteit. Zenderlogo's komen uit openbare bronlogo's en website-iconen; themakanalen gebruiken soms het logo van hun radiofamilie.
+
+Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY-stream; elf hebben een officiële dagprogrammagids. De overige acht hebben geen geverifieerde muziekmetadata. Zie de regionale dekking hieronder.
+
+</details>
+
+<details>
+<summary><strong>Meer functies: slaaptimer, statistieken, favorieten en diagnostiek</strong></summary>
 
 - **Indeling:** klik op Indeling in het Control Center om secties te tonen/verbergen en te ordenen; de hoofdkaarten kun je compact of breed instellen. Herstel de standaardindeling met één knop. Fullscreen toont een grote albumhoes, titel, artiest, zender en programma.
 - **Favoriete nummers:** bewaar een nummer via het hartje bij de actuele track of de afspeelgeschiedenis. Maximaal 200 nummers, lokaal per gebruiker/browser, niet automatisch gesynchroniseerd met andere apparaten of de blueprint-invoerlijsten.
@@ -35,38 +89,38 @@ Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY
 - **Diagnostiek:** uitklapbare bronstatus in Control Center en HA-integratiediagnostiek met actuele metadata-, artwork- en programmastatus, zonder persoonlijke speler-ID’s. Bronstatus is geen stream-/audio-garantie.
 - **Albumhoes:** als ophalen van een bronhoes mislukt, wordt die URL tijdelijk vermeden en wordt een betrouwbare fallback opgezocht; geen verkeerde oude hoes.
 
-### Losse dashboardkaarten
+</details>
 
-Kies uit de kaartkiezer of voeg in de YAML-editor toe; vervang het type voor een van de acht kaarten. `station` en `media_player` zijn optioneel; zonder vaste keuze volgen kaarten de laatst gekozen zender/speler per gebruiker/browser.
+## Zenders (94)
 
-```yaml
-type: custom:nl-radio-now-card
-station: radio_538
-media_player: media_player.woonkamer
-```
+94 landelijke, digitale en regionale stations, verdeeld over veertien radiofamilies. Alle Nederlandse provincies zijn vertegenwoordigd.
 
-| Kaart | Type |
+De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien standaard ingeklapte radiofamilies met hun eigen merknaam om meerdere stations aan te vinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
+
+<details>
+<summary><strong>Bekijk alle 94 radiozenders</strong></summary>
+
+| Radiofamilie | Stations |
 |---|---|
-| Nu op de radio | `custom:nl-radio-now-card` |
-| Albumhoes | `custom:nl-radio-cover-card` |
-| Radioprogramma en DJ | `custom:nl-radio-programme-card` |
-| Zenderkiezer | `custom:nl-radio-stations-card` |
-| Programmagids | `custom:nl-radio-schedule-card` |
-| Recent afgespeeld | `custom:nl-radio-history-card` |
-| Favoriete nummers | `custom:nl-radio-favorites-card` |
-| Afspeelbediening | `custom:nl-radio-playback-card` |
+| Radio Veronica (5) | Radio Veronica, Non-Stop, 80s, Rock Radio, Top 3000 |
+| 100% NL (5) | 100% NL, Non-stop, Feest, 70s & 80s, 90s & 00s |
+| SLAM! (10) | SLAM!, Non-stop, Housuh in de Pauzuh, MixMarathon, 90s, 00s, 10s, The Boom Room, WKNDMX, Juize |
+| NPO (7) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend |
+| Radio 538 (12) | Radio 538, Non-Stop, Greatest Hits, 90s, Ochtendshow, Ibiza, Dance Department, Party, Hitzone, Top 50, Zomer, Tomorrowland |
+| Radio 10 (8) | Radio 10, 60s & 70s, 80s, 90s, Disco Classics, Soul & Jazz, Non-Stop, Top 4000 |
+| Sky Radio (10) | Sky Radio, Hits, Love Songs, Non-Stop, 00s & 10s, Christmas, 80s, Smooth Hits, Summer Hits, Top 1000 |
+| Qmusic (10) | Qmusic, Non-stop, Foute Uur, Thema (Christmas), Top 40, 90s & 00s, 10s, Energy, Easy, Limburg |
+| JOE (2) | JOE, Non-Stop |
+| KINK (4) | KINK, 80s, 90s, Distortion |
+| Sublime (5) | Sublime, Jazz, R&B 90s & 00s, Soul Classics, Sunday Chill |
+| Radio Noordzee (1) | Radio Noordzee |
+| BNR (2) | BNR Nieuwsradio, Business Beats |
+| Regionaal (13) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.12` als JavaScript-module toe.
+</details>
 
-## DJ’s bij Talpa
-
-Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officiële programmatitels aan geverifieerde DJ-namen. De bron bevat geen apart presentatorenveld; de gegevens geven de geplande presentator weer, niet een live bevestiging. Bij onbekende shows, vervanging zonder aangepaste titel of non-stop programmering kunnen DJ-gegevens ontbreken of afwijken. Sky Radio en de non-stop themakanalen hebben geen geverifieerde DJ-programmering.
-
-## Albumhoezen
-
-Sinds bèta 8 gebruikt NL Radio eerst de artwork van de zender. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
-
-### Regionale dekking (bèta 11)
+<details>
+<summary><strong>Regionale dekking (bèta 11)</strong></summary>
 
 | Zender | Muziekmetadata en albumhoesfallback | Officiële programmagids |
 |---|---|---|
@@ -86,95 +140,7 @@ Sinds bèta 8 gebruikt NL Radio eerst de artwork van de zender. Voor 538, Radio 
 
 ICY levert geen begintijd of speelduur. `observed_at` is het tijdstip waarop de integratie het nummer waarnam; deze tijd wordt ook gebruikt voor de lokale geschiedenis, niet als exacte uitzendtijd. Een leeg of ongeldig streamlabel geeft geen actuele track. Alleen geselecteerde ICY-zenders worden eenmaal per minuut bemonsterd (maximaal twee kleine audioblokken, geen audio-opslag of -doorgifte). Afhankelijk van de metadata-interval en streamrespons gebruikt dit extra netwerkverkeer. Bij een herhaald identiek label wordt conservatief één geschiedenisitem bijgehouden. De bestaande MusicBrainz/Cover Art Archive-fallback kan albumhoezen vinden. De regionale gidsen hebben geen betrouwbaar apart presentatorenveld; DJ blijft onbekend. Brabant gebruikt de volgende gepubliceerde starttijd als einde; een laatste blok zonder bevestigde eindtijd wordt niet getoond.
 
-## Zenders (94)
-
-| Radiofamilie | Stations |
-|---|---|
-| Radio Veronica (5) | Radio Veronica, Non-Stop, 80s, Rock Radio, Top 3000 |
-| 100% NL (5) | 100% NL, Non-stop, Feest, 70s & 80s, 90s & 00s |
-| SLAM! (10) | SLAM!, Non-stop, Housuh in de Pauzuh, MixMarathon, 90s, 00s, 10s, The Boom Room, WKNDMX, Juize |
-| NPO (7) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend |
-| Radio 538 (12) | Radio 538, Non-Stop, Greatest Hits, 90s, Ochtendshow, Ibiza, Dance Department, Party, Hitzone, Top 50, Zomer, Tomorrowland |
-| Radio 10 (8) | Radio 10, 60s & 70s, 80s, 90s, Disco Classics, Soul & Jazz, Non-Stop, Top 4000 |
-| Sky Radio (10) | Sky Radio, Hits, Love Songs, Non-Stop, 00s & 10s, Christmas, 80s, Smooth Hits, Summer Hits, Top 1000 |
-| Qmusic (10) | Qmusic, Non-stop, Foute Uur, Thema (Christmas), Top 40, 90s & 00s, 10s, Energy, Easy, Limburg |
-| JOE (2) | JOE, Non-Stop |
-| KINK (4) | KINK, 80s, 90s, Distortion |
-| Sublime (5) | Sublime, Jazz, R&B 90s & 00s, Soul Classics, Sunday Chill |
-| Radio Noordzee (1) | Radio Noordzee |
-| BNR (2) | BNR Nieuwsradio, Business Beats |
-| Regionaal (13) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost |
-
-De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien standaard ingeklapte radiofamilies met hun eigen merknaam om meerdere stations aan te vinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
-
-### Handmatige installatie
-
-1. Maak een back-up van Home Assistant.
-2. Pak de ZIP uit en kopieer `custom_components/nl_radio` naar `/config/custom_components/nl_radio`.
-3. Herstart Home Assistant.
-4. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek **NL Radio**.
-5. Selecteer de gewenste stations en bevestig.
-6. Controleer de sensoren en het logboek.
-
-Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictieve gegevens; HA OS en fysieke mediaspelers nog testen.
-
-### HACS
-
-Voeg `https://github.com/Quevinsta/home-assistant-nl-radio` als aangepaste repository toe, categorie Integratie. Selecteer de nieuwste gepubliceerde bètaversie (schakel zo nodig prereleases in) en herstart Home Assistant. Voeg NL Radio toe via Instellingen → Apparaten & diensten.
-
-## Entiteiten
-
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 27 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1017 entiteiten bij alle 94 zenders.
-
-| Naam | Type | Functie |
-|---|---|---|
-| Nu op de radio | sensor | Artiest – titel |
-| Artiest | sensor | Actuele artiest |
-| Titel | sensor | Actuele titel |
-| Albumhoes | image | Afbeelding die direct op een HA-kaart te gebruiken is |
-| Zenderlogo | image | Logo of website-icoon; eigen NL Radio-logo als veilige fallback |
-| NL Radio luistertijd (gedeeld) | sensor | Totaal herkende luistertijd in seconden, statistieken per zender en timerstatus als attributen |
-| Albumhoes (bestaand) | sensor | HTTPS-link, behouden voor bestaande automatiseringen |
-| Starttijd | sensor | Starttijd in de bron |
-| Speelduur | sensor | Seconden |
-| Stream-URL | sensor | Directe radiostreamlink |
-| Actuele nummerinformatie | binary_sensor | Metadata is niet verlopen |
-| Recent afgespeelde nummers | sensor | Aantal opgeslagen nummers en playlist in het attribuut `tracks` |
-| Programma (27 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
-| DJ / Presentator (27 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
-
-De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
-
-Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-, Triton- of DPG-zender uitgevoerd (maximaal 60 verzoeken per ronde; commerciële verzoeken met beperkte gelijktijdigheid). Storingen per merk of per station worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend en de Triton-bron (ook KINK, Radio Noordzee en BNR) leveren geen albumhoes-URL. BNR Nieuwsradio levert geen actuele muziektracks; BNR Business Beats levert wel artiest en titel maar tijdens de controle geen speelduur, zodat het laatst gemelde nummer niet als actueel wordt aangemerkt. Bij 538 Ochtendshow was de playlist leeg tijdens de controle; de stream is wel beschikbaar. Qmusic Thema kan per seizoen van genre veranderen. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
-
-## Playlistgeschiedenis
-
-Per geselecteerde zender bewaart NL Radio lokaal maximaal 25 recent waargenomen nummers, nieuwste bovenaan. De nieuwe sensor bevat in het attribuut `tracks` de artiest (`artist`), titel (`title`), starttijd in UTC (`started_at`), speelduur in seconden (`duration`) en indien beschikbaar een albumhoeslink (`album_art`). Gebruik dit attribuut in templates, kaarten en automatiseringen. De sensorstatus is het aantal opgeslagen nummers.
-
-De lijst wordt opgebouwd vanaf de installatie van bèta 6; er worden geen eerdere playlists opgehaald. Alleen geldige actuele nummers worden opgeslagen, zonder dubbele vermeldingen bij herhaalde polling. Er zijn geen extra netwerkverzoeken nodig. De geschiedenis blijft beschikbaar bij tijdelijke bronuitval en wordt lokaal opgeslagen voor herstarts. Bij deselectie stopt het bijhouden, maar blijft de bestaande geschiedenis bewaard; bij verwijdering van de integratie wordt de bijbehorende geschiedenis gewist. De volledige lijst wordt niet door Recorder opgeslagen.
-
-## Programma's en DJ's
-
-De 16 landelijke hoofdzenders Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE en KINK hebben programma-informatie, plus elf regionale zenders (zie regionale dekking). De twee nieuwe sensoren tonen het geplande programma en DJ/presentator indien de bron die vermeldt. Attributen bevatten `presenters`, `started_at`, `ends_at`, `next_programme`, `next_presenters` en `next_started_at`. Het programma bevat ook `day_schedule` en `available_schedule` met de beschikbare tijdsloten (maximaal zeven kalenderdagen, afhankelijk van de bron). De kaart toont het huidige en volgende programma en de beschikbare presentatoren.
-
-Het gaat om de openbare programmagids, niet om een garantie wie op dat moment daadwerkelijk in de studio zit. Radio 538, Radio 10 en Radio Noordzee leveren geen aparte presentatorvelden; waar de geplande presentator betrouwbaar kan worden gekoppeld wordt deze sinds bèta 9 getoond. Bij een non-stopprogramma zonder DJ, ontbrekende broninformatie of een gat in de agenda wordt niets verzonnen. Sky Radio, BNR, NPO Blend en de overige themakanalen hebben nog geen ondersteunde programmabron. De gids wordt onafhankelijk van muziekmetadata elke vijf minuten opgehaald (uitsluitend geselecteerde hoofdzenders), en de programmastatus wordt elke minuut bijgewerkt. Bij bronuitval blijven muziekmetadata en afspelen onafhankelijk werken.
-
-Zie [programmabronnen en beperkingen](docs/PROGRAMMES.md).
-
-## Afspelen en Media Browser
-
-Open **Media → NL Radio** in Home Assistant. De geselecteerde zenders zijn gegroepeerd per radiofamilie; kies een zender en een geschikte mediaspeler. De integratie geeft de directe MP3-stream door, zonder audio zelf te streamen of te transcoderen. Voor spelers die de standaard media-source-API ondersteunen, werkt ook de media-source-URI `media-source://nl_radio/station/joe` (mits de zender is geselecteerd).
-
-In automatiseringen of scripts is de actie **NL Radio: Radiozender afspelen** beschikbaar. Kies een zender en mediaspeler. Bijvoorbeeld:
-
-```yaml
-action: nl_radio.play_station
-data:
-  station: joe
-  media_player: media_player.woonkamer
-```
-
-Pas de mediaspeler aan je eigen installatie aan. Alleen geconfigureerde zenders zijn afspeelbaar. Metadata-uitval blokkeert afspelen niet. Stop, volume en overige bediening verlopen via de bestaande mediaspeler. De actie is getest met een gesimuleerde ontvanger; de daadwerkelijke Sonos- en Music Assistant-compatibiliteit is afhankelijk van de speler en moet nog fysiek getest worden.
+</details>
 
 ## Dashboardkaart
 
@@ -198,9 +164,53 @@ Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspele
 
 Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.12` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
+<details>
+<summary><strong>Losse dashboardkaarten (8)</strong></summary>
+
+Kies uit de kaartkiezer of voeg in de YAML-editor toe; vervang het type voor een van de acht kaarten. `station` en `media_player` zijn optioneel; zonder vaste keuze volgen kaarten de laatst gekozen zender/speler per gebruiker/browser.
+
+```yaml
+type: custom:nl-radio-now-card
+station: radio_538
+media_player: media_player.woonkamer
+```
+
+| Kaart | Type |
+|---|---|
+| Nu op de radio | `custom:nl-radio-now-card` |
+| Albumhoes | `custom:nl-radio-cover-card` |
+| Radioprogramma en DJ | `custom:nl-radio-programme-card` |
+| Zenderkiezer | `custom:nl-radio-stations-card` |
+| Programmagids | `custom:nl-radio-schedule-card` |
+| Recent afgespeeld | `custom:nl-radio-history-card` |
+| Favoriete nummers | `custom:nl-radio-favorites-card` |
+| Afspeelbediening | `custom:nl-radio-playback-card` |
+
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.12` als JavaScript-module toe.
+
+</details>
+
+## Afspelen en Media Browser
+
+Open **Media → NL Radio** in Home Assistant. De geselecteerde zenders zijn gegroepeerd per radiofamilie; kies een zender en een geschikte mediaspeler. De integratie geeft de directe MP3-stream door, zonder audio zelf te streamen of te transcoderen. Voor spelers die de standaard media-source-API ondersteunen, werkt ook de media-source-URI `media-source://nl_radio/station/joe` (mits de zender is geselecteerd).
+
+In automatiseringen of scripts is de actie **NL Radio: Radiozender afspelen** beschikbaar. Kies een zender en mediaspeler. Bijvoorbeeld:
+
+```yaml
+action: nl_radio.play_station
+data:
+  station: joe
+  media_player: media_player.woonkamer
+```
+
+Pas de mediaspeler aan je eigen installatie aan. Alleen geconfigureerde zenders zijn afspeelbaar. Metadata-uitval blokkeert afspelen niet. Stop, volume en overige bediening verlopen via de bestaande mediaspeler. De actie is getest met een gesimuleerde ontvanger; de daadwerkelijke Sonos- en Music Assistant-compatibiliteit is afhankelijk van de speler en moet nog fysiek getest worden.
+
 ## Blueprints
 
 Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde map in je HA-configuratie. Herlaad automatiseringen en open **Instellingen → Automatiseringen & scènes → Blueprints**.
+
+<details>
+<summary><strong>Alle zes blueprints en gebruiksinstructies</strong></summary>
 
 - **NL Radio – AWTRIX Now Playing**: kies een Nu op de radio-sensor, MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Topic `<prefix>/custom/nl_radio`. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
@@ -211,7 +221,82 @@ Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde ma
 
 De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische vertaling van handmatig geïmporteerde YAML).
 
-## Architectuur en roadmap
+</details>
+
+## Entiteiten
+
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 27 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1017 entiteiten bij alle 94 zenders.
+
+Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. De bestaande URL-sensoren blijven compatibel.
+
+<details>
+<summary><strong>Entiteiten, attributen en bronbeschikbaarheid</strong></summary>
+
+| Naam | Type | Functie |
+|---|---|---|
+| Nu op de radio | sensor | Artiest – titel |
+| Artiest | sensor | Actuele artiest |
+| Titel | sensor | Actuele titel |
+| Albumhoes | image | Afbeelding die direct op een HA-kaart te gebruiken is |
+| Zenderlogo | image | Logo of website-icoon; eigen NL Radio-logo als veilige fallback |
+| NL Radio luistertijd (gedeeld) | sensor | Totaal herkende luistertijd in seconden, statistieken per zender en timerstatus als attributen |
+| Albumhoes (bestaand) | sensor | HTTPS-link, behouden voor bestaande automatiseringen |
+| Starttijd | sensor | Starttijd in de bron |
+| Speelduur | sensor | Seconden |
+| Stream-URL | sensor | Directe radiostreamlink |
+| Actuele nummerinformatie | binary_sensor | Metadata is niet verlopen |
+| Recent afgespeelde nummers | sensor | Aantal opgeslagen nummers en playlist in het attribuut `tracks` |
+| Programma (27 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
+| DJ / Presentator (27 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
+
+De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
+
+Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-, Triton- of DPG-zender uitgevoerd (maximaal 60 verzoeken per ronde; commerciële verzoeken met beperkte gelijktijdigheid). Storingen per merk of per station worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend en de Triton-bron (ook KINK, Radio Noordzee en BNR) leveren geen albumhoes-URL. BNR Nieuwsradio levert geen actuele muziektracks; BNR Business Beats levert wel artiest en titel maar tijdens de controle geen speelduur, zodat het laatst gemelde nummer niet als actueel wordt aangemerkt. Bij 538 Ochtendshow was de playlist leeg tijdens de controle; de stream is wel beschikbaar. Qmusic Thema kan per seizoen van genre veranderen. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
+
+</details>
+
+<details>
+<summary><strong>Playlistgeschiedenis</strong></summary>
+
+Per geselecteerde zender bewaart NL Radio lokaal maximaal 25 recent waargenomen nummers, nieuwste bovenaan. De nieuwe sensor bevat in het attribuut `tracks` de artiest (`artist`), titel (`title`), starttijd in UTC (`started_at`), speelduur in seconden (`duration`) en indien beschikbaar een albumhoeslink (`album_art`). Gebruik dit attribuut in templates, kaarten en automatiseringen. De sensorstatus is het aantal opgeslagen nummers.
+
+De lijst wordt opgebouwd vanaf de installatie van bèta 6; er worden geen eerdere playlists opgehaald. Alleen geldige actuele nummers worden opgeslagen, zonder dubbele vermeldingen bij herhaalde polling. Er zijn geen extra netwerkverzoeken nodig. De geschiedenis blijft beschikbaar bij tijdelijke bronuitval en wordt lokaal opgeslagen voor herstarts. Bij deselectie stopt het bijhouden, maar blijft de bestaande geschiedenis bewaard; bij verwijdering van de integratie wordt de bijbehorende geschiedenis gewist. De volledige lijst wordt niet door Recorder opgeslagen.
+
+</details>
+
+<details>
+<summary><strong>Programma's en DJ's</strong></summary>
+
+De 16 landelijke hoofdzenders Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE en KINK hebben programma-informatie, plus elf regionale zenders (zie regionale dekking). De twee nieuwe sensoren tonen het geplande programma en DJ/presentator indien de bron die vermeldt. Attributen bevatten `presenters`, `started_at`, `ends_at`, `next_programme`, `next_presenters` en `next_started_at`. Het programma bevat ook `day_schedule` en `available_schedule` met de beschikbare tijdsloten (maximaal zeven kalenderdagen, afhankelijk van de bron). De kaart toont het huidige en volgende programma en de beschikbare presentatoren.
+
+Het gaat om de openbare programmagids, niet om een garantie wie op dat moment daadwerkelijk in de studio zit. Radio 538, Radio 10 en Radio Noordzee leveren geen aparte presentatorvelden; waar de geplande presentator betrouwbaar kan worden gekoppeld wordt deze sinds bèta 9 getoond. Bij een non-stopprogramma zonder DJ, ontbrekende broninformatie of een gat in de agenda wordt niets verzonnen. Sky Radio, BNR, NPO Blend en de overige themakanalen hebben nog geen ondersteunde programmabron. De gids wordt onafhankelijk van muziekmetadata elke vijf minuten opgehaald (uitsluitend geselecteerde hoofdzenders), en de programmastatus wordt elke minuut bijgewerkt. Bij bronuitval blijven muziekmetadata en afspelen onafhankelijk werken.
+
+Zie [programmabronnen en beperkingen](docs/PROGRAMMES.md).
+
+</details>
+
+<details>
+<summary><strong>DJ’s bij Talpa</strong></summary>
+
+Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officiële programmatitels aan geverifieerde DJ-namen. De bron bevat geen apart presentatorenveld; de gegevens geven de geplande presentator weer, niet een live bevestiging. Bij onbekende shows, vervanging zonder aangepaste titel of non-stop programmering kunnen DJ-gegevens ontbreken of afwijken. Sky Radio en de non-stop themakanalen hebben geen geverifieerde DJ-programmering.
+
+</details>
+
+<details>
+<summary><strong>Albumhoezen en fallback</strong></summary>
+
+Sinds bèta 8 gebruikt NL Radio eerst de artwork van de zender. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
+
+</details>
+
+## Bronnen, privacy en beperkingen
+
+Zie [onderzoek](docs/SOURCES.md) en [testverslag](docs/TESTING.md). Alleen openbare leesaanvragen naar de radiobron; geen account, telemetrie of loggegevens naar Quevinsta. Bij afspelen maakt je mediaspeler zelf verbinding met de streamingdienst. De publiek toegankelijke metadata-interface is geen gedocumenteerde API voor derden. Er is geen garantie of expliciete toestemming voor hergebruik vastgesteld; gebruik blijft afhankelijk van de voorwaarden van de provider. Geen officiële zenderlogo's, albumhoezen of audio worden meegeleverd.
+
+Onafhankelijk communityproject, niet verbonden aan de radiozenders of hun omroepen.
+
+<details>
+<summary><strong>Architectuur en roadmap</strong></summary>
 
 Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt vier merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. De Triton-adapter verwerkt XML voor Radio 538, Radio 10, Sky Radio, KINK, Radio Noordzee en BNR; de DPG-adapter verwerkt de JSON-playlists van Qmusic en JOE. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
 
@@ -220,15 +305,14 @@ Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home As
 
 Top 2000 blijft een zelfstandige integratie.
 
-## Bronnen, privacy en beperkingen
 
-Zie [onderzoek](docs/SOURCES.md) en [testverslag](docs/TESTING.md). Alleen openbare leesaanvragen naar de radiobron; geen account, telemetrie of loggegevens naar Quevinsta. Bij afspelen maakt je mediaspeler zelf verbinding met de streamingdienst. De publiek toegankelijke metadata-interface is geen gedocumenteerde API voor derden. Er is geen garantie of expliciete toestemming voor hergebruik vastgesteld; gebruik blijft afhankelijk van de voorwaarden van de provider. Geen officiële zenderlogo's, albumhoezen of audio worden meegeleverd.
+Sinds bèta 10 worden volledig in hoofdletters aangeleverde songtitels van de Radio 538-familie automatisch leesbaar gemaakt; reeds gemengde titels en artiestennamen blijven behouden.
 
-Onafhankelijk communityproject, niet verbonden aan de radiozenders of hun omroepen.
+</details>
 
-## Testen
+<details>
+<summary><strong>Testen</strong></summary>
 
 `python -m unittest discover -s tests -v` (Python 3.12+, aiohttp, PyYAML). Zie het testverslag voor Core-smoketest en blueprintvalidatie.
 
-Het eigen integratielogo is beschikbaar vanaf Home Assistant 2026.3; weergave in Marketplace kan verschillen afhankelijk van versie en catalogusstatus.
-
+</details>
