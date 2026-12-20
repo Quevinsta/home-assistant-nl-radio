@@ -64,7 +64,7 @@
   const attrs=s=>available(s)?s.attributes||{}:{};
   const supported=(p,flag)=>Boolean((Number(p?.s?.attributes?.supported_features)||0)&flag);
   class NLRadioPanel extends HTMLElement {
-    constructor(){super();this.attachShadow({mode:"open"});this._prefs=defaults();this._query="";this._filter=false;this._busy=false;this._detail="schedule";this._mobileFinder=false;}
+    constructor(){super();this.attachShadow({mode:"open"});this._prefs=defaults();this._query="";this._filter=false;this._busy=false;this._detail="schedule";this._mobileFinder=false;this._full=false;}
     connectedCallback(){this._onPrefs=e=>{if(e.detail?.key!==this._key||e.detail?.source===this)return;this._prefs=readPrefs(this._key);if(this._embed?.station)this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._render();};window.addEventListener("nl-radio-prefs",this._onPrefs);}
     disconnectedCallback(){if(this._onPrefs)window.removeEventListener("nl-radio-prefs",this._onPrefs);}
     set hass(value){
@@ -103,47 +103,67 @@
 
         /* Radio studio: two compact work areas and one detail view, not a long dashboard. */
         :host(:not([embedded])){
-          --studio-bg:var(--primary-background-color,#101826);
-          --studio-card:var(--card-background-color,#172233);
-          --studio-line:var(--divider-color,#2b3a4f);
-          --studio-muted:var(--secondary-text-color,#97a9c1);
-          --studio-blue:#4183ea;--studio-red:#ef5666;
-          background:var(--studio-bg);color:var(--primary-text-color,#f3f6fc);position:relative;
+          /* NL Radio has its own studio palette. HA themes (including pure black)
+             must not flatten the panel into a monochrome view. Cards stay theme-native. */
+          --studio-bg:#0d1b32;
+          --studio-card:#172c48;
+          --studio-line:#365373;
+          --studio-muted:#b8cde4;
+          --studio-text:#f2f7ff;
+          --studio-blue:#78b3ff;
+          --studio-red:#ff8a91;
+          background:radial-gradient(ellipse at 85% 0%,#283e6f 0%,transparent 53%),linear-gradient(145deg,#132944 0%,var(--studio-bg) 57%,#152940 100%);
+          color:var(--studio-text);color-scheme:dark;position:relative;
         }
-        :host(:not([embedded])) .bar{position:sticky;top:0;gap:10px;padding:10px 18px;min-height:62px;background:var(--studio-card);border-bottom:1px solid var(--studio-line);box-shadow:0 3px 16px #0a132215}
+        :host(:not([embedded])) :is(.wrap,.bar,.settings){
+          --primary-text-color:var(--studio-text);
+          --secondary-text-color:var(--studio-muted);
+          --primary-color:var(--studio-blue);
+          --text-primary-color:#fff;
+          --secondary-background-color:#10253f;
+          --divider-color:var(--studio-line);
+          --error-color:#ffadb4;
+        }
+        :host(:not([embedded])) .bar{position:sticky;top:0;gap:10px;padding:10px 18px;min-height:62px;background:linear-gradient(105deg,#163556 0%,#1d3e67 66%,#472d4d 100%);border-bottom:1px solid #456181;box-shadow:0 6px 24px #07142666}
+        :host(:not([embedded])) .bar::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,#e85a66 0 33.333%,#e6ecf5 33.333% 66.667%,#4a91f1 66.667% 100%);pointer-events:none}
         :host(:not([embedded])) .bar img{width:39px;height:39px;border-radius:11px}
         :host(:not([embedded])) .bar h1{font-size:21px;font-weight:780;letter-spacing:-.045em;line-height:1.1;white-space:nowrap;margin-right:auto}
         :host(:not([embedded])) .bar .sub{margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums}
-        :host(:not([embedded])) .bar .button{border-radius:8px;min-height:38px;background:transparent;padding:7px 10px}
+        :host(:not([embedded])) .bar .button{border-radius:8px;min-height:38px;background:#142c49;border-color:#587291;padding:7px 10px}
         :host(:not([embedded])) .bar .station-toggle{display:none}
         :host(:not([embedded])) .wrap{grid-template-columns:clamp(235px,25%,315px) minmax(0,1fr);gap:14px;padding:14px;max-width:1680px}
         :host(:not([embedded])) .wrap.no-finder{grid-template-columns:1fr}
-        :host(:not([embedded])) .box{border-radius:14px;border:1px solid var(--studio-line);background:var(--studio-card);padding:14px;box-shadow:0 5px 15px #1018260a}
-        :host(:not([embedded])) .finder{top:76px;max-height:calc(100dvh - 152px);display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:12px}
+        :host(:not([embedded])) .box{border-radius:14px;border:1px solid var(--studio-line);background:linear-gradient(145deg,#203b59,var(--studio-card) 86%);padding:14px;box-shadow:0 8px 22px #08152946}
+        :host(:not([embedded])) .finder{top:76px;max-height:calc(100dvh - 152px);display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:12px;background:linear-gradient(165deg,#203e5c,#142b45 65%)}
         :host(:not([embedded])) .finder .search{min-height:39px;padding:9px 10px;border-radius:8px}
         :host(:not([embedded])) .filters{gap:6px;margin:9px 0}
         :host(:not([embedded])) .filters .button{flex:1;padding:5px 7px;font-size:12px;min-height:34px}
         :host(:not([embedded])) .station-list{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
-        :host(:not([embedded])) .group{font-size:10px;letter-spacing:.09em;margin:12px 0 5px}
+        :host(:not([embedded])) .group{font-size:10px;letter-spacing:.09em;margin:12px 0 5px;color:#a6c8fb;border-bottom:1px solid #365373;padding-bottom:4px}
         :host(:not([embedded])) .station{padding:5px 6px;margin:2px 0;border-radius:8px;gap:4px}
-        :host(:not([embedded])) .station.selected{border-color:var(--studio-blue);background:color-mix(in srgb,var(--studio-blue) 13%,var(--studio-card))}
+        :host(:not([embedded])) .station.selected{border-color:var(--studio-blue);background:#294f7b;box-shadow:inset 3px 0 #8dbdff}
         :host(:not([embedded])) .stationpick{gap:8px;font-size:13px}
         :host(:not([embedded])) .station .logo{width:30px;height:30px;border-radius:6px}
         :host(:not([embedded])) .star{font-size:18px;padding:3px 5px;min-height:32px}
         :host(:not([embedded])) .main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
         :host(:not([embedded])) .main>.wide,:host(:not([embedded])) .main>.detail-tabs,:host(:not([embedded])) .main>.detail-pane{grid-column:1/-1}
-        :host(:not([embedded])) .hero{position:relative;grid-template-columns:minmax(90px,130px) minmax(0,1fr);gap:13px;align-content:center;overflow:hidden;border-top:3px solid var(--studio-blue)}
-        :host(:not([embedded])) .hero .cover{border-radius:10px;object-fit:contain;max-height:180px;align-self:start}
+        :host(:not([embedded])) .hero{position:relative;grid-template-columns:minmax(108px,166px) minmax(0,1fr);gap:17px;align-content:center;overflow:hidden;border-top:3px solid #ee7381;background:radial-gradient(ellipse at 5% 0%,#3e527b 0%,transparent 65%),linear-gradient(125deg,#2c476a,#1a3353 72%,#283956)}
+        :host(:not([embedded])) .hero .cover{border-radius:10px;object-fit:contain;max-height:180px;align-self:center;box-shadow:0 8px 20px #07142770;border:1px solid #7891b44d}
         :host(:not([embedded])) .hero .tag{font-size:12px;font-weight:650;gap:7px}
         :host(:not([embedded])) .hero .tag .logo{width:24px;height:24px}
-        :host(:not([embedded])) .hero .now-label{margin-top:7px;font-size:10px;text-transform:uppercase;letter-spacing:.09em}
+        :host(:not([embedded])) .hero .now-label{margin-top:7px;font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--studio-red);font-weight:750}
         :host(:not([embedded])) .hero .title{font-size:clamp(18px,2.1vw,29px);font-weight:770;letter-spacing:-.035em;margin:5px 0 2px;line-height:1.18}
         :host(:not([embedded])) .hero .artist{font-size:15px}
         :host(:not([embedded])) .hero .program{font-size:12px;line-height:1.35;margin-top:8px}
         :host(:not([embedded])) .hero .program .muted{font-size:11px}
         :host(:not([embedded])) .hero .track-save{font-size:11px;min-height:28px;padding:4px 7px;margin-top:8px}
         :host(:not([embedded])) .button{border-radius:8px;font-size:13px;min-height:35px;padding:7px 10px}
-        :host(:not([embedded])) .button.primary{background:var(--studio-blue);color:#fff;border-color:transparent}
+        :host(:not([embedded])) .button.primary{background:linear-gradient(135deg,#2863cd,#244da2);color:#fff;border-color:#77a9f9;box-shadow:0 3px 12px #112c68a0}
+        :host(:not([embedded])) .player-box{background:linear-gradient(150deg,#214366,#1a3150 72%);border-top:3px solid #649ef4}
+        :host(:not([embedded])) .button[aria-pressed=true]:not(.primary){background:#315c8b;color:#fff;border-color:#79aafa}
+        :host(:not([embedded])) .button:not(:disabled):hover{border-color:#9fcbff;filter:brightness(1.13)}
+        :host(:not([embedded])) .station:not(.selected):hover{background:#234260}
+        :host(:not([embedded])) .search::placeholder{color:#abc2db}
         :host(:not([embedded])) .player-box .section-title{font-size:14px;margin:0 0 10px}
         :host(:not([embedded])) .controlgrid{gap:10px;grid-template-columns:minmax(0,1fr)}
         :host(:not([embedded])) .player-box.wide .controlgrid{grid-template-columns:1fr 1fr}
@@ -157,23 +177,24 @@
         :host(:not([embedded])) .timer .button{min-height:29px;font-size:11px;padding:4px 7px}
         :host(:not([embedded])) .timer input{max-width:58px;font-size:12px;padding:5px}
         :host(:not([embedded])) .timer .muted:empty{display:none}
-        :host(:not([embedded])) .detail-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:4px;background:var(--studio-card);border:1px solid var(--studio-line);border-radius:11px;margin-bottom:-6px}
+        :host(:not([embedded])) .detail-tabs{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:thin;padding:4px;background:#142a45;border:1px solid #466185;border-radius:11px;margin-bottom:-6px}
         :host(:not([embedded])) .detail-tabs .button{border:0;background:transparent;white-space:nowrap;flex:1;min-width:max-content;min-height:33px;padding:6px 9px;color:var(--studio-muted);font-size:12px}
-        :host(:not([embedded])) .detail-tabs .button[aria-pressed=true]{color:var(--primary-text-color,#fff);background:color-mix(in srgb,var(--studio-blue) 18%,var(--studio-card));box-shadow:inset 0 -2px var(--studio-blue)}
+        :host(:not([embedded])) .detail-tabs .button[aria-pressed=true]{color:#fff;background:#315b89;box-shadow:inset 0 -3px #8dbdff}
         :host(:not([embedded])) .detail-pane{max-height:clamp(210px,calc(100dvh - 480px),520px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
         :host(:not([embedded])) .detail-pane .section-title{font-size:15px;margin-bottom:8px}
         :host(:not([embedded])) .detail-pane .line{padding:8px 0;grid-template-columns:70px minmax(0,1fr);gap:9px;font-size:13px}
+        :host(:not([embedded])) .detail-pane .line.current{color:#c6e1ff;background:#2c5077;border-radius:8px;box-shadow:inset 3px 0 #ef8590;padding-left:9px}
         :host(:not([embedded])) .detail-pane .line .muted{font-size:12px;margin-top:2px}
         :host(:not([embedded])) .detail-pane .daypick{max-width:220px}
         :host(:not([embedded])) .stat-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:6px 0 12px}
-        :host(:not([embedded])) .stat-metric{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--studio-line);border-radius:8px;min-width:0}
+        :host(:not([embedded])) .stat-metric{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--studio-line);border-radius:8px;min-width:0;background:linear-gradient(145deg,#2c5079,#1c3a5b)}
         :host(:not([embedded])) .stat-metric strong{font-size:clamp(14px,2vw,22px);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
         :host(:not([embedded])) .stat-metric .muted{font-size:11px}
         :host(:not([embedded])) .stat-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;font-size:13px}
         :host(:not([embedded])) .stat-track{grid-column:1/-1;background:var(--studio-line);height:4px;border-radius:4px;overflow:hidden}
-        :host(:not([embedded])) .stat-fill{height:100%;background:var(--studio-blue);border-radius:4px}
+        :host(:not([embedded])) .stat-fill{height:100%;background:linear-gradient(90deg,#5c91eb,#89c1ff);border-radius:4px}
         :host(:not([embedded])) .detail-pane .empty{padding:18px 0;font-size:13px}
-        :host(:not([embedded])) .settings{position:absolute;top:62px;right:14px;z-index:5;width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 130px);overflow:auto;box-shadow:0 12px 45px #0005;margin:6px 0;padding:14px}
+        :host(:not([embedded])) .settings{position:absolute;top:62px;right:14px;z-index:5;width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 130px);overflow:auto;background:#1b3655;box-shadow:0 12px 45px #0008;margin:6px 0;padding:14px}
         :host(:not([embedded])) .settings-row{font-size:13px}
         :host(:not([embedded])) .settings-head{display:flex;align-items:center;justify-content:space-between}
         :host(:not([embedded])) button:focus-visible,:host(:not([embedded])) select:focus-visible,:host(:not([embedded])) input:focus-visible{outline:2px solid var(--studio-blue);outline-offset:2px}
@@ -223,7 +244,7 @@
         :host(:not([embedded])[narrow]:not([mobile-finder])) .finder{display:none}
         :host(:not([embedded])[narrow]) .main{grid-template-columns:1fr}
       `;
-      const bar=make("header","bar");bar.append(image("/nl_radio/brand.png?v=0.1.0-beta.12","", ""),make("h1","","NL Radio"));this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;this._applyLayout();},"mdi:radio");this._stationToggle.classList.add("station-toggle");bar.append(this._count,this._stationToggle,this._settingsButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
+      const bar=make("header","bar");bar.append(image("/nl_radio/brand.png?v=0.1.0-beta.13","", ""),make("h1","","NL Radio"));this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;this._applyLayout();},"mdi:radio");this._stationToggle.classList.add("station-toggle");bar.append(this._count,this._stationToggle,this._settingsButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
       const wrap=this._wrap=make("div","wrap"),finder=this._finder=make("aside","box finder"), filters=make("div","filters");
       this._search=make("input","search");this._search.type="search";this._search.addEventListener("input",()=>{this._query=this._search.value;this._renderList();});
       this._all=this._button("",()=>{this._filter=false;this._renderList();});this._favorites=this._button("",()=>{this._filter=true;this._renderList();},"mdi:star");
@@ -320,7 +341,9 @@
       this._detailTabs.hidden=embedded||this._full||!visibleDetails.length;this._detailTabs.setAttribute("aria-label",t.details);
       for(const key of details){const b=this._tabButtons[key];b.querySelector("span").textContent=t[detailLabels[key]];b.hidden=!visibleDetails.includes(key);b.setAttribute("aria-pressed",String(key===this._detail));}
       const visibleTop=top.filter(k=>!this._prefs.hidden.includes(k));
-      for(const key of this._prefs.order){const n=this._sections[key];n.hidden=embedded?key!==mapped:this._full?key!=="hero":this._prefs.hidden.includes(key)||(detailKeys.includes(key)&&key!==this._detail);n.classList.toggle("wide",this._prefs.wide.includes(key)||!detailKeys.includes(key)&&visibleTop.length===1||key==="hero"&&this._full);}
+      for(const key of this._prefs.order){const n=this._sections[key];n.hidden=embedded?key!==mapped:this._full?key!=="hero":this._prefs.hidden.includes(key)||(detailKeys.includes(key)&&key!==this._detail);// Always pass a boolean: an undefined force argument toggles DOMTokenList on every render.
+        const wide=this._prefs.wide.includes(key)||(!detailKeys.includes(key)&&visibleTop.length===1)||(key==="hero"&&!!this._full);
+        n.classList.toggle("wide",wide);}
     }
     _renderSettings(){const t=this._t;if(!t)return;const sig=JSON.stringify([this._prefs.order,this._prefs.hidden,this._prefs.wide,this._lang]);if(sig===this._layoutSig)return;this._layoutSig=sig;const heading=make("div","settings-head");heading.append(make("h2","section-title",t.settings),this._button(t.closeSettings,()=>{this._settings.hidden=true;this._applyLayout();}));this._settings.replaceChildren(heading);for(const k of ["finder",...this._prefs.order.filter(k=>!detailKeys.includes(k)),...this._prefs.order.filter(k=>detailKeys.includes(k))]){const row=make("div","settings-row");row.append(make("span","",t[sectionLabel[k]]));const vis=make("input");vis.type="checkbox";vis.checked=!this._prefs.hidden.includes(k);vis.setAttribute("aria-label",t.show+" "+t[sectionLabel[k]]);vis.onchange=()=>{this._prefs.hidden=vis.checked?this._prefs.hidden.filter(x=>x!==k):[...this._prefs.hidden,k];this._save(["hidden"]);this._applyLayout();this._renderSettings();};row.append(vis);if(k!=="finder"){const size=make("select");size.append(new Option(t.compact,"compact"),new Option(t.wide,"wide"));size.value=this._prefs.wide.includes(k)?"wide":"compact";size.setAttribute("aria-label",t[sectionLabel[k]]+" "+t.wide);size.onchange=()=>{this._prefs.wide=size.value==="wide"?[...new Set([...this._prefs.wide,k])]:this._prefs.wide.filter(x=>x!==k);this._save(["wide","layoutVersion"]);this._applyLayout();this._renderSettings();};if(!detailKeys.includes(k))row.append(size);for(const [label,step] of [[t.up,-1],[t.down,1]]){const b=this._button(label,()=>{const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k)),i=this._prefs.order.indexOf(k),other=group[group.indexOf(k)+step],j=this._prefs.order.indexOf(other);if(j<0)return;[this._prefs.order[i],this._prefs.order[j]]=[this._prefs.order[j],this._prefs.order[i]];this._save(["order"]);this._applyLayout();this._renderSettings();});const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k));b.disabled=!group[group.indexOf(k)+step];row.append(b);}}this._settings.append(row);}this._settings.append(this._button(t.reset,()=>{this._prefs.order=[...sectionDefaults];this._prefs.hidden=[];this._prefs.wide=[...defaultWide];this._save(["order","hidden","wide","layoutVersion"]);this._applyLayout();this._renderSettings();}));}
     async _call(domain,service,data={}){

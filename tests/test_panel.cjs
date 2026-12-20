@@ -30,8 +30,32 @@ const path=require("node:path");
       window.panel=document.createElement("nl-radio-panel");panel.hass=hass;document.body.append(panel);
     });
     const panel=page.locator("nl-radio-panel");
+    // Reproduce a pure-black HA theme: the full panel retains the NL Radio palette.
+    await page.evaluate(()=>{
+      for(const token of ["primary-background-color","card-background-color","secondary-background-color","divider-color","primary-color"]) document.body.style.setProperty("--"+token,"#000000");
+      document.body.style.setProperty("--primary-text-color","#ffffff");
+      document.body.style.setProperty("--secondary-text-color","#999999");
+    });
+    const theme=await panel.evaluate(e=>{
+      const css=selector=>getComputedStyle(e.shadowRoot.querySelector(selector));
+      return {background:getComputedStyle(e).backgroundImage,hero:css(".hero").backgroundImage,controls:css(".player-box").backgroundImage,header:css(".bar").backgroundImage,search:css(".search").backgroundColor,muted:css(".hero .now-label").color,active:css(".detail-tabs .button[aria-pressed=true]").backgroundColor};
+    });
+    for(const surface of ["background","hero","controls","header"])assert.match(theme[surface],/gradient/,surface+" retains its studio gradient");
+    assert.equal(theme.search,"rgb(16, 37, 63)","search does not inherit black theme");
+    assert.equal(theme.muted,"rgb(255, 138, 145)");
+    assert.equal(theme.active,"rgb(49, 91, 137)");
+
     assert.equal(await panel.locator(".title").textContent(),"<img src=x>");
     assert.equal(await panel.locator(".title img").count(),0);
+    // Real browser geometry must remain stable across any number of HA updates.
+    for(let i=0;i<6;i++){
+      const hero=await panel.locator(".hero").boundingBox(),controls=await panel.locator(".player-box").boundingBox();
+      assert.equal(hero.y,controls.y,"desktop cards stay on the same row");
+      assert.ok(controls.x>=hero.x+hero.width,"desktop cards stay side by side");
+      await page.evaluate(i=>{hass.states["sensor.now"].attributes.title="Refreshed track "+i;panel.hass={...hass,states:{...hass.states}};},i);
+    }
+
+    await page.evaluate(()=>{hass.states["sensor.now"].attributes.title="<img src=x>";panel.hass=hass;});
     const cover=panel.locator(".cover");
     const original=await cover.getAttribute("src");
     assert.match(original,/\/api\/image_proxy\/image.cover\?token=abc&v=/);
@@ -86,6 +110,8 @@ const path=require("node:path");
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
     assert.equal(await page.locator("nl-radio-favorites-card").locator(".favorite-row").count(),1);
     assert.equal(await page.locator("nl-radio-cover-card").locator(".cover").count(),1);
+    assert.equal(await page.locator("nl-radio-cover-card").locator(".hero").evaluate(e=>getComputedStyle(e).backgroundColor),"rgb(0, 0, 0)","standalone cards still respect the HA theme");
+
     // Unpinned cards follow a same-browser station change without waiting for HA polling.
     await page.evaluate(()=>{const card=document.createElement("nl-radio-now-card");card.id="unpinned";card.setConfig({});card.hass=hass;document.body.append(card);});
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"Alle zenders",exact:true}).click();

@@ -50,6 +50,13 @@ assert.equal(panel._prefs.favorites[0],"joe");
 assert.equal(panel._prefs.tracks[0].title,"Favorite");
 assert.equal(panel._prefs.player,"media_player.room");
 assert.equal(panel._detailTabs.hidden,false);
+// Each HA update must preserve the compact layout, even before fullscreen was used.
+for(let i=0;i<6;i++){
+  assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"hero remains compact on refresh "+i);
+  assert.ok(!panel._sections.controls.className.split(/\s+/).includes("wide"),"controls remain compact on refresh "+i);
+  panel.hass={...hass,states:{...hass.states}};
+}
+
 panel._tabButtons.history.click();
 assert.deepEqual(visible(),["hero","controls","history"]);
 panel.hass={...hass,states:{...hass.states}};
@@ -70,5 +77,15 @@ panel.widget=null;panel._prefs.hidden=["schedule","history","tracks","statistics
 panel.hass={...hass,language:"en"};assert.equal(panel._tabButtons.schedule.textContent.includes("Programme guide"),true);
 storage.set(key,JSON.stringify({wide:["hero"],layoutVersion:2}));
 const custom=new(registered.get("nl-radio-panel"))();custom.hass=hass;assert.equal(custom._prefs.wide[0],"hero","custom width retained");
+for(let i=0;i<4;i++){
+  assert.ok(custom._sections.hero.className.split(/\s+/).includes("wide"),"custom wide setting survives refresh");
+  assert.ok(!custom._sections.controls.className.split(/\s+/).includes("wide"));
+  custom.hass={...hass,states:{...hass.states}};
+}
+panel._prefs.hidden=["controls"];panel._applyLayout();
+assert.ok(panel._sections.hero.className.split(/\s+/).includes("wide"),"single visible primary card fills row");
+panel._prefs.hidden=[];panel._applyLayout();
+assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"two visible primary cards restore compact layout");
+
 assert.equal(context.window.customCards.length,8);
 console.log("Panel state tests passed: legacy prefs migration, one active detail, HA refresh, listening totals, hidden tabs, fullscreen, mobile picker, embedded cards, translations.");

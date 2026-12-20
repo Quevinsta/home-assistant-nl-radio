@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.13 — 2026-12-20
+
+- Fix Control Center desktop cards alternating between compact and wide on Home Assistant state updates before fullscreen has been used. Keep explicit layout preferences and fullscreen behavior.
+- Give the full Control Center a distinct NL Radio studio palette: blue gradient surfaces, Dutch tricolor header, larger artwork, higher contrast controls and highlighted active tabs that remain visible under pure-black HA themes. Standalone cards remain theme-native.
+- Add repeated state-update regression assertions, browser geometry and theme-inheritance checks; bump frontend cache keys.
+
 ## 0.1.0-beta.12 — 2026-12-20
 
 - New original Dutch NL monogram branding in all four HACS PNG sizes and the Control Center.

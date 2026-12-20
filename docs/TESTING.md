@@ -126,3 +126,9 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Alle 94 Python-unit- en verpakkingstests geslaagd, inclusief de nieuwe afmetingen, PNG-signatuur, bestandsgrootte en versie. Python 3.13 compileall en JavaScript-syntaxcontroles uitgevoerd.
 - De dependency-vrije Node-layouttest gebruikt de echte paneelcode en een kleine DOM-fixture: migratie van oude standaardbreedtes, behoud van favorieten/spelerkeuze, één actief informatietabblad, HA-statusupdates, statistiekentotalen, verborgen tabbladen, mobiele zenderknop, fullscreen, losse kaarten en vertalingen.
 - De Chromium-test is uitgebreid voor de nieuwe navigatie, statistieken, mobiele zenderkiezer en bestaande widgetgedragingen. Nog niet uitgevoerd: de lokale Chromium-binary is niet beschikbaar en de download werd geblokkeerd; de cloudbrowser kon de lokale ontwikkelserver niet bereiken. Visuele desktop-/mobiele layout, thema's, echte Home Assistant en fullscreenweergave moeten bij publicatie nog in de browser worden gecontroleerd.
+
+## Voorbereiding v0.1.0-beta.13
+
+- Regressie van verspringende hoofdkaarten bij herhaaldelijke HA-updates gereproduceerd met de DOM-fixture vóór de fix. Na de fix blijven compacte en aangepaste brede kaarten stabiel; een enkele zichtbare hoofdkaart vult de rij.
+- Alle 94 Python-tests, JavaScript-syntaxcontrole en de Node-layouttest geslaagd. Browserfixture uitgebreid met geometriecontrole bij zes metadata-updates; lokaal niet uitgevoerd doordat de Chromium-binary ontbreekt.
+- Browserfixture uitgebreid met expliciete zwarte HA-themavariabelen: controle van de paneelgradiënten, zoekveld, rode nummerlabel, actieve tab en themabehoud in een losse albumhoeskaart. Deze browsertest is lokaal nog niet uitgevoerd door de ontbrekende Chromium-binary.
