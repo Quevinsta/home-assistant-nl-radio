@@ -145,3 +145,10 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Node-layoutfixture geslaagd: native fullscreen in een shadow root (gesimuleerde DOM), sluiten en CSS-fallback; JavaScript-syntax en Python compileall geslaagd. Browserfixture uitgebreid met geneste shadow root en browsergeïnitieerde exit; echte Chromium-run lokaal nog niet mogelijk.
 - Alle 94 stationlogo’s live opgehaald en gedecodeerd: 57 minimaal 512 pixels, 37 tussen 180 en 300 pixels, geen onder 128. Zie [logo-audit](LOGOS.md).
 - Live Mediahuis-EPG: alle vier bronnen met expliciete maandagdatum, inclusief Veronica met Ekdom in de Morgen om 06:00.
+
+## AWTRIX NG blueprintfix (unreleased)
+
+- 97 bestaande Python-tests opnieuw geslaagd; 4 aanvullende Jinja2-rendertests geslaagd met `/usr/bin/python3 -m unittest discover -s tests -p test_awtrix_blueprint.py -v`. Met Jinja2 geïnstalleerd draait deze test ook mee in de algemene suite.
+- Controleert de legacy- en NG-topics, de verschillende JSON-velden, omzetting naar milliseconden, hoofdletteroptie, ontbrekende metadata en verwijderen van de app.
+- Officiële NG-specificatie: https://blueforcer.github.io/awtrix-ng/esp32/reference/payload/ en https://github.com/Blueforcer/awtrix-ng/blob/main/docs/reference/mqtt.md.
+- Geen fysieke AWTRIX of productie-MQTT-broker getest. De echte MQTT-prefix moet uit de firmware-instellingen komen.

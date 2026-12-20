@@ -216,7 +216,7 @@ Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde ma
 <details>
 <summary><strong>Alle zes blueprints en gebruiksinstructies</strong></summary>
 
-- **NL Radio – AWTRIX Now Playing**: kies een Nu op de radio-sensor, MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Topic `<prefix>/custom/nl_radio`. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
+- **NL Radio – AWTRIX Now Playing**: kies een Nu op de radio-sensor, MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
 - **NL Radio – DJ or programme notification**: kies een programmasensor, DJ of programmanaam en actie.
 - **NL Radio – Favorite tracks list**: meerdere Nu op de radio-sensoren en een lijst met één artiest – titel per regel.

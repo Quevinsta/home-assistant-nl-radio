@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fix AWTRIX NG blueprint support with an explicit firmware selector, NG MQTT pushed-app topic and firmware-specific payload (milliseconds, text color and nested scroll). Keep existing AWTRIX 3 automations compatible by default.
+
 ## 0.1.0-beta.14 — 2026-12-21
 
 - Serve the current NL monogram through a distinct high-resolution local path; normalize legacy brand URLs instead of rejecting version parameters and falling back to an old cached icon.

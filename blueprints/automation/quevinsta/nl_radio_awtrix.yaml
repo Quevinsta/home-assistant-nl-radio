@@ -1,6 +1,6 @@
 blueprint:
   name: NL Radio - AWTRIX Now Playing
-  description: Displays current track information on AWTRIX 3 / NG via MQTT. Clears the custom app when no current track is known.
+  description: Displays current track information over MQTT. Select the firmware (AWTRIX NG or AWTRIX 3). Clears the app when no current track is known.
   domain: automation
   input:
     now_playing:
@@ -15,6 +15,17 @@ blueprint:
       description: For example awtrix_123abc (without trailing slash).
       selector:
         text:
+    firmware:
+      name: AWTRIX firmware
+      description: Choose AWTRIX NG for the new firmware or AWTRIX 3 for the legacy MQTT API.
+      default: awtrix3
+      selector:
+        select:
+          options:
+            - label: AWTRIX NG
+              value: awtrix_ng
+            - label: AWTRIX 3 (legacy)
+              value: awtrix3
     color:
       name: Text color
       default: [255, 255, 255]
@@ -57,6 +68,7 @@ triggers:
 variables:
   source: !input now_playing
   prefix: !input mqtt_prefix
+  firmware: !input firmware
   text_color: !input color
   lifetime: !input app_lifetime
   uppercase: !input uppercase
@@ -65,12 +77,18 @@ variables:
 actions:
   - action: mqtt.publish
     data:
-      topic: "{{ prefix.rstrip('/') }}/custom/nl_radio"
+      topic: "{{ prefix.strip().rstrip('/') }}/{{ 'cmd/apps/pushed' if firmware == 'awtrix_ng' else 'custom' }}/nl_radio"
       retain: false
       payload: >-
         {% if has_value(source) and state_attr(source, 'artist') and state_attr(source, 'title') %}
-          {% set label = ((state_attr(source, 'station') ~ ' · ') if show_station else '') ~ states(source) %}
-          {{ {'text': (label | upper if uppercase else label), 'color': text_color, 'lifetime': lifetime, 'scrollSpeed': scroll_speed} | to_json }}
+          {% set station = state_attr(source, 'station') %}
+          {% set label = ((station ~ ' - ') if show_station and station else '') ~ state_attr(source, 'artist') ~ ' - ' ~ state_attr(source, 'title') %}
+          {% set label = label | upper if uppercase else label %}
+          {% if firmware == 'awtrix_ng' %}
+            {{ {'text': label, 'textColor': text_color, 'textCase': ('upper' if uppercase else 'asTyped'), 'lifetimeMs': (lifetime | int) * 1000, 'scroll': {'speed': scroll_speed | int}} | to_json }}
+          {% else %}
+            {{ {'text': label, 'color': text_color, 'lifetime': lifetime | int, 'scrollSpeed': scroll_speed | int} | to_json }}
+          {% endif %}
         {% else %}
           {{ '' }}
         {% endif %}

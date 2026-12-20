@@ -161,7 +161,7 @@ Open **Media > NL Radio** and browse your configured stations by radio family. P
 
 ## Blueprints
 
-Copy the six YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX adds optional case, station name and scrolling speed.
+Copy the six YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX adds optional case, station name and scrolling speed. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
 
 <a id="entities-and-blueprints"></a>
 

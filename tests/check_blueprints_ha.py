@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 inputs = {
     "now_playing": "sensor.veronica_80s_now_playing",
     "mqtt_prefix": "awtrix_test",
+    "firmware": "awtrix_ng",
     "color": [255, 255, 255],
     "app_lifetime": 100,
     "match_field": "artist",
