@@ -98,6 +98,40 @@ class ProgrammeTests(unittest.TestCase):
         self.assertEqual(_interval(datetime(2026,10,25).date(),"02:00","03:00"),(None,None))
 
 class CacheTests(unittest.IsolatedAsyncioTestCase):
+    async def test_mediahuis_explicit_amsterdam_date_after_midnight(self):
+        # Sunday 23:05 UTC is Monday 00:05 in the Netherlands.
+        from email.utils import format_datetime
+        midnight = datetime(2026, 12, 20, 23, 5, tzinfo=timezone.utc)
+        selected = [s for s in STATIONS if s.id in SOURCES and SOURCES[s.id][0] == "mediahuis"]
+        class Response:
+            status = 200
+            headers = {"Date": format_datetime(midnight, usegmt=True)}
+            def __init__(self, dated):
+                self.rows = [{"from":"00:00", "until":"06:00" if dated else "07:00",
+                              "show":{"name":"Music"}, "users":[]},
+                             {"from":"06:00" if dated else "07:00", "until":"10:00",
+                              "show":{"name":"Weekday" if dated else "Weekend"}, "users":[]}]
+                self.content = self
+            async def __aenter__(self): return self
+            async def __aexit__(self, *args): pass
+            async def iter_chunked(self, size): yield json.dumps(self.rows).encode()
+        class Session:
+            def __init__(self): self.requests=[]
+            def get(self, url, **kwargs):
+                self.requests.append((url, kwargs))
+                return Response(kwargs.get("params")=={"date":"2026-12-21"})
+        session=Session()
+        data=await ProgrammeClient(session,selected).fetch(midnight)
+        self.assertEqual(len(data),4)
+        for rows in data.values():
+            current, following=current_and_next(rows,midnight)
+            self.assertEqual(following.title,"Weekday")
+            self.assertEqual(current.end,datetime(2026,12,21,5,0,tzinfo=timezone.utc))
+        for _, kwargs in session.requests:
+            self.assertEqual(kwargs["params"],{"date":"2026-12-21"})
+            self.assertEqual(kwargs["headers"]["Cache-Control"],"no-cache")
+
+
     async def test_only_selected_and_cached_failure(self):
         selected=[s for s in STATIONS if s.id in ("joe","veronica_dab01","radio_538")]
         class FailedSession:

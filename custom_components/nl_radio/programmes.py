@@ -147,8 +147,9 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
     day = now.astimezone(NL).date()
     result = []
     if kind == "mediahuis":
-        # The public EPG is explicitly today's schedule but has no dates in the rows.
-        # Verify the response date before associating its local times with today's date.
+        # The client explicitly requests the Amsterdam calendar date. Undated EPG
+        # defaults follow UTC and return yesterday's programmes just after midnight.
+        # Verify response freshness before associating the local times with the requested day.
         if not response_date or response_date.astimezone(NL).date() != day or abs(now-response_date) > timedelta(minutes=15):
             raise MetadataError("EPG date is missing or stale")
         for row in json.loads(body):
@@ -249,12 +250,12 @@ class ProgrammeClient:
         local_day = now.astimezone(NL).date()
         if (cached := self.cache.get(station.id)) and cached[0].astimezone(NL).date() == local_day and now-cached[0] < REFRESH:
             return station.id, cached[1]
-        params = {"begin": local_day.isoformat(), "end": (local_day+timedelta(days=7)).isoformat(), "_station_id": channel} if kind=="dpg" else None
+        params = {"begin": local_day.isoformat(), "end": (local_day+timedelta(days=7)).isoformat(), "_station_id": channel} if kind=="dpg" else {"date": local_day.isoformat()} if kind=="mediahuis" else None
         rows = ()
         try:
             async with self.lock:
                 async with self.session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=12), allow_redirects=False,
-                                            headers={"Accept": "application/json" if kind in ("mediahuis","dpg") else "text/html"}) as response:
+                                            headers={"Accept": "application/json" if kind in ("mediahuis","dpg") else "text/html", **({"Cache-Control": "no-cache"} if kind == "mediahuis" else {})}) as response:
                     if response.status != 200:
                         raise MetadataError(f"HTTP {response.status}")
                     body = bytearray()

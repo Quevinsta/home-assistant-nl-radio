@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.14 — 2026-12-21
+
+- Serve the current NL monogram through a distinct high-resolution local path; normalize legacy brand URLs instead of rejecting version parameters and falling back to an old cached icon.
+- Audit all 94 station logos; use individual official high-resolution channel artwork for all 25 Mediahuis channels, higher-resolution Qmusic/JOE app logos, and corrected regional logos. Scale station artwork down rather than up in Control Center, fullscreen and dashboard cards.
+- Exit native fullscreen correctly when Home Assistant nests the panel in a shadow root; synchronize layout on browser-initiated exits and preserve the CSS fallback.
+- Request the explicit Europe/Amsterdam calendar date from all four Mediahuis programme guides, avoiding yesterday’s schedule after midnight. Hide duplicated programme/presenter labels in the Control Center.
+
 ## 0.1.0-beta.13 — 2026-12-20
 
 - Fix Control Center desktop cards alternating between compact and wide on Home Assistant state updates before fullscreen has been used. Keep explicit layout preferences and fullscreen behavior.

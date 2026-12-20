@@ -113,6 +113,27 @@ class TestImage(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(set(rows),{s.id for s in regional})
         self.assertTrue(all(not r.is_current(NOW) for r in rows.values()))
 
+    def test_100nl_channel_artwork(self):
+        stations = [s for s in STATIONS if s.brand == "100nl"]
+        logos = [station_logo(s) for s in stations]
+        self.assertEqual(len(stations), 5)
+        self.assertEqual(len(set(logos)), 5)
+        for logo in logos:
+            self.assertTrue(logo.startswith("https://api.mediahuisradio.nl/media/"))
+            self.assertIn("1200x1200", logo)
+            self.assertEqual(safe_logo_url(logo), logo)
+            self.assertIsNone(safe_image_url(logo))  # station art is not album art
+
+    def test_mediahuis_channel_artwork(self):
+        stations = [s for s in STATIONS if s.brand in ("veronica", "100nl", "slam", "sublime")]
+        logos = [station_logo(s) for s in stations]
+        self.assertEqual(len(stations), 25)
+        self.assertEqual(len(set(logos)), 25)
+        for logo in logos:
+            self.assertTrue(logo.startswith("https://api.mediahuisradio.nl/media/"))
+            self.assertEqual(safe_logo_url(logo), logo)
+            self.assertIsNone(safe_image_url(logo))
+
     def test_logo_coverage(self):
         self.assertTrue(all(station_logo(s) for s in STATIONS))
         for station in STATIONS:

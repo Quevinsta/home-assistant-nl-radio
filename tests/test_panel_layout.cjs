@@ -50,6 +50,21 @@ assert.equal(panel._prefs.favorites[0],"joe");
 assert.equal(panel._prefs.tracks[0].title,"Favorite");
 assert.equal(panel._prefs.player,"media_player.room");
 assert.equal(panel._detailTabs.hidden,false);
+assert.equal(panel.shadowRoot.querySelector("header").querySelector("img").src,"/nl_radio/brand-nl.png","header uses the new cache-independent asset");
+const fallback=hass.states["sensor.stream"].attributes;
+fallback.station_logo="/nl_radio/brand.png?v=0.1.0-beta.13";
+panel.hass=hass;
+assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl.png","old local image URLs resolve to the new brand");
+assert.ok(panel._hero.children[0].className.includes("station-art"),"missing artwork marks the native-size logo fallback");
+hass.states["sensor.now"].attributes.album_art="https://radio.example/art.jpg";
+panel.hass=hass;
+assert.ok(!panel._hero.children[0].className.includes("station-art"),"real artwork uses normal album-cover styling");
+panel._hero.children[0].listeners.error();
+assert.ok(panel._hero.children[0].className.includes("station-art"),"failed artwork gets fallback styling");
+assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl.png");
+delete hass.states["sensor.now"].attributes.album_art;
+panel.hass=hass;
+
 // Each HA update must preserve the compact layout, even before fullscreen was used.
 for(let i=0;i<6;i++){
   assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"hero remains compact on refresh "+i);
@@ -88,4 +103,17 @@ panel._prefs.hidden=[];panel._applyLayout();
 assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"two visible primary cards restore compact layout");
 
 assert.equal(context.window.customCards.length,8);
+const shadowRoot={fullscreenElement:panel};
+panel.getRootNode=()=>shadowRoot;
+context.document.fullscreenElement={tag:"home-assistant"};
+let exits=0;
+context.document.exitFullscreen=async()=>{exits++;shadowRoot.fullscreenElement=null;context.document.fullscreenElement=null;};
+panel._full=true;panel._nativeFull=true;panel._applyLayout();
+panel._leaveFull();
+assert.equal(exits,1,"native fullscreen exits even when document retargets the element");
+assert.equal(panel.hasAttribute("full"),false);
+panel._full=true;panel._applyLayout();
+panel._leaveFull();
+assert.equal(exits,1,"CSS-only fallback doesn't exit an unrelated fullscreen");
+assert.equal(panel.hasAttribute("full"),false);
 console.log("Panel state tests passed: legacy prefs migration, one active detail, HA refresh, listening totals, hidden tabs, fullscreen, mobile picker, embedded cards, translations.");

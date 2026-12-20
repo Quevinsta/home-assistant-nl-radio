@@ -87,3 +87,11 @@ Op 19 december 2026 geverifieerd met begrensde GET (HTTP 200 audio/mpeg) of HEAD
 
 - De officiële streams van Brabant, Zeeland, Fryslân, Gelderland en Rijnmond (URL’s in `const.py`) leveren ICY `StreamTitle` als artiest – titel. Twee live meetrondes bevestigden verschillende nummers per zender. ICY geeft geen exacte start, duur of artwork; de bestaande coverlookup werkt op artiest/titel. De eigen stream wordt maximaal eenmaal per minuut kort geopend; audio wordt niet opgeslagen. Andere streams gaven lege labels, stationstekst of een wisselend programma-/titel-formaat (NH). Deze worden niet als muziekbron toegevoegd.
 - Programmaschema’s: zie `docs/PROGRAMMES.md` en de vaste officiële URLs in `programmes.py`.
+
+## Zenderafbeeldingen 100% NL (21 december 2026)
+
+De officiële website https://www.100p.nl/ toont vijf afzonderlijke 1200×1200-zenderafbeeldingen via api.mediahuisradio.nl. De openbare WebP-URL’s zijn teruggevonden en geopend; alleen de URL’s worden gebruikt, er worden geen afbeeldingen meegeleverd. Zie CHANNEL_LOGOS in station_logos.py. De afbeeldingsentiteit haalt ze op via de bestaande begrensde downloader; de albumhoes-allowlist blijft ongewijzigd.
+
+## Zenderlogo’s (bèta 14)
+
+Zie [de volledige logo-audit](LOGOS.md) voor de gecontroleerde pixelafmetingen en bronbeperkingen.

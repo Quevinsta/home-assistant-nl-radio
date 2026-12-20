@@ -132,3 +132,16 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Regressie van verspringende hoofdkaarten bij herhaaldelijke HA-updates gereproduceerd met de DOM-fixture vóór de fix. Na de fix blijven compacte en aangepaste brede kaarten stabiel; een enkele zichtbare hoofdkaart vult de rij.
 - Alle 94 Python-tests, JavaScript-syntaxcontrole en de Node-layouttest geslaagd. Browserfixture uitgebreid met geometriecontrole bij zes metadata-updates; lokaal niet uitgevoerd doordat de Chromium-binary ontbreekt.
 - Browserfixture uitgebreid met expliciete zwarte HA-themavariabelen: controle van de paneelgradiënten, zoekveld, rode nummerlabel, actieve tab en themabehoud in een losse albumhoeskaart. Deze browsertest is lokaal nog niet uitgevoerd door de ontbrekende Chromium-binary.
+
+## Voorbereiding v0.1.0-beta.14
+
+- 95 Python-tests geslaagd, inclusief controle van vijf afzonderlijke 100% NL-stationafbeeldingen en scheiding van logo- en albumart-allowlists.
+- Node-layoutfixture geslaagd: nieuwe header-URL, alias van oude gecachte brand-URL, native-size fallback bij ontbrekende en mislukte artwork, behoud van normale albumhoesweergave.
+- JavaScript-syntaxcontrole geslaagd. Browserfixture uitgebreid met nieuwe header-URL en CSS scale-down-regressie; de volledige Chromium-run en controle in Home Assistant OS zijn nog open.
+
+### Fullscreen, logo-audit en Mediahuis-datum
+
+- 97 Python-tests geslaagd, inclusief afzonderlijke artwork-URL’s voor alle 25 Mediahuis-kanalen en datums rond de Nederlandse dagwisseling voor de vier hoofdmerken.
+- Node-layoutfixture geslaagd: native fullscreen in een shadow root (gesimuleerde DOM), sluiten en CSS-fallback; JavaScript-syntax en Python compileall geslaagd. Browserfixture uitgebreid met geneste shadow root en browsergeïnitieerde exit; echte Chromium-run lokaal nog niet mogelijk.
+- Alle 94 stationlogo’s live opgehaald en gedecodeerd: 57 minimaal 512 pixels, 37 tussen 180 en 300 pixels, geen onder 128. Zie [logo-audit](LOGOS.md).
+- Live Mediahuis-EPG: alle vier bronnen met expliciete maandagdatum, inclusief Veronica met Ekdom in de Morgen om 06:00.

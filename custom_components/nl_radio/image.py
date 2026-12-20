@@ -82,5 +82,5 @@ class NLRadioLogo(NLRadioEntity, ImageEntity):
             return data
         self._attr_content_type = "image/png"
         if self._fallback is None:
-            self._fallback = await self.hass.async_add_executor_job((Path(__file__).parent / "brand" / "icon.png").read_bytes)
+            self._fallback = await self.hass.async_add_executor_job((Path(__file__).parent / "brand" / "icon@2x.png").read_bytes)
         return self._fallback

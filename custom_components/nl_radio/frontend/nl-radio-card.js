@@ -19,7 +19,7 @@
     return v && Number.isFinite(d.getTime()) ? d.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"}) : "";
   };
   const artURL = value => {
-    try { if (value === "/nl_radio/brand.png" || (typeof value === "string" && /^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value))) return value; const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
+    try { if (typeof value === "string" && /^\/nl_radio\/brand(?:-nl)?\.png(?:\?v=\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(value)) return "/nl_radio/brand-nl.png"; if ((typeof value === "string" && /^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value))) return value; const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
     catch { return ""; }
   };
   function element(tag, cls, value) {
@@ -77,7 +77,7 @@
         select{width:100%;min-width:0;box-sizing:border-box;color:var(--primary-text-color);background:var(--secondary-background-color);border:1px solid var(--divider-color);padding:10px;border-radius:9px;font:inherit}
         .track{display:flex;align-items:center;gap:15px;margin-top:18px;min-height:96px}
         .cover{width:96px;aspect-ratio:1;flex:none;border-radius:12px;background:var(--secondary-background-color);display:grid;place-items:center;overflow:hidden}
-        .cover img{width:100%;height:100%;object-fit:cover}.cover ha-icon{--mdc-icon-size:38px;color:var(--secondary-text-color)}
+        .cover img{width:100%;height:100%;object-fit:cover}.cover img.station-art{object-fit:scale-down}.cover ha-icon{--mdc-icon-size:38px;color:var(--secondary-text-color)}
         .track-text{min-width:0;overflow-wrap:anywhere}.station-name{color:var(--secondary-text-color);font-size:12px;font-weight:600;margin-bottom:5px}
         .song{font-size:19px;font-weight:650;line-height:1.3}.artist{font-size:14px;color:var(--secondary-text-color);margin-top:4px}
         .programme{margin-top:14px;padding:12px;border-radius:9px;background:var(--secondary-background-color)}.programme-title{font-size:14px;font-weight:600;overflow-wrap:anywhere}.programme-dj,.programme-next{font-size:12px;color:var(--secondary-text-color);margin-top:5px;overflow-wrap:anywhere}
@@ -104,7 +104,7 @@
       const track = element("div","track"), cover = element("div","cover");
       this._image = element("img"); this._image.alt = ""; this._image.referrerPolicy = "no-referrer";
       this._fallback = element("ha-icon"); this._fallback.setAttribute("icon","mdi:radio");
-      this._image.addEventListener("error", () => {if(this._logo && this._image.getAttribute("src")!==this._logo){this._image.src=this._logo;return;}this._image.hidden=true;this._fallback.hidden=false;});
+      this._image.addEventListener("error", () => {if(this._logo && this._image.getAttribute("src")!==this._logo){this._image.classList.add("station-art");this._image.src=this._logo;return;}this._image.hidden=true;this._fallback.hidden=false;});
       cover.append(this._image,this._fallback); track.append(cover);
       const trackText = element("div","track-text");
       this._stationName=element("div","station-name"); this._song=element("div","song"); this._artist=element("div","artist");
@@ -155,7 +155,7 @@
       const imageState = station && data.images.get(station.id);
       const imagePath = available(imageState) ? artURL(imageState.attributes.entity_picture) : "";
       const art=imagePath ? imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state) : artURL(attr.album_art), logo=artURL(station?.logo), image=art||logo;
-      if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
+      if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.classList.toggle("station-art",!art);this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
       const programme=station&&data.programmes.get(station.id), programmeAttrs=programme&&programme.state!=="unavailable"?programme.attributes:{};
       this._programmeSection.hidden=!programme;
       this._programmeName.textContent=text(programmeAttrs?.programme)||tr.noProgramme;

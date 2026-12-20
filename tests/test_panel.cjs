@@ -8,6 +8,7 @@ const path=require("node:path");
     const page=await browser.newPage({viewport:{width:1200,height:900}});
     await page.route("https://nlradio.test/**",r=>r.fulfill({contentType:"text/html",body:"<html><body></body></html>"}));
     await page.route("https://nlradio.test/api/image_proxy/**",r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=","base64")}));
+    await page.route("https://nlradio.test/nl_radio/brand-nl.png",r=>r.fulfill({contentType:"image/png",path:path.resolve(__dirname,"../custom_components/nl_radio/brand/icon@2x.png")}));
     await page.goto("https://nlradio.test/");
     // Freeze the fixture at midday so overnight programmes cannot change its date assumptions.
     await page.clock.setFixedTime(new Date("2026-12-18T12:00:00Z"));
@@ -30,6 +31,8 @@ const path=require("node:path");
       window.panel=document.createElement("nl-radio-panel");panel.hass=hass;document.body.append(panel);
     });
     const panel=page.locator("nl-radio-panel");
+    assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl.png");
+
     // Reproduce a pure-black HA theme: the full panel retains the NL Radio palette.
     await page.evaluate(()=>{
       for(const token of ["primary-background-color","card-background-color","secondary-background-color","divider-color","primary-color"]) document.body.style.setProperty("--"+token,"#000000");
@@ -107,6 +110,26 @@ const path=require("node:path");
     assert.ok(await panel.evaluate(e=>e.hasAttribute("full")));
     await panel.getByRole("button",{name:"Sluiten",exact:true}).click();
     assert.ok(!(await panel.evaluate(e=>e.hasAttribute("full"))));
+    await page.waitForFunction(()=>!document.fullscreenElement);
+    // Reproduce the actual Home Assistant structure: panel nested inside a shadow root.
+    await page.evaluate(()=>{
+      const host=document.createElement("div");host.id="ha-shadow-fixture";
+      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel");
+      p.hass=hass;shadow.append(p);document.body.append(host);
+    });
+    const nested=page.locator("#ha-shadow-fixture nl-radio-panel");
+    await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector("#ha-shadow-fixture").shadowRoot.fullscreenElement!==null);
+    assert.ok(await nested.evaluate(e=>document.fullscreenElement!==e && e.getRootNode().fullscreenElement===e));
+    await nested.getByRole("button",{name:"Sluiten",exact:true}).click();
+    await page.waitForFunction(()=>!document.fullscreenElement);
+    assert.ok(!(await nested.evaluate(e=>e.hasAttribute("full"))));
+    await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
+    await page.waitForFunction(()=>!!document.fullscreenElement);
+    await page.evaluate(()=>document.exitFullscreen());
+    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel").hasAttribute("full"));
+    await page.evaluate(()=>document.querySelector("#ha-shadow-fixture").remove());
+
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
     assert.equal(await page.locator("nl-radio-favorites-card").locator(".favorite-row").count(),1);
     assert.equal(await page.locator("nl-radio-cover-card").locator(".cover").count(),1);
@@ -123,6 +146,7 @@ const path=require("node:path");
     await panel.locator("input[type=search]").fill("Utrecht");
     await panel.locator(".stationpick").click();
     assert.match(await panel.locator(".title").textContent(),/Geen muziekmetadata beschikbaar/);
+    assert.equal(await panel.locator(".hero .cover").evaluate(e=>getComputedStyle(e).objectFit),"scale-down","station image never stretches a favicon");
     assert.equal(await panel.locator(".station").count(),1);
     await page.setViewportSize({width:390,height:844});
     assert.ok(await panel.evaluate(e=>e.scrollWidth<=390));
