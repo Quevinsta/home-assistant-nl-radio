@@ -15,6 +15,7 @@ import aiohttp
 from .api import MetadataError, clean_text, parse_time
 from .talpa_presenters import presenters as talpa_presenters
 from .regional_programmes import regiogroei_rows
+from .programme_html import GuideParser, WEEKDAYS, WEEKDAY_SHORT, BNR_HEADING
 
 NL = ZoneInfo("Europe/Amsterdam")
 REFRESH = timedelta(minutes=5)
@@ -31,6 +32,8 @@ SOURCES = {
     "npo_3fm": ("npo", "https://www.npo3fm.nl/programmering", "npo-3fm"),
     "npo_klassiek": ("npo", "https://www.npoklassiek.nl/gids", "npo-radio-4"),
     "npo_radio5": ("npo", "https://www.nporadio5.nl/programmering", "npo-radio-5"),
+    "npo_blend": ("blend", "https://www.npoblend.nl/programmering", ""),
+    "bnr_nieuwsradio": ("bnr", "https://www.oorboekje.nl/radiogids", "BNR-Nieuwsradio"),
     "npo_funx": ("npo", "https://www.funx.nl/programmering", "npo-funx"),
     "radio_538": ("talpa", "https://www.538.nl/programmering", "538"),
     "radio_10": ("talpa", "https://www.radio10.nl/programmering", "radio10"),
@@ -167,6 +170,42 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
             names = clean_text(row.get("presenters"))
             if len(parts) == 2:
                 result.append(_programme(row.get("name"), (names,) if names else (), *_interval(day, *parts)))
+    elif kind == "blend":
+        parser = GuideParser()
+        parser.feed(body)
+        if parser.blend_days != {WEEKDAYS[day.weekday()]}:
+            raise MetadataError("Unexpected Blend weekday")
+        for row in parser.blend_rows:
+            parts = re.split(r"\s*[-–]\s*", row.get("time", ""))
+            names = clean_text(row.get("presenters"))
+            if len(parts) == 2:
+                result.append(_programme(row.get("title"), (names,) if names else (), *_interval(day, *parts)))
+    elif kind == "bnr":
+        parser = GuideParser()
+        parser.feed(body)
+        if parser.selected_dates != {f"/radiogids/{day:%d-%m-%Y}/spraak"}:
+            raise MetadataError("Unexpected BNR guide date")
+        slots = []
+        tomorrow = day + timedelta(days=1)
+        for row in parser.bnr_rows:
+            match = BNR_HEADING.fullmatch(row.get("title", ""))
+            if not match:
+                continue
+            start_clock, end_clock, title = match.groups()
+            row_day = next((d for d in (day, tomorrow)
+                            if row["id"] == f"{channel}-{WEEKDAY_SHORT[d.weekday()]}-{start_clock}"), None)
+            if row_day is None:
+                continue
+            start = _local(row_day, start_clock)
+            end = _interval(row_day, start_clock, end_clock)[1] if end_clock else None
+            names = clean_text(row.get("presenters", "").removeprefix("Presentatie:").strip().removesuffix("."))
+            if start:
+                slots.append((start, end, title, (names,) if names else ()))
+        slots.sort(key=lambda slot: slot[0])
+        for i, (start, end, title, names) in enumerate(slots):
+            if end is None and i + 1 < len(slots):
+                end = slots[i + 1][0]
+            result.append(_programme(title, names, start, end))
     elif kind == "talpa":
         for block in _props(body).get("initialSchedule", []):
             for row in block.get("items", []):
@@ -216,6 +255,15 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
     else:
         raise MetadataError("Unknown programme source")
     result = tuple(sorted(set(p for p in result if p), key=lambda p:p.start))
+    if kind == "npo":
+        # Some NPO slots are published twice with the same title/times but
+        # different presenter lists. Keep the programme, not an invented DJ.
+        grouped = {}
+        for p in result:
+            key = (p.title, p.start, p.end)
+            previous = grouped.get(key)
+            grouped[key] = Programme(p.title, (), p.start, p.end) if previous and previous.presenters != p.presenters else p
+        result = tuple(grouped.values())
     if kind in ("regiogroei", "brabant"):
         merged = []
         for p in result:
@@ -243,6 +291,8 @@ class ProgrammeClient:
         self.session = session
         self.stations = tuple(s for s in stations if s.id in SOURCES)
         self.cache = {}
+        self.bnr_days = {}
+        self.npo_previous = {}
         self.lock = asyncio.Semaphore(4)
 
     async def _fetch(self, station, now):
@@ -250,27 +300,71 @@ class ProgrammeClient:
         local_day = now.astimezone(NL).date()
         if (cached := self.cache.get(station.id)) and cached[0].astimezone(NL).date() == local_day and now-cached[0] < REFRESH:
             return station.id, cached[1]
+        if kind == "bnr":
+            rows = []
+            for day in (local_day - timedelta(days=1), local_day):
+                cached_day = self.bnr_days.get(day)
+                if cached_day and now - cached_day[0] < (timedelta(hours=12) if cached_day[1] else timedelta(minutes=30)):
+                    rows.extend(cached_day[1])
+                    continue
+                try:
+                    body, _ = await self._read(f"{url}/{day:%d-%m-%Y}/spraak", kind, None)
+                    parsed = parse_schedule(kind, body, datetime.combine(day, time(12), NL), channel)
+                except (aiohttp.ClientError, asyncio.TimeoutError, MetadataError, ValueError, UnicodeError, KeyError, TypeError, AttributeError, OverflowError):
+                    parsed = ()
+                self.bnr_days[day] = (now, parsed)
+                rows.extend(parsed)
+            self.bnr_days = {day: value for day, value in self.bnr_days.items() if day >= local_day-timedelta(days=1)}
+            rows = tuple(sorted(set(rows), key=lambda p:p.start))
+            self.cache[station.id] = (now, rows)
+            return station.id, rows
         params = {"begin": local_day.isoformat(), "end": (local_day+timedelta(days=7)).isoformat(), "_station_id": channel} if kind=="dpg" else {"date": local_day.isoformat()} if kind=="mediahuis" else None
+        # The undated NPO pages can still return yesterday after Dutch midnight.
+        # All six Next.js guides support explicit /YYYY/MM/DD routes.
+        if kind == "npo":
+            url = f"{url}/{local_day:%Y/%m/%d}"
+        if kind == "blend":
+            url = f"{url}/{WEEKDAYS[local_day.weekday()]}"
         rows = ()
         try:
-            async with self.lock:
-                async with self.session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=12), allow_redirects=False,
-                                            headers={"Accept": "application/json" if kind in ("mediahuis","dpg") else "text/html", **({"Cache-Control": "no-cache"} if kind == "mediahuis" else {})}) as response:
-                    if response.status != 200:
-                        raise MetadataError(f"HTTP {response.status}")
-                    body = bytearray()
-                    async for chunk in response.content.iter_chunked(16384):
-                        body.extend(chunk)
-                        if len(body) > MAX_BYTES:
-                            raise MetadataError("Programme response too large")
-                    stamp = None
-                    if kind == "mediahuis":
-                        stamp = parsedate_to_datetime(response.headers.get("Date", ""))
-                    rows = parse_schedule(kind, body.decode("utf-8"), now, channel, stamp, station.name)
+            body, stamp = await self._read(url, kind, params)
+            rows = parse_schedule(kind, body, now, channel, stamp, station.name)
+            if kind == "npo":
+                midnight = datetime.combine(local_day, time.min, NL)
+                if rows[0].start > midnight:
+                    previous = self.npo_previous.get(station.id)
+                    if previous is None or previous[0] != local_day:
+                        yesterday = local_day - timedelta(days=1)
+                        try:
+                            previous_body, _ = await self._read(f"{SOURCES[station.id][1]}/{yesterday:%Y/%m/%d}", kind, None)
+                            previous_rows = parse_schedule(kind, previous_body, datetime.combine(yesterday, time(12), NL), channel)
+                            carry = tuple(p for p in previous_rows if p.start < midnight < p.end <= rows[0].start)
+                            self.npo_previous[station.id] = (local_day, carry)
+                        except (aiohttp.ClientError, asyncio.TimeoutError, MetadataError, ValueError, UnicodeError, KeyError, TypeError, AttributeError, OverflowError):
+                            pass  # The dated current guide remains usable.
+                    previous = self.npo_previous.get(station.id)
+                    if previous and previous[0] == local_day:
+                        rows = tuple(p for p in previous[1] if p.end <= rows[0].start) + rows
         except (aiohttp.ClientError, asyncio.TimeoutError, MetadataError, ValueError, UnicodeError, KeyError, TypeError, AttributeError, OverflowError):
             pass
         self.cache[station.id] = (now, rows)
         return station.id, rows
+
+    async def _read(self, url, kind, params):
+        async with self.lock:
+            async with self.session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=12), allow_redirects=False,
+                                        headers={"Accept": "application/json" if kind in ("mediahuis","dpg") else "text/html", **({"Cache-Control": "no-cache"} if kind in ("mediahuis", "npo") else {})}) as response:
+                if response.status != 200:
+                    raise MetadataError(f"HTTP {response.status}")
+                body = bytearray()
+                async for chunk in response.content.iter_chunked(16384):
+                    body.extend(chunk)
+                    if len(body) > MAX_BYTES:
+                        raise MetadataError("Programme response too large")
+                stamp = None
+                if kind == "mediahuis":
+                    stamp = parsedate_to_datetime(response.headers.get("Date", ""))
+                return body.decode("utf-8"), stamp
 
     async def fetch(self, now=None):
         now = now or datetime.now(timezone.utc)

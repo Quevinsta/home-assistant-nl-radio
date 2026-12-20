@@ -6,6 +6,7 @@ import unicodedata
 from urllib.parse import urlsplit
 
 from .const import STATIONS
+from .station_colors import station_color
 
 
 def stream_identity(value):
@@ -155,11 +156,14 @@ class StationMatcher:
 
 class ListeningMeter:
     def __init__(self, stations, saved=None):
+        stations = tuple(stations)
+        self.station_catalogue = {s.id: s for s in stations}
         self.matcher = StationMatcher(stations)
         self.urls = self.matcher.urls
         self.totals = defaultdict(float)
         self.sessions = defaultdict(int)
         self.active = {}
+        self.player_stations = {}
         if isinstance(saved, dict):
             for key, row in saved.items():
                 if not isinstance(key, str) or not isinstance(row, dict):
@@ -185,12 +189,33 @@ class ListeningMeter:
         self._set(player, station, now)
 
     def reconcile(self, players, now):
+        players = tuple(players)
+        # Keep the actual entity-to-station association separately from the
+        # deduplicated statistics. A selected player must never inherit a
+        # station from another independent queue or from a paused member.
+        matched = {p.entity_id: station for p in players if (station := self.matcher.match(p))}
+        changed = matched != self.player_stations
+        self.player_stations = matched
         previous = {key: value[0] for key, value in self.active.items()}
         target = self.matcher.playbacks(players, previous)
-        changed = False
         for key in previous.keys() | target.keys():
             changed |= self._set(key, target.get(key), now)
         return changed
+
+    def active_radio(self, tracks, now, metadata_available=True):
+        """Return transient station and current metadata per recognized player."""
+        result = {}
+        for player, station_id in self.player_stations.items():
+            station = self.station_catalogue.get(station_id)
+            if station is None:
+                continue
+            track = tracks.get(station_id) if metadata_available else None
+            current = track if track and track.is_current(now) else None
+            result[player] = {"station_key": station_id, "station": station.name,
+                              "station_color": station_color(station),
+                              "artist": current.artist if current else None,
+                              "title": current.title if current else None}
+        return result
 
     def snapshot(self, now):
         totals = dict(self.totals)

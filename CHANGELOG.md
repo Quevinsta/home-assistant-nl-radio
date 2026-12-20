@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-beta.16 — 2026-12-21
+
+- Consistent main-station-first sorting within station families, explicit NPO channel order, and alphabetic theme/region ordering in the Control Center, cards, configuration and media browser.
+
+- Fix all six dated NPO programme guides after Dutch midnight; retain previous-day overnight slots when appropriate. Add NPO Blend weekday guide and BNR Nieuwsradio published schedule via Oorboekje. Hide the Control Center programme tab for stations without a supported guide; retain tab during source failures. Use a distinct v16 panel module to avoid stale frontend registration.
+
+- Automatic station-inspired RGB heading colors for all radio stations on AWTRIX NG TC002. Independent track color defaults to white; optional manual heading color override.
+
+- Add transient per-player active radio station and current track information to the shared listening-time sensor, reusing exact stream and Music Assistant recognition without changing statistics.
+- New automatic AWTRIX mode follows one selected media player across all configured stations, clears on stop/pause/non-radio/unknown playback and uses LIVE RADIO when track metadata is missing. Preserve existing fixed-station automations and firmware layouts.
+
 ## 0.1.0-beta.15 — 2026-12-21
 
 - Use a new panel module path and version-specific custom element to prevent stale frontend code from winning Home Assistant’s custom-element registration.

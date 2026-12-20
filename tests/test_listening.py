@@ -79,3 +79,41 @@ class MusicAssistantListeningTest(unittest.TestCase):
         # Unknown library ID is not a station mapping; names are authoritative.
         self.assertIsNone(self.m.matcher.match(self.ma("a",uri="library://radio/23",name="Unknown")))
         self.assertEqual(self.m.matcher.match(self.ma("a",uri="library://radio/23",name="JOE")),self.joe.id)
+
+    def test_active_player_mapping_tracks_switch_and_pause(self):
+        from datetime import datetime, timedelta, timezone
+        from nl_radio_client_test.api import Track
+        now = datetime.now(timezone.utc)
+        tracks = {self.veronica.id: Track("A", "One", now, 180, None),
+                  self.joe.id: Track("B", "Two", now, 180, None)}
+        a, b = self.ma("a"), self.ma("b", queue="q2", name="JOE")
+        self.m.reconcile([a, b], 100)
+        rows = self.m.active_radio(tracks, now)
+        self.assertEqual(rows["a"]["station_key"], self.veronica.id)
+        self.assertEqual(rows["a"]["title"], "One")
+        self.assertEqual(rows["a"]["station_color"], [0, 155, 255])
+        self.assertEqual(rows["b"]["station_key"], self.joe.id)
+        self.assertEqual(rows["b"]["title"], "Two")
+        self.m.reconcile([self.ma("a", name="JOE"), b], 110)
+        self.assertEqual(self.m.active_radio(tracks, now)["a"]["title"], "Two")
+        self.assertEqual(self.m.active_radio(tracks, now)["a"]["station_color"], rows["b"]["station_color"])
+        self.m.reconcile([self.ma("a", state="paused"), b], 120)
+        self.assertNotIn("a", self.m.active_radio(tracks, now))
+        self.assertIsNone(self.m.active_radio(tracks, now, False)["b"]["title"])
+        self.assertIsNone(self.m.active_radio(tracks, now + timedelta(hours=1))["b"]["title"])
+        self.m.reconcile([self.ma("a", uri="library://track/23"), b], 130)
+        self.assertNotIn("a", self.m.active_radio(tracks, now))
+
+    def test_group_member_change_notifies_without_new_session(self):
+        a,b = self.ma("a"), self.ma("b")
+        self.m.reconcile([a,b], 100)
+        self.assertTrue(self.m.reconcile([a,self.ma("b", state="paused")], 110))
+        self.assertEqual(self.m.player_stations, {"a":self.veronica.id})
+        self.assertEqual(self.m.snapshot(120)[self.veronica.id]["sessions"], 1)
+        self.assertEqual(self.m.snapshot(120)[self.veronica.id]["seconds"], 20)
+
+    def test_direct_stream_active_player(self):
+        from datetime import datetime,timezone
+        p = self.player("sonos", "playing", {"media_content_id": self.joe.stream_url})
+        self.m.reconcile([p],100)
+        self.assertEqual(self.m.active_radio({},datetime.now(timezone.utc))["sonos"]["station"], "JOE")

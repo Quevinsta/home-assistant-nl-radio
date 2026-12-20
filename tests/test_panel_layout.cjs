@@ -33,7 +33,7 @@ const registered=new Map(),storage=new Map();
 const context={HTMLElement:Node,Option,document:{createElement:tag=>registered.has(tag)?new(registered.get(tag))():new Node(tag)},customElements:{get:name=>registered.get(name),define:(name,cls)=>registered.set(name,cls)},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},window:{customCards:[],dispatchEvent(){},addEventListener(){},removeEventListener(){}},CustomEvent:class{},URL,Intl,Date,console};
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),context);
 const keys=["hero","controls","schedule","history","tracks","statistics","diagnostics"];
-const station={station_key:"joe",station:"JOE",brand_name:"JOE"};
+const station={station_key:"joe",station:"JOE",brand_name:"JOE",programme_supported:true};
 const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{}}},states:{
   "sensor.stream":{state:"https://radio.example/stream",attributes:{...station,nl_radio_kind:"stream"}},
   "sensor.now":{state:"Current",attributes:{...station,nl_radio_kind:"now_playing",title:"A track",artist:"Artist"}},
@@ -41,7 +41,7 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
 }};
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
-const panel=new(registered.get("nl-radio-panel-v15"))();
+const panel=new(registered.get("nl-radio-panel-v16"))();
 panel.hass=hass;
 const visible=()=>keys.filter(k=>!panel._sections[k].hidden);
 assert.deepEqual(visible(),["hero","controls","schedule"]);
@@ -71,6 +71,18 @@ for(let i=0;i<6;i++){
   assert.ok(!panel._sections.controls.className.split(/\s+/).includes("wide"),"controls remain compact on refresh "+i);
   panel.hass={...hass,states:{...hass.states}};
 }
+
+// Unsupported theme channel has no guide tab even when a stale sensor exists.
+hass.states["sensor.theme"]={state:"https://radio.example/theme",attributes:{station_key:"radio_538_hitzone",station:"538 Hitzone",brand_name:"Radio 538",nl_radio_kind:"stream",programme_supported:false}};
+hass.states["sensor.theme_programme"]={state:"unknown",attributes:{station_key:"radio_538_hitzone",station:"538 Hitzone",nl_radio_kind:"programme"}};
+panel._prefs.station="radio_538_hitzone";panel._save(["station"]);panel.hass=hass;
+assert.equal(panel._tabButtons.schedule.hidden,true);
+assert.equal(panel._sections.schedule.hidden,true);
+assert.deepEqual(visible(),["hero","controls","history"]);
+panel._prefs.station="joe";panel._save(["station"]);panel.hass=hass;
+assert.equal(panel._tabButtons.schedule.hidden,false,"supported guide stays available even during a source outage");
+panel._tabButtons.schedule.click();
+assert.deepEqual(visible(),["hero","controls","schedule"]);
 
 panel._tabButtons.history.click();
 assert.deepEqual(visible(),["hero","controls","history"]);
@@ -103,14 +115,35 @@ panel._prefs.hidden=[];panel._applyLayout();
 assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"two visible primary cards restore compact layout");
 
 assert.equal(context.window.customCards.length,8);
-// A stale v14 definition must never prevent v15 registration.
+// A stale v14 or v15 definition must never prevent v16 registration.
 const stale = class extends Node {};
-const oldRegistry=new Map([["nl-radio-panel",stale]]);
+const oldRegistry=new Map([["nl-radio-panel",stale],["nl-radio-panel-v15",stale]]);
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),{
   ...context,customElements:{get:name=>oldRegistry.get(name),define:(name,cls)=>oldRegistry.set(name,cls)},window:{...context.window,customCards:[]}
 });
 assert.equal(oldRegistry.get("nl-radio-panel"),stale);
-assert.notEqual(oldRegistry.get("nl-radio-panel-v15"),undefined);
+assert.notEqual(oldRegistry.get("nl-radio-panel-v16"),undefined);
+// Station ranking is shared by the picker, favorites, and card editor.
+const orderedRows=[
+  ["radio_538","Radio 538","Radio 538",0],["radio_538_dance_department","538 Dance Department","Radio 538",1],
+  ["radio_538_hitzone","538 Hitzone","Radio 538",1],
+  ["npo_radio1","NPO Radio 1","NPO",0],["npo_radio2","NPO Radio 2","NPO",1],
+  ["npo_3fm","NPO 3FM","NPO",2],["npo_klassiek","NPO Klassiek","NPO",3],
+  ["npo_radio5","NPO Radio 5","NPO",4],["npo_funx","NPO FunX","NPO",5],["npo_blend","NPO Blend","NPO",6]
+];
+const orderStates=Object.fromEntries([...orderedRows].reverse().map(([id,name,brand,order])=>["sensor."+id,{state:"https://radio.example/"+id,attributes:{station_key:id,station:name,brand_name:brand,nl_radio_kind:"stream",station_order:order,stream_url:"https://radio.example/"+id}}]));
+const orderedPanel=new(registered.get("nl-radio-panel-v16"))();
+orderedPanel.hass={...hass,user:{id:"ordering"},states:orderStates};
+const expectedOrder=["npo_radio1","npo_radio2","npo_3fm","npo_klassiek","npo_radio5","npo_funx","npo_blend","radio_538","radio_538_dance_department","radio_538_hitzone"];
+assert.deepEqual(Array.from(orderedPanel._data.stations,s=>s.key),expectedOrder);
+orderedPanel._prefs.favorites=["radio_538_hitzone","radio_538"];orderedPanel._filter=true;orderedPanel._renderList();
+assert.deepEqual(orderedPanel._list.children.filter(n=>n.className.startsWith("station")).map(n=>n.children[0].textContent),["Radio 538","538 Hitzone"]);
+// Execute the real collection function used by the legacy Lovelace card and
+// its editor in the isolated test context, without requiring Chromium.
+const cardCode=fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-card.js"),"utf8");
+vm.runInNewContext(cardCode.replace("  class NLRadioCard extends HTMLElement", "  globalThis.testRadioData=radioData;\n  class NLRadioCard extends HTMLElement"),context);
+assert.deepEqual(Array.from(context.testRadioData(orderStates).streams,s=>s.id),expectedOrder);
+
 (async()=>{
   const shadowRoot={fullscreenElement:null};
   panel.getRootNode=()=>shadowRoot;

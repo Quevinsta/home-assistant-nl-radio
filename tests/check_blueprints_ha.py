@@ -10,6 +10,7 @@ inputs = {
     "mqtt_prefix": "awtrix_test",
     "firmware": "awtrix_ng",
     "two_rows": True,
+    "use_station_colors": True,
     "station_color": [0, 155, 255],
     "station_label": "",
     "track_font": "matrix-chunky8x",

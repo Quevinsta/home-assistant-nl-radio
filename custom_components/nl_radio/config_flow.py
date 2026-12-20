@@ -8,7 +8,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import BooleanSelector, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import MetadataError, RadioClient
-from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations
+from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key
 
 CONF_ALL_STATIONS = "all_stations"
 
@@ -20,7 +20,7 @@ GROUPS = {label: brand for brand, label in BRAND_NAMES.items()}
 
 
 def group_stations(brand):
-    return tuple(s for s in STATIONS if s.brand == brand)
+    return tuple(sorted((s for s in STATIONS if s.brand == brand), key=station_display_key))
 
 
 def selection_schema(default, all_stations=False):

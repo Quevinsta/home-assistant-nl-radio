@@ -2,7 +2,7 @@
 from homeassistant.components.media_player import BrowseError, MediaClass, MediaType
 from homeassistant.components.media_source import BrowseMediaSource, MediaSource, MediaSourceItem, PlayMedia, Unresolvable
 
-from .const import DOMAIN, BRAND_NAMES
+from .const import DOMAIN, BRAND_NAMES, station_display_key
 from .playback import active_stations
 from .station_logos import station_logo
 
@@ -33,7 +33,7 @@ class NLRadioMediaSource(MediaSource):
                 can_expand=True, children=children)
         if identifier.startswith("brand/"):
             brand = identifier.removeprefix("brand/")
-            matching = [s for s in stations if s.brand == brand]
+            matching = sorted((s for s in stations if s.brand == brand), key=station_display_key)
             if matching:
                 return self.folder(brand, [self.station(s) for s in matching])
         raise BrowseError("Radio family not available")

@@ -86,7 +86,7 @@ async def main():
                 assert by_name["all_stations"]["selector"] == {"boolean": {}}
                 defaults = []
                 option_ids = []
-                from custom_components.nl_radio.const import BRAND_NAMES
+                from custom_components.nl_radio.const import BRAND_NAMES, station_display_key
                 for group, brand in config_flow.GROUPS.items():
                     assert group == BRAND_NAMES[brand]
                     field = by_name[group]
@@ -95,7 +95,7 @@ async def main():
                     selector = sub["selector"]["select"]
                     assert selector["mode"] == "list" and selector["multiple"] is True
                     ids = [option["value"] for option in selector["options"]]
-                    assert ids == [s.id for s in STATIONS if s.brand == brand]
+                    assert ids == [s.id for s in sorted((s for s in STATIONS if s.brand == brand), key=station_display_key)]
                     option_ids.extend(ids)
                     defaults.extend(sub["default"])
                 assert set(option_ids) == {s.id for s in STATIONS}
@@ -128,7 +128,7 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL
-                assert f"{CARD_URL}?v=0.1.0-beta.15" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.16" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
                            if hass.states.get(i).attributes.get("nl_radio_kind")]
@@ -239,7 +239,9 @@ async def main():
                 source = await media_source.async_browse_media(hass, "media-source://nl_radio")
                 assert len(source.children) == len(config_flow.GROUPS)
                 family = await media_source.async_browse_media(hass, "media-source://nl_radio/brand/joe")
-                assert {x.title for x in family.children} == {"JOE", "JOE Non-Stop"}
+                assert [x.title for x in family.children] == ["JOE", "JOE Non-Stop"]
+                family = await media_source.async_browse_media(hass, "media-source://nl_radio/brand/npo")
+                assert [x.title for x in family.children] == ["NPO Radio 1", "NPO Radio 2", "NPO 3FM", "NPO Klassiek", "NPO Radio 5", "NPO FunX", "NPO Blend"]
                 item = await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")
                 assert item.url == "https://audio-streaming.joe.nl/Joe_nl.mp3"
                 assert item.mime_type == "audio/mpeg"
@@ -308,12 +310,18 @@ async def main():
                 await hass.async_block_till_done()
                 assert len(tracker.meter.active) == 1
                 assert tracker.snapshot()["veronica_dab01"]["sessions"] == 1
+                listening = next(s for s in hass.states.async_all("sensor") if s.attributes.get("nl_radio_kind") == "listening")
+                assert listening.attributes["active_players"][ma1]["station_key"] == "veronica_dab01"
+                assert listening.attributes["active_players"][ma1]["station_color"] == [0, 155, 255]
+                assert listening.attributes["active_players"][ma2]["station_key"] == "veronica_dab01"
                 hass.states.async_set(ma1, "playing", {**ma_attrs, "media_title": "Next song"})
                 await hass.async_block_till_done()
                 assert tracker.snapshot()["veronica_dab01"]["sessions"] == 1
                 hass.states.async_set(ma1, "paused", ma_attrs)
                 await hass.async_block_till_done()
                 assert len(tracker.meter.active) == 1
+                assert ma1 not in hass.states.get(listening.entity_id).attributes["active_players"]
+                assert ma2 in hass.states.get(listening.entity_id).attributes["active_players"]
                 hass.states.async_set(ma2, "paused", ma_attrs)
                 await hass.async_block_till_done()
                 assert not tracker.meter.active

@@ -14,7 +14,7 @@ def html(props):
 
 class ProgrammeTests(unittest.TestCase):
     def test_catalogue(self):
-        self.assertEqual(len(SOURCES),27)
+        self.assertEqual(len(SOURCES),29)
         self.assertTrue(set(SOURCES) <= {s.id for s in STATIONS})
         self.assertNotIn("veronica_dab01", SOURCES)
 
@@ -30,6 +30,31 @@ class ProgrammeTests(unittest.TestCase):
         current,_=current_and_next(parse_schedule("npo",html(p),NOW,"npo-radio-2"),NOW)
         self.assertEqual(current.dj,"Two presenters")
         with self.assertRaises(MetadataError):parse_schedule("npo",html(p),NOW,"wrong")
+
+    def test_npo_duplicate_programme(self):
+        row={"fromToTime":"09:00 - 12:00","name":"Morning","presenters":"A"}
+        p={"todayString":"16-12-2026","selectedChannel":"npo-radio-2","programmes":[row,{**row,"presenters":"B"}]}
+        current,_=current_and_next(parse_schedule("npo",html(p),NOW,"npo-radio-2"),NOW)
+        self.assertEqual(current.title,"Morning")
+        self.assertIsNone(current.dj)
+
+    def test_blend(self):
+        markup='<h2 id="woensdag">Woensdag</h2><div class="cluster:program"><div>09:00 - 12:00</div><div class="stack"><h2>Show</h2><p>DJ &amp; DJ2</p></div></div>'
+        current,_=current_and_next(parse_schedule("blend",markup,NOW),NOW)
+        self.assertEqual((current.title,current.dj),("Show","DJ & DJ2"))
+        with self.assertRaises(MetadataError):parse_schedule("blend",markup.replace("woensdag","maandag"),NOW)
+
+    def test_bnr(self):
+        markup='<a href="/radiogids/16-12-2026/spraak" class="dropdownItemDatum dropdownItemGeselecteerd">date</a>'
+        markup+='<div class="pgProgramma" id="BNR-Nieuwsradio-wo-06:00"><h4 class="pgProgTijdEnTitel">06:00 Breakfast</h4><p class="pgProgPresentatie">Presentatie: DJ.</p></div>'
+        markup+='<div class="pgProgramma" id="BNR-Nieuwsradio-wo-10:00"><h4 class="pgProgTijdEnTitel">10:00 - 00:00 News</h4></div>'
+        markup+='<div class="pgProgramma" id="BNR-Nieuwsradio-do-00:00"><h4 class="pgProgTijdEnTitel">00:00 - 06:00 Night</h4></div>'
+        markup+='<div class="pgProgramma" id="other-wo-06:00"><h4 class="pgProgTijdEnTitel">06:00 Other</h4></div>'
+        rows=parse_schedule("bnr",markup,NOW,"BNR-Nieuwsradio")
+        current,following=current_and_next(rows,NOW)
+        self.assertEqual((current.title,current.dj,following.title),("Breakfast","DJ","News"))
+        self.assertEqual(rows[-1].end,datetime(2026,12,17,5,tzinfo=timezone.utc))
+        with self.assertRaises(MetadataError):parse_schedule("bnr",markup,NOW+timedelta(days=1),"BNR-Nieuwsradio")
 
     def test_talpa(self):
         p={"initialSchedule":[{"items":[{"title":"Show","broadcastDate":"2026-12-16T08:00:00Z","startTime":"09:00","endTime":"10:00"}]}]}
@@ -131,6 +156,66 @@ class CacheTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(kwargs["params"],{"date":"2026-12-21"})
             self.assertEqual(kwargs["headers"]["Cache-Control"],"no-cache")
 
+
+    async def test_npo_date_and_overnight_carry(self):
+        midnight=datetime(2026,12,20,23,5,tzinfo=timezone.utc)
+        selected=[s for s in STATIONS if s.id=="npo_radio5"]
+        class Response:
+            status=200
+            def __init__(self,url):
+                self.content=self
+                self.props={"todayString":"21-12-2026" if url.endswith("/21") else "20-12-2026",
+                    "selectedChannel":"npo-radio-5",
+                    "programmes":[{"fromToTime":"06:00 - 10:00","name":"Morning"}] if url.endswith("/21") else
+                    [{"fromToTime":"23:00 - 06:00","name":"Night"}]}
+            async def __aenter__(self):return self
+            async def __aexit__(self,*args):pass
+            async def iter_chunked(self,n):yield html(self.props).encode()
+        class Session:
+            def __init__(self):self.urls=[]
+            def get(self,url,**kwargs):
+                self.urls.append(url)
+                return Response(url)
+        session=Session()
+        client=ProgrammeClient(session,selected)
+        rows=(await client.fetch(midnight))["npo_radio5"]
+        current,following=current_and_next(rows,midnight)
+        self.assertEqual((current.title,following.title),("Night","Morning"))
+        self.assertTrue(session.urls[0].endswith("/2026/12/21"))
+        self.assertTrue(session.urls[1].endswith("/2026/12/20"))
+        await client.fetch(midnight+timedelta(minutes=5))
+        self.assertEqual(len(session.urls),3)  # previous-day result stays cached
+
+    async def test_bnr_two_broadcast_days_and_cache(self):
+        midnight=datetime(2026,12,20,23,5,tzinfo=timezone.utc)
+        selected=[s for s in STATIONS if s.id in ("bnr_nieuwsradio","bnr_business_beats")]
+        class Response:
+            status=200
+            def __init__(self,url):
+                self.content=self
+                day="21-12-2026" if "/21-" in url else "20-12-2026"
+                weekday,following=("ma","di") if day.startswith("21") else ("zo","ma")
+                self.markup=f'<a href="/radiogids/{day}/spraak" class="dropdownItemDatum dropdownItemGeselecteerd">date</a>'
+                for wd,clock,title in ((weekday,"06:00","Morning"),(following,"00:00","Night")):
+                    end="00:00" if clock=="06:00" else "06:00"
+                    self.markup+=f'<div class="pgProgramma" id="BNR-Nieuwsradio-{wd}-{clock}"><h4 class="pgProgTijdEnTitel">{clock} - {end} {title}</h4></div>'
+            async def __aenter__(self):return self
+            async def __aexit__(self,*args):pass
+            async def iter_chunked(self,n):yield self.markup.encode()
+        class Session:
+            def __init__(self):self.urls=[]
+            def get(self,url,**kwargs):
+                self.urls.append(url)
+                return Response(url)
+        session=Session()
+        client=ProgrammeClient(session,selected)
+        data=await client.fetch(midnight)
+        self.assertEqual(list(data),["bnr_nieuwsradio"])
+        current,following=current_and_next(data["bnr_nieuwsradio"],midnight)
+        self.assertEqual((current.title,following.title),("Night","Morning"))
+        self.assertEqual(len(session.urls),2)
+        await client.fetch(midnight+timedelta(hours=1))
+        self.assertEqual(len(session.urls),2)
 
     async def test_only_selected_and_cached_failure(self):
         selected=[s for s in STATIONS if s.id in ("joe","veronica_dab01","radio_538")]

@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.15"><strong>v0.1.0-beta.15</strong></a> · HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.16"><strong>v0.1.0-beta.16</strong></a> · HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -18,7 +18,7 @@
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
-| **94** | **13** | **27** | **8** |
+| **94** | **13** | **29** | **8** |
 
 An independent integration by Quevinsta. Runs entirely inside Home Assistant, without a separate server, account or API key.
 
@@ -53,6 +53,8 @@ Open **NL Radio** in the sidebar after installation and restart. The compact rad
 | **Now playing** — artist, title and album cover | **History** — recently played tracks |
 | **Playback controls** — select your player, play, pause or stop | **Favorite tracks** — save the songs you love |
 | **Layout & fullscreen** — customize the view | **Statistics & source status** — listening time, sessions and availability |
+
+> **Beta 16:** one AWTRIX automation automatically follows a selected Music Assistant or direct radio player. Main stations appear first within each family, followed by themed channels; NPO stations follow their logical channel order.
 
 > **Beta 15:** a new Control Center module path and version-specific element avoid stale cached frontend code; fullscreen exit and artwork framing have been revised. The AWTRIX blueprint supports both NG and 3.
 
@@ -135,7 +137,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.15` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.16` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (8)</strong></summary>
@@ -153,7 +155,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Favorite tracks | `custom:nl-radio-favorites-card` |
 | Playback controls | `custom:nl-radio-playback-card` |
 
-Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v15.js?v=0.1.0-beta.15` as a JavaScript resource.
+Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v16.js?v=0.1.0-beta.16` as a JavaScript resource.
 
 </details>
 
@@ -163,7 +165,7 @@ Open **Media > NL Radio** and browse your configured stations by radio family. P
 
 ## Blueprints
 
-Copy the six YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX adds optional case, station name and scrolling speed. On the AWTRIX NG TC002 (52×16), the station name is fixed in the upper 6 pixels and artist/title scroll in the lower 10 pixels, with separate text colors and a selectable track font. An optional short station label prevents clipping; long names starting with Radio drop that prefix automatically. Disable two rows for smaller NG displays. AWTRIX 3 remains single-row. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
+Copy the six YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX supports automatic station following: choose the shared NL Radio listening time sensor and the desired media player (prefer the Music Assistant entity). When playback stops, pauses or is not recognized as a selected radio station, the app is removed. If the station is known but the track is not, LIVE RADIO is shown. For a fixed station, choose its Now Playing sensor and leave the player empty. AWTRIX adds optional case, station name and scrolling speed. On the AWTRIX NG TC002 (52×16), the station name is fixed in the upper 6 pixels and artist/title scroll in the lower 10 pixels, with automatic station-inspired heading colors (e.g. Veronica blue, 100% NL orange, NPO Radio 2 red) and an independent customizable track color (white by default). Disable automatic station colors to set a manual heading color. Themed stations generally inherit their parent brand color. The track font is selectable. An optional short station label prevents clipping; long names starting with Radio drop that prefix automatically. Disable two rows for smaller NG displays. AWTRIX 3 remains single-row. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
 
 <a id="entities-and-blueprints"></a>
 
@@ -174,7 +176,7 @@ Native album-cover and station-logo image entities, music metadata, programme in
 <details>
 <summary><strong>Entities, attributes, polling and playlist history</strong></summary>
 
-Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds; provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; beta 8 introduces a fallback lookup. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 54 programme/presenter entities for 27 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor (1017 maximum). BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds; provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; beta 8 introduces a fallback lookup. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor (1021 maximum). BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
 
 The recently played tracks sensor stores up to 25 observed tracks per selected station, newest first. Its state is the count; the `tracks` attribute contains `artist`, `title`, `started_at` (UTC), `duration` (seconds) and optional `album_art`. History starts with beta 6 (no historical backfill), uses no extra network requests and retains data during source outages and restarts. Deselection stops collection but retains previous history; removing the integration entry deletes its history. The track list is excluded from Recorder.
 
@@ -183,7 +185,7 @@ The recently played tracks sensor stores up to 25 observed tracks per selected s
 <details>
 <summary><strong>Programmes and presenters</strong></summary>
 
-The main channels of Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE and KINK expose current scheduled programmes. The programme and DJ/presenter sensors provide start/end times and next programme attributes; the card displays them when available. This is published schedule data, not a guarantee of who's in the studio. The three Talpa schedules do not provide separate presenter fields; beta 9 matches verified scheduled presenters to programme titles where available. Sky Radio, BNR, NPO Blend and other theme stations do not have a supported programme source yet. Schedules are fetched independently every five minutes for selected supported channels; status is recalculated every minute. See [programme sources](docs/PROGRAMMES.md).
+The main channels of Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE, KINK, BNR Nieuwsradio and NPO Blend expose scheduled programmes. The programme and DJ/presenter sensors provide start/end times and next programme attributes; the card displays them when available. This is published schedule data, not a guarantee of who's in the studio. The three Talpa schedules do not provide separate presenter fields; beta 9 matches verified scheduled presenters to programme titles where available. Sky Radio, BNR Business Beats and theme stations without a programme source hide the guide tab. BNR uses the independent Oorboekje guide, cached for 12 hours per broadcast day; Blend uses the official weekday guide. Other schedules are fetched independently every five minutes for selected supported channels; status is recalculated every minute. See [programme sources](docs/PROGRAMMES.md).
 
 </details>
 

@@ -35,13 +35,13 @@
       const a = state.attributes || {};
       if (!a.station_key || !a.station) continue;
       if (a.nl_radio_kind === "stream" && available(state) && a.stream_url)
-        streams.push({id: a.station_key, name: a.station, brand: a.brand_name || a.station, logo: a.station_logo});
+        streams.push({id: a.station_key, name: a.station, brand: a.brand_name || a.station, order: Number.isInteger(a.station_order) ? a.station_order : 999, logo: a.station_logo});
       if (a.nl_radio_kind === "now_playing") now.set(a.station_key, state);
       if (a.nl_radio_kind === "history") history.set(a.station_key, state);
       if (a.nl_radio_kind === "programme") programmes.set(a.station_key, state);
       if (a.nl_radio_kind === "album_image") images.set(a.station_key, state);
     }
-    streams.sort((a,b) => a.brand.localeCompare(b.brand) || a.name.localeCompare(b.name));
+    streams.sort((a,b) => a.brand.localeCompare(b.brand) || a.order-b.order || a.name.localeCompare(b.name));
     return {streams, now, history, programmes, images};
   }
   class NLRadioCard extends HTMLElement {

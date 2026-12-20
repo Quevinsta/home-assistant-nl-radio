@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.15"><strong>v0.1.0-beta.15</strong></a> · HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.16"><strong>v0.1.0-beta.16</strong></a> · HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -18,7 +18,7 @@
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
-| **94** | **13** | **27** | **8** |
+| **94** | **13** | **29** | **8** |
 
 Een onafhankelijke integratie van Quevinsta. Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel.
 
@@ -57,6 +57,8 @@ Open **NL Radio** in de zijbalk na installatie en herstart. Het Control Center b
 | **Nu op de radio** — artiest, titel en albumhoes | **Geschiedenis** — recent afgespeelde nummers |
 | **Afspeelbediening** — kies je mediaspeler, speel af, pauzeer of stop | **Favoriete nummers** — bewaar je favoriete tracks |
 | **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
+
+> **Bèta 16:** één AWTRIX-automatisering volgt een gekozen Music Assistant- of directe radiomediaspeler automatisch. De zenderlijsten zetten hoofdzenders boven hun themakanalen en gebruiken de logische NPO-volgorde.
 
 > **Bèta 15:** de Control Center-frontend gebruikt een nieuw modulepad en componentnaam tegen verouderde cache; fullscreen sluiten en het beeldkader zijn aangepast. De AWTRIX-blueprint ondersteunt NG en 3 afzonderlijk.
 
@@ -168,7 +170,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.15` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.16` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -192,7 +194,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v15.js?v=0.1.0-beta.15` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v16.js?v=0.1.0-beta.16` als JavaScript-module toe.
 
 </details>
 
@@ -218,7 +220,7 @@ Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde ma
 <details>
 <summary><strong>Alle zes blueprints en gebruiksinstructies</strong></summary>
 
-- **NL Radio – AWTRIX Now Playing**: kies een Nu op de radio-sensor, MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met afzonderlijke kleuren en instelbaar lettertype onderaan. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
+- **NL Radio – AWTRIX Now Playing**: kies voor automatische modus de gedeelde sensor **NL Radio luistertijd** en de gewenste mediaspeler (bij Music Assistant bij voorkeur de Music Assistant-entiteit). De zender en het nummer worden automatisch gevolgd; bij pauze, stop, onbekende zender of gewone muziek verdwijnt de radio-app. Als alleen de zender bekend is, blijft deze zichtbaar met LIVE RADIO. Kies voor vaste-zendermodus een Nu op de radio-sensor en laat mediaspeler leeg. Stel vervolgens MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met automatische zenderkleur bovenaan (bijvoorbeeld Veronica blauw, 100% NL oranje, NPO Radio 2 rood) en een instelbare tekstkleur onderaan (standaard wit). Schakel automatische zenderkleuren uit als je bovenaan zelf een kleur wilt kiezen. Themazenders erven doorgaans de kleur van hun hoofdmerk. Het lettertype onderaan is instelbaar. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
 - **NL Radio – DJ or programme notification**: kies een programmasensor, DJ of programmanaam en actie.
 - **NL Radio – Favorite tracks list**: meerdere Nu op de radio-sensoren en een lijst met één artiest – titel per regel.
@@ -231,7 +233,7 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Entiteiten
 
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 27 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1017 entiteiten bij alle 94 zenders.
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1021 entiteiten bij alle 94 zenders.
 
 Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. De bestaande URL-sensoren blijven compatibel.
 
@@ -245,15 +247,15 @@ Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. 
 | Titel | sensor | Actuele titel |
 | Albumhoes | image | Afbeelding die direct op een HA-kaart te gebruiken is |
 | Zenderlogo | image | Logo of website-icoon; eigen NL Radio-logo als veilige fallback |
-| NL Radio luistertijd (gedeeld) | sensor | Totaal herkende luistertijd in seconden, statistieken per zender en timerstatus als attributen |
+| NL Radio luistertijd (gedeeld) | sensor | Totaal herkende luistertijd in seconden, statistieken per zender, timerstatus en herkende actieve zenders per mediaspeler als attributen |
 | Albumhoes (bestaand) | sensor | HTTPS-link, behouden voor bestaande automatiseringen |
 | Starttijd | sensor | Starttijd in de bron |
 | Speelduur | sensor | Seconden |
 | Stream-URL | sensor | Directe radiostreamlink |
 | Actuele nummerinformatie | binary_sensor | Metadata is niet verlopen |
 | Recent afgespeelde nummers | sensor | Aantal opgeslagen nummers en playlist in het attribuut `tracks` |
-| Programma (27 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
-| DJ / Presentator (27 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
+| Programma (29 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
+| DJ / Presentator (29 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
@@ -273,9 +275,9 @@ De lijst wordt opgebouwd vanaf de installatie van bèta 6; er worden geen eerder
 <details>
 <summary><strong>Programma's en DJ's</strong></summary>
 
-De 16 landelijke hoofdzenders Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE en KINK hebben programma-informatie, plus elf regionale zenders (zie regionale dekking). De twee nieuwe sensoren tonen het geplande programma en DJ/presentator indien de bron die vermeldt. Attributen bevatten `presenters`, `started_at`, `ends_at`, `next_programme`, `next_presenters` en `next_started_at`. Het programma bevat ook `day_schedule` en `available_schedule` met de beschikbare tijdsloten (maximaal zeven kalenderdagen, afhankelijk van de bron). De kaart toont het huidige en volgende programma en de beschikbare presentatoren.
+De 18 landelijke zenders Radio Veronica, 100% NL, SLAM!, Sublime, NPO Radio 1, Radio 2, 3FM, Klassiek, Radio 5, FunX, Radio 538, Radio 10, Radio Noordzee, Qmusic, JOE, KINK, BNR Nieuwsradio en NPO Blend hebben programma-informatie, plus elf regionale zenders (zie regionale dekking). De twee nieuwe sensoren tonen het geplande programma en DJ/presentator indien de bron die vermeldt. Attributen bevatten `presenters`, `started_at`, `ends_at`, `next_programme`, `next_presenters` en `next_started_at`. Het programma bevat ook `day_schedule` en `available_schedule` met de beschikbare tijdsloten (maximaal zeven kalenderdagen, afhankelijk van de bron). De kaart toont het huidige en volgende programma en de beschikbare presentatoren.
 
-Het gaat om de openbare programmagids, niet om een garantie wie op dat moment daadwerkelijk in de studio zit. Radio 538, Radio 10 en Radio Noordzee leveren geen aparte presentatorvelden; waar de geplande presentator betrouwbaar kan worden gekoppeld wordt deze sinds bèta 9 getoond. Bij een non-stopprogramma zonder DJ, ontbrekende broninformatie of een gat in de agenda wordt niets verzonnen. Sky Radio, BNR, NPO Blend en de overige themakanalen hebben nog geen ondersteunde programmabron. De gids wordt onafhankelijk van muziekmetadata elke vijf minuten opgehaald (uitsluitend geselecteerde hoofdzenders), en de programmastatus wordt elke minuut bijgewerkt. Bij bronuitval blijven muziekmetadata en afspelen onafhankelijk werken.
+Het gaat om de openbare programmagids, niet om een garantie wie op dat moment daadwerkelijk in de studio zit. Radio 538, Radio 10 en Radio Noordzee leveren geen aparte presentatorvelden; waar de geplande presentator betrouwbaar kan worden gekoppeld wordt deze sinds bèta 9 getoond. Bij een non-stopprogramma zonder DJ, ontbrekende broninformatie of een gat in de agenda wordt niets verzonnen. Sky Radio, BNR Business Beats en de overige themakanalen zonder programmabron tonen geen Programmagids-tab. BNR Nieuwsradio gebruikt de onafhankelijke Oorboekje-gids (succesvolle dagpagina’s worden 12 uur gecachet); Blend gebruikt de officiële weekdaggids. De overige gidsen worden onafhankelijk van muziekmetadata elke vijf minuten opgehaald (uitsluitend geselecteerde zenders), en de programmastatus wordt elke minuut bijgewerkt. Bij bronuitval blijven muziekmetadata en afspelen onafhankelijk werken.
 
 Zie [programmabronnen en beperkingen](docs/PROGRAMMES.md).
 

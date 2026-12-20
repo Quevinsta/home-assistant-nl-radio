@@ -206,6 +206,33 @@ STATIONS = (
 STATION_BY_ID = {s.id: s for s in STATIONS}
 DEFAULT_STATIONS = tuple(s.id for s in STATIONS if s.brand == "veronica")
 
+# Display order is independent of the stored IDs and catalogue iteration order.
+# Regional stations have no common flagship; keep those alphabetically sorted.
+MAIN_STATION_BY_BRAND = {
+    "100nl": "100nl_100pnl", "bnr": "bnr_nieuwsradio", "joe": "joe",
+    "kink": "kink", "qmusic": "qmusic", "538": "radio_538",
+    "radio10": "radio_10", "noordzee": "radio_noordzee",
+    "veronica": "veronica_veronica", "sky": "sky_radio",
+    "slam": "slam_slam", "sublime": "sublime_sublime",
+}
+NPO_STATION_ORDER = (
+    "npo_radio1", "npo_radio2", "npo_3fm", "npo_klassiek",
+    "npo_radio5", "npo_funx", "npo_blend",
+)
+
+
+def station_order(station: Station) -> int:
+    """Rank the main station first within its family; use NPO's channel order."""
+    if station.brand == "npo":
+        return NPO_STATION_ORDER.index(station.id) if station.id in NPO_STATION_ORDER else len(NPO_STATION_ORDER)
+    return 0 if MAIN_STATION_BY_BRAND.get(station.brand) == station.id else 1
+
+
+def station_display_key(station: Station):
+    """Sort a single radio family by priority, then alphabetically."""
+    return station_order(station), station.name.casefold(), station.id
+
+
 def selected_stations(ids):
     """Validate selection without accepting unknown or duplicate identifiers."""
     if not isinstance(ids, (list, tuple)) or not ids or any(

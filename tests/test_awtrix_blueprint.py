@@ -25,13 +25,15 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         self.env = Environment(undefined=StrictUndefined)
         self.env.filters["to_json"] = lambda value: json.dumps(value, ensure_ascii=False)
 
-    def render(self, firmware, attrs=None, available=True, uppercase=True, show_station=True, two_rows=True, station_label="", prefix=" awtrixng-77b9d7/ "):
+    def render(self, firmware, attrs=None, available=True, uppercase=True, show_station=True, two_rows=True, station_label="", player="", prefix=" awtrixng-77b9d7/ ",
+               use_station_colors=True, text_color=None):
         if attrs is None:
             attrs = {"station": "Radio Veronica", "artist": "Bob Marley", "title": "One Love"}
-        data = dict(source="sensor.veronica_now_playing", prefix=prefix,
+        data = dict(source="sensor.veronica_now_playing", player=player, prefix=prefix,
                     firmware=firmware, two_rows=two_rows, station_color=[0, 155, 255],
+                    use_station_colors=use_station_colors,
                     station_label=station_label, track_font="matrix-chunky8x",
-                    text_color=[255, 255, 255], lifetime=100,
+                    text_color=text_color if text_color is not None else [255, 255, 255], lifetime=100,
                     uppercase=uppercase, show_station=show_station, scroll_speed=80,
                     has_value=lambda _: available, state_attr=lambda _, key: attrs.get(key))
         topic = self.env.from_string(self.action["topic"]).render(**data).strip()
@@ -93,3 +95,59 @@ class AWTRIXBlueprintTests(unittest.TestCase):
                 with self.subTest(firmware=firmware, attrs=attrs, available=available):
                     self.assertEqual(self.render(firmware, attrs, available)[1], "")
         self.assertFalse(self.action["retain"])
+
+
+    def test_auto_follows_selected_player_and_ignores_fixed_label(self):
+        player = "media_player.platenkast"
+        rows = {player: {"station": "Radio Veronica", "artist": "Artist A", "title": "Song A"},
+                "media_player.kitchen": {"station": "JOE", "artist": "Artist B", "title": "Song B"}}
+        attrs = {"nl_radio_kind": "listening", "active_players": rows}
+        _, payload = self.render("awtrix_ng", attrs, player=player, station_label="Old label")
+        self.assertEqual(payload["layout"]["regions"][0]["text"], "VERONICA")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "ARTIST A - SONG A")
+        rows[player] = {"station": "NPO Radio 2", "artist": "Artist C", "title": "Song C"}
+        _, payload = self.render("awtrix_ng", attrs, player=player)
+        self.assertEqual(payload["layout"]["regions"][0]["text"], "NPO RADIO 2")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "ARTIST C - SONG C")
+        del rows[player]
+        for firmware in ("awtrix_ng", "awtrix3"):
+            self.assertEqual(self.render(firmware, attrs, player=player)[1], "")
+
+    def test_auto_without_current_track_and_legacy(self):
+        player = "media_player.platenkast"
+        attrs = {"nl_radio_kind": "listening", "active_players": {
+            player: {"station": "JOE", "artist": None, "title": None}}}
+        _, payload = self.render("awtrix_ng", attrs, player=player)
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
+        _, payload = self.render("awtrix3", attrs, player=player, show_station=False)
+        self.assertEqual(payload["text"], "JOE - LIVE RADIO")
+        self.assertEqual(self.render("awtrix_ng", attrs)[1], "")
+        self.assertEqual(self.render("awtrix_ng", attrs, player=player, available=False)[1], "")
+
+    def test_station_color_switch_and_independent_track_color(self):
+        player = "media_player.example"
+        for station, rgb in (("Radio Veronica", [0, 155, 255]),
+                             ("100% NL", [255, 140, 0]),
+                             ("NPO Radio 2", [255, 35, 35])):
+            attrs = {"nl_radio_kind": "listening", "active_players": {
+                player: {"station": station, "station_color": rgb,
+                         "artist": "Artist", "title": "Title"}}}
+            for track_color in ([255, 255, 255], [10, 20, 30]):
+                _, payload = self.render("awtrix_ng", attrs, player=player, text_color=track_color)
+                heading, track = payload["layout"]["regions"]
+                self.assertEqual(heading["color"], rgb)
+                self.assertEqual(track["color"], track_color)
+            _, payload = self.render("awtrix_ng", attrs, player=player, use_station_colors=False)
+            self.assertEqual(payload["layout"]["regions"][0]["color"], [0, 155, 255])
+
+    def test_fixed_station_color_and_legacy_fallback(self):
+        self.assertTrue(self.doc["blueprint"]["input"]["use_station_colors"]["default"])
+        self.assertEqual(self.doc["blueprint"]["input"]["color"]["default"], [255, 255, 255])
+        attrs = {"station": "100% NL", "station_color": [255, 140, 0],
+                 "artist": "Artist", "title": "Title"}
+        _, payload = self.render("awtrix_ng", attrs)
+        self.assertEqual(payload["layout"]["regions"][0]["color"], [255, 140, 0])
+        for invalid in (None, "red", [10, 20]):
+            attrs["station_color"] = invalid
+            _, payload = self.render("awtrix_ng", attrs)
+            self.assertEqual(payload["layout"]["regions"][0]["color"], [0, 155, 255])

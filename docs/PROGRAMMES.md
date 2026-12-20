@@ -27,3 +27,11 @@ Tien Regiogroei-radiopagina’s (Utrecht, L1, Zeeland, Fryslân, Drenthe, Gelder
 ## Bèta 14 — Nederlandse kalenderdatum
 
 Op 21 december 2026 rond 00:07 CET gaven de ongedateerde Mediahuis-EPG’s voor alle vier merken nog de zondag terug. Amerikaanse/UTC-datumgrenzen mogen niet bepalend zijn voor de Nederlandse programmering. De integratie vraagt nu expliciet `/api/epg.json?date=YYYY-MM-DD` op met de huidige datum in Europe/Amsterdam en `Cache-Control: no-cache`. De vier bronnen retourneerden de juiste maandag; bij Veronica verschoof het eerstvolgende programma van zondagse Lisanne Bronkhorst naar Ekdom in de Morgen om 06:00. De adapter vertrouwt nog steeds alleen recente responses en berekent de datum bij iedere kalenderdag opnieuw. Programma’s worden niet hard gecodeerd.
+
+## Bèta 16 — NPO, BNR en conditionele gids
+
+Op 21 december 2026 retourneerden de zes ongedateerde NPO-pagina’s nog 20 december. De expliciete routes `/YYYY/MM/DD` retourneerden bij alle zes de juiste datum en kanaal-ID. Voor 3FM, Radio 5 en FunX (waar de uitzenddag na middernacht begint) wordt zo nodig de overlappende nachtuitsending van de vorige dag toegevoegd. Identieke programma's met tegenstrijdige DJ-lijsten tonen geen gegokte presentator. NPO Blend heeft een publieke weekdaggids op https://www.npoblend.nl/programmering/maandag; dit is de gepubliceerde weekplanning, niet een bevestiging van een specifieke kalenderdatum.
+
+De officiële BNR-site retourneerde HTTP 403 bij directe aanvragen. De onafhankelijke radiogids https://www.oorboekje.nl/radiogids/21-12-2026/spraak levert gedateerde BNR Nieuwsradio-blokken van 06:00 tot de volgende ochtend. De adapter valideert datum en zender, combineert de twee benodigde uitzenddagen, gebruikt uitsluitend titel, tijd en expliciet vermelde presentator; geen beschrijvingen. Een succesvolle dag wordt 12 uur gecachet (fouten 30 minuten), om de bron zo weinig mogelijk te belasten. De gids is geen bevestiging van de live presentator. BNR Business Beats krijgt geen gekopieerde gids. De programmabron wordt vermeld in de BNR-tab.
+
+De streamsensor markeert `programme_supported` per zender. Het Control Center verbergt de Programmagids-tab bij zenders zonder ondersteunde bron, maar laat de tab staan als een ondersteunde bron tijdelijk faalt. De losse gidskaart blijft expliciet configureerbaar.

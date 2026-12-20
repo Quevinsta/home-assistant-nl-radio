@@ -1,15 +1,24 @@
 blueprint:
   name: NL Radio - AWTRIX Now Playing
-  description: Toont de zendernaam bovenaan en het scrollende nummer onderaan op AWTRIX NG (TC002). AWTRIX 3 en kleinere NG-displays hebben een eenregelige modus. Shows station and scrolling track on the TC002. Clears the app when no current track is known.
+  description: Volg automatisch je mediaspeler of selecteer een vaste zender. Toont de zendernaam bovenaan en het scrollende nummer onderaan op AWTRIX NG (TC002). AWTRIX 3 en kleinere NG-displays hebben een eenregelige modus. Shows station and scrolling track on the TC002. Removes the app when automatic radio playback stops; shows LIVE RADIO if track metadata is missing.
   domain: automation
   input:
     now_playing:
-      name: Now playing sensor
+      name: NL Radio bron / NL Radio source
+      description: "Automatisch / automatic: select NL Radio luistertijd (listening time) and a media player below. Handmatig / manual: select the station Now Playing sensor."
       selector:
         entity:
           filter:
             - integration: nl_radio
               domain: sensor
+    media_player:
+      name: Mediaspeler (automatisch) / Media player (automatic)
+      description: Select the Music Assistant or direct radio player to follow automatically. Leave empty for a fixed station sensor.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: media_player
     mqtt_prefix:
       name: AWTRIX MQTT prefix
       description: For example awtrix_123abc (without trailing slash).
@@ -32,14 +41,21 @@ blueprint:
       default: true
       selector:
         boolean:
+    use_station_colors:
+      name: Automatische zenderkleuren / Automatic station colors
+      description: Gebruik de kleur van de actieve radiozender op de bovenste regel. / Use the active station color on the top row.
+      default: true
+      selector:
+        boolean:
     station_color:
-      name: Tekstkleur boven / Station text color
+      name: Tekstkleur boven (handmatig) / Station text color (manual)
+      description: Alleen bij uitgeschakelde automatische kleuren of ontbrekende zenderkleur. / Used when automatic colors are off or unavailable.
       default: [0, 155, 255]
       selector:
         color_rgb:
     station_label:
       name: Zendernaam aanpassen (optioneel) / Custom station label (optional)
-      description: Leave blank to use the sensor station name. Use a short label for long station names so the fixed top line fits.
+      description: Fixed station mode only. Leave blank to use the sensor station name. Use a short label for long station names so the fixed top line fits.
       default: ""
       selector:
         text:
@@ -97,9 +113,11 @@ triggers:
     event: start
 variables:
   source: !input now_playing
+  player: !input media_player
   prefix: !input mqtt_prefix
   firmware: !input firmware
   two_rows: !input two_rows
+  use_station_colors: !input use_station_colors
   station_color: !input station_color
   station_label: !input station_label
   track_font: !input track_font
@@ -116,26 +134,32 @@ actions:
       topic: "{{ prefix.strip().rstrip('/') }}/{{ 'cmd/apps/pushed' if firmware == 'awtrix_ng' else 'custom' }}/nl_radio"
       retain: false
       payload: >-
-        {%- set artist = state_attr(source, 'artist') -%}
-        {%- set title = state_attr(source, 'title') -%}
-        {%- if has_value(source) and artist and title -%}
-          {%- set station = state_attr(source, 'station') or 'NL Radio' -%}
-          {%- set heading = station_label | trim or station -%}
-          {%- if not station_label | trim and heading | length > 12 and heading[:6] | lower == 'radio ' -%}
+        {%- set automatic = state_attr(source, 'nl_radio_kind') == 'listening' -%}
+        {%- set active = (state_attr(source, 'active_players') or {}) if automatic else {} -%}
+        {%- set row = active.get(player) if automatic and player else none -%}
+        {%- set artist = row.artist if row else state_attr(source, 'artist') if not automatic else none -%}
+        {%- set title = row.title if row else state_attr(source, 'title') if not automatic else none -%}
+        {%- if has_value(source) and ((automatic and row and row.station) or (not automatic and artist and title)) -%}
+          {%- set station = row.station if automatic else (state_attr(source, 'station') or 'NL Radio') -%}
+          {%- set custom_label = '' if automatic else station_label | trim -%}
+          {%- set heading = custom_label or station -%}
+          {%- if not custom_label and heading | length > 12 and heading[:6] | lower == 'radio ' -%}
             {%- set heading = heading[6:] -%}
           {%- endif -%}
-          {%- set detail = artist ~ ' - ' ~ title -%}
+          {%- set detail = artist ~ ' - ' ~ title if artist and title else 'LIVE RADIO' -%}
           {%- set heading = heading | upper if uppercase else heading -%}
           {%- set detail = detail | upper if uppercase else detail -%}
           {%- set text_case = 'upper' if uppercase else 'asTyped' -%}
           {%- if firmware == 'awtrix_ng' and two_rows -%}
+            {%- set brand_color = row.station_color | default(none) if row else state_attr(source, 'station_color') -%}
+            {%- set heading_color = brand_color if use_station_colors and brand_color is sequence and brand_color is not string and brand_color | length == 3 else station_color -%}
             {%- set regions = [
-              dict(id='heading', box=[0, 0, 52, 6], text=heading, font='small', color=station_color, textCase=text_case, align='center', scroll='static'),
+              dict(id='heading', box=[0, 0, 52, 6], text=heading, font='small', color=heading_color, textCase=text_case, align='center', scroll='static'),
               dict(id='track', box=[0, 6, 52, 10], text=detail, font=track_font, color=text_color, textCase=text_case, scroll=dict(mode='wrap', speed=scroll_speed | int, whenFits='static'))
             ] -%}
             {{ dict(layout=dict(version=1, regions=regions), lifetimeMs=(lifetime | int) * 1000, lifetimeExpiry='remove') | to_json }}
           {%- else -%}
-            {%- set label = ((station_label | trim or station) ~ ' - ' if show_station else '') ~ detail -%}
+            {%- set label = ((custom_label or station) ~ ' - ' if show_station or automatic else '') ~ detail -%}
             {%- set label = label | upper if uppercase else label -%}
             {%- if firmware == 'awtrix_ng' -%}
               {{ dict(text=label, textColor=text_color, textCase=text_case, lifetimeMs=(lifetime | int) * 1000, scroll=dict(speed=scroll_speed | int)) | to_json }}

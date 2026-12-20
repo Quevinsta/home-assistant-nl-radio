@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v15";
+  const PANEL_TAG="nl-radio-panel-v16";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -52,7 +52,7 @@
       if(a.nl_radio_kind==="listening"&&available(s))listening=a;
       if(!a.station_key||!a.station||(!id.startsWith("sensor.")&&!id.startsWith("image."))) continue;
       const key=a.station_key;
-      if(a.nl_radio_kind==="stream"&&available(s)) stations.push({key,name:a.station,brand:a.brand_name||a.station,logo:a.station_logo,metadata:a.metadata_supported!==false});
+      if(a.nl_radio_kind==="stream"&&available(s)) stations.push({key,name:a.station,brand:a.brand_name||a.station,order:Number.isInteger(a.station_order)?a.station_order:999,logo:a.station_logo,metadata:a.metadata_supported!==false,programme:a.programme_supported});
       if(a.nl_radio_kind==="now_playing") now.set(key,s);
       if(a.nl_radio_kind==="history") history.set(key,s);
       if(a.nl_radio_kind==="programme") schedule.set(key,s);
@@ -60,7 +60,7 @@
       if(a.nl_radio_kind==="station_logo"&&available(s))logos.set(key,s);
     }
     for(const s of stations)if(logos.has(s.key))s.logo=logos.get(s.key).attributes.entity_picture||s.logo;
-    stations.sort((a,b)=>a.brand.localeCompare(b.brand)||a.name.localeCompare(b.name));
+    stations.sort((a,b)=>a.brand.localeCompare(b.brand)||a.order-b.order||a.name.localeCompare(b.name));
     players.sort((a,b)=>a.name.localeCompare(b.name));
     return {stations,now,history,schedule,covers,players,listening};
   }
@@ -302,7 +302,7 @@
       const allSchedule=Array.isArray(p.available_schedule)?p.available_schedule:(Array.isArray(p.day_schedule)?p.day_schedule:[]),today=dateKey(new Date()),days=[...new Set([today,...allSchedule.flatMap(r=>[dateKey(r.start),dateKey(new Date(new Date(r.end).getTime()-1))]).filter(d=>d&&d>=today)])].sort();if(!days.includes(this._day))this._day=today;
       const schedule=allSchedule.filter(r=>dateKey(r.start)<=this._day&&dateKey(new Date(new Date(r.end).getTime()-1))>=this._day),history=Array.isArray(h.tracks)?h.tracks:[];
       const renderRows=(target,title,rows,empty,fn)=>{target.replaceChildren(make("h2","section-title",title));if(!rows.length)target.append(make("div","empty",empty));for(const r of rows)target.append(fn(r));};
-      const scheduleSig=JSON.stringify([schedule,p.programme,this._lang,days,this._day]);if(scheduleSig!==this._scheduleSig){this._scheduleSig=scheduleSig;renderRows(this._schedule,t.schedule,schedule,t.noSchedule,r=>{const line=make("div","line"+(r.programme===p.programme&&r.start===p.started_at?" current":""));const info=make("div");info.append(make("strong","",text(r.programme)),make("div","muted",distinctPresenters(r.presenters,r.programme).join(", ")));line.append(make("div","muted",clock(r.start,this._lang)+" – "+clock(r.end,this._lang)),info);return line;});const pick=make("select","select daypick");pick.setAttribute("aria-label",t.scheduleDay);for(const d of days)pick.append(new Option(dayLabel(d,this._lang),d));pick.value=this._day;pick.onchange=()=>{this._day=pick.value;this._renderDetails();};this._schedule.insertBefore(pick,this._schedule.children[1]||null);}
+      const scheduleSig=JSON.stringify([key,schedule,p.programme,this._lang,days,this._day]);if(scheduleSig!==this._scheduleSig){this._scheduleSig=scheduleSig;renderRows(this._schedule,t.schedule,schedule,t.noSchedule,r=>{const line=make("div","line"+(r.programme===p.programme&&r.start===p.started_at?" current":""));const info=make("div");info.append(make("strong","",text(r.programme)),make("div","muted",distinctPresenters(r.presenters,r.programme).join(", ")));line.append(make("div","muted",clock(r.start,this._lang)+" – "+clock(r.end,this._lang)),info);return line;});const pick=make("select","select daypick");pick.setAttribute("aria-label",t.scheduleDay);for(const d of days)pick.append(new Option(dayLabel(d,this._lang),d));pick.value=this._day;pick.onchange=()=>{this._day=pick.value;this._renderDetails();};this._schedule.insertBefore(pick,this._schedule.children[1]||null);if(key==="bnr_nieuwsradio"){const source=make("div","muted",this._lang==="nl"?"Bron: Oorboekje (geplande programmering)":"Source: Oorboekje (published schedule)");this._schedule.append(source);}}
       const hs=JSON.stringify([history,this._lang,this._prefs.tracks]);if(hs!==this._historySig){this._historySig=hs;renderRows(this._history,t.history,history,t.noHistory,r=>{const line=make("div","line"),info=make("div");info.append(make("strong","",text(r.title)),make("div","muted",text(r.artist)));const fav=this._button(this._prefs.tracks.some(x=>trackKey(x)===trackKey(r))?"♥":"♡",()=>this._toggleTrack({...r,station:s?.name}));fav.title=t.saveTrack;fav.setAttribute("aria-label",t.saveTrack+": "+text(r.title));info.append(fav);line.append(make("span","muted",(r.started_at?"":"~ ")+clock(r.started_at||r.observed_at,this._lang)),info);return line;});}
     }
     _renderControls(){
@@ -371,7 +371,11 @@
       this._wrap.classList.toggle("no-finder",this._finder.hidden);this._main.hidden=embedded&&kind==="stations";
       const mapped={now:"hero",cover:"hero",programme:"hero",schedule:"schedule",history:"history",favorites:"tracks",playback:"controls"}[kind];
       const top=this._prefs.order.filter(k=>!detailKeys.includes(k));const details=this._prefs.order.filter(k=>detailKeys.includes(k));
-      const visibleDetails=details.filter(k=>!this._prefs.hidden.includes(k));
+      const station=this._data?.stations.find(s=>s.key===this._prefs.station);
+      // A known guide remains available during a temporary source outage.
+      // The sensor-map fallback supports HA states from older integration versions.
+      const hasGuide=!!station&&(station.programme??this._data.schedule.has(station.key));
+      const visibleDetails=details.filter(k=>!this._prefs.hidden.includes(k)&&(k!=="schedule"||hasGuide));
       if(!visibleDetails.includes(this._detail))this._detail=visibleDetails[0]||"";
       const orderSig=this._prefs.order.join(",");if(orderSig!==this._orderSig){this._orderSig=orderSig;for(const key of top)this._main.append(this._sections[key]);this._main.append(this._detailTabs);for(const key of details){this._detailTabs.append(this._tabButtons[key]);this._main.append(this._sections[key]);}}
       this._detailTabs.hidden=embedded||this._full||!visibleDetails.length;this._detailTabs.setAttribute("aria-label",t.details);

@@ -163,3 +163,21 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 
 - Zeven Jinja2-rendertests geslaagd, inclusief de twee onafhankelijke regio’s van 52×6 en 52×10, kleurinstellingen, vaste zendernaam, scroll, optionele naam, hoofdletters, kleinere displays, ongeldige prefix en lege metadata. 97 bestaande Python-tests opnieuw geslaagd.
 - Gebruikt dezelfde regionale layout als de Top 2000-blueprint; het 52×16-layoutprotocol is gecontroleerd tegen https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/. De werkelijke TC002-weergave en HA-automatisering zijn nog niet op fysieke hardware getest.
+
+## Voorbereiding v0.1.0-beta.16
+
+- 100 Python-unit-/verpakkingstests en 9 AWTRIX Jinja2-rendertests geslaagd. Testen meerdere onafhankelijke spelers, zenderwisseling, pauze, niet-radio, directe streams, ontbrekende/verlopen metadata en behoud van gedeelde queue-statistieken.
+- De HA-smokefixture controleert nu de actieve-spelerattributen en het verdwijnen van een gepauzeerde groepsspeler. De echte HA Core-/Music Assistant-omgeving en fysieke AWTRIX zijn nog niet getest.
+- De herkenning verwerkt alleen lokaal bekende geselecteerde zenders met een exacte stream-URL of een Music Assistant-radio-URI en ondubbelzinnige naam. Bij ontbrekende/onherkenbare informatie wordt geen zender geraden.
+
+- Zenderkleuren: 102 Python-unit-/verpakkingstests plus 11 AWTRIX Jinja2-rendertests geslaagd. Alle huidige stations hebben een expliciete kleur of merkkleur; de tests controleren de drie gewenste kleuren, zenderwisseling, onafhankelijke onderste kleur, handmatige override en fallback. Geen fysieke LED-test. De RGB-kleuren zijn gekozen voor leesbaarheid, niet als exacte huisstijlwaarden.
+
+### Programmagidsen en tabzichtbaarheid (bèta 16)
+
+- 107 reguliere Python-tests en 11 Jinja2 AWTRIX-rendertests geslaagd, inclusief gedateerde NPO-gidsen, nachtoverlap, dubbele programmaslots, Blend-weekdagvalidatie, BNR-datum- en zendercontrole, twee uitzenddagen en caching. De Node-paneltest controleert de verborgen thematab, terugschakelen, bronuitval en oude componentregistraties.
+- Op 21 december 2026 omstreeks 00:45 Nederlandse tijd zijn de openbare HTML-responses opgehaald en met de nieuwe client verwerkt: alle zeven NPO-zenders en BNR Nieuwsradio leverden een actuele geplande uitzending en volgende uitzending. BNR gebruikt de onafhankelijke Oorboekje-bron, omdat de officiële website directe requests blokkeerde.
+- De echte Chromium-tests konden niet starten: Playwrights browser ontbreekt en de systeemwrapper verwijst naar een ontbrekend executable. De wijziging is niet in een echte HA-installatie getest.
+
+### Zendervolgorde (bèta 16)
+
+- 110 reguliere Python-tests en 11 Jinja2-tests geslaagd; de Node-paneltest controleert nu ook de hoofdzender vóór themakanalen, de volledige NPO-volgorde, favorieten en de sorteervolgorde in de losse kaart/editor. De HA-smokefixture is aangepast voor de configuratie- en mediabrowser-volgorde, maar niet uitgevoerd op echte HA Core.
