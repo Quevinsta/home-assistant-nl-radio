@@ -128,7 +128,7 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL
-                assert f"{CARD_URL}?v=0.1.0-beta.14" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.15" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
                            if hass.states.get(i).attributes.get("nl_radio_kind")]

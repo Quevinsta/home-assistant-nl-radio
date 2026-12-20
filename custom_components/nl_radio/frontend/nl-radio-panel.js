@@ -1,6 +1,7 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  if (customElements.get("nl-radio-panel")) return;
+  const PANEL_TAG="nl-radio-panel-v15";
+  if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
     en: {title:"NL Radio", search:"Search radio stations", all:"All stations", favorites:"Favorites", empty:"No stations found", player:"Media player", choose:"Choose a media player", now:"Now on air", noTrack:"No current track information", noMetadata:"No music metadata available", programme:"Programme", next:"Up next", schedule:"Day schedule", noSchedule:"No schedule available", history:"Recently played", noHistory:"No tracks recorded yet", play:"Play", stop:"Stop", pause:"Pause", resume:"Resume", mute:"Mute", volume:"Volume", playerStatus:"Media player status", error:"Playback failed. Check the media player.", star:"Favorite", noPlayer:"Choose a media player first", noStation:"Configure radio stations in NL Radio first", regional:"Regional", stations:"stations"}
@@ -30,10 +31,10 @@
   const distinctPresenters = (values,title) => Array.isArray(values)?values.filter(n=>text(n).trim()&&text(n).trim().toLowerCase()!==text(title).trim().toLowerCase()):[];
   const available = s => s && !["unknown","unavailable"].includes(s.state);
   const icon = value => {const e=make("ha-icon");e.setAttribute("icon",value);return e;};
-  const BRAND_IMAGE="/nl_radio/brand-nl.png";
+  const BRAND_IMAGE="/nl_radio/brand-nl-v15.png";
   const safeImage = value => {
     if (typeof value !== "string") return "";
-    if (/^\/nl_radio\/brand(?:-nl)?\.png(?:\?v=\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(value)) return BRAND_IMAGE;
+    if (/^\/nl_radio\/brand(?:-nl(?:-v15)?)?\.png(?:\?v=\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(value)) return BRAND_IMAGE;
     if (/^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value)) return value;
     try {const u=new URL(value);return u.protocol==="https:"&&!u.username&&!u.password?u.href:"";}catch{return "";}
   };
@@ -68,8 +69,8 @@
   const supported=(p,flag)=>Boolean((Number(p?.s?.attributes?.supported_features)||0)&flag);
   class NLRadioPanel extends HTMLElement {
     constructor(){super();this.attachShadow({mode:"open"});this._prefs=defaults();this._query="";this._filter=false;this._busy=false;this._detail="schedule";this._mobileFinder=false;this._full=false;}
-    connectedCallback(){this._onPrefs=e=>{if(e.detail?.key!==this._key||e.detail?.source===this)return;this._prefs=readPrefs(this._key);if(this._embed?.station)this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._render();};window.addEventListener("nl-radio-prefs",this._onPrefs);this._fullscreenChange=()=>{if(this._nativeFull&&!this._ownsNativeFullscreen()){this._nativeFull=false;this._full=false;this._applyLayout();}};document.addEventListener?.("fullscreenchange",this._fullscreenChange);}
-    disconnectedCallback(){if(this._onPrefs)window.removeEventListener("nl-radio-prefs",this._onPrefs);if(this._fullscreenChange)document.removeEventListener?.("fullscreenchange",this._fullscreenChange);}
+    connectedCallback(){this._onPrefs=e=>{if(e.detail?.key!==this._key||e.detail?.source===this)return;this._prefs=readPrefs(this._key);if(this._embed?.station)this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._render();};window.addEventListener("nl-radio-prefs",this._onPrefs);this._fullscreenChange=()=>{if(this._nativeFull&&!this._nativeElement()){this._nativeFull=false;this._full=false;this._applyLayout();}};this._fullscreenEscape=e=>{if(e.key==="Escape"&&this._full&&!this._nativeElement())this._leaveFull();};document.addEventListener?.("fullscreenchange",this._fullscreenChange);document.addEventListener?.("webkitfullscreenchange",this._fullscreenChange);document.addEventListener?.("keydown",this._fullscreenEscape);}
+    disconnectedCallback(){if(this._onPrefs)window.removeEventListener("nl-radio-prefs",this._onPrefs);if(this._fullscreenChange){document.removeEventListener?.("fullscreenchange",this._fullscreenChange);document.removeEventListener?.("webkitfullscreenchange",this._fullscreenChange);}if(this._fullscreenEscape)document.removeEventListener?.("keydown",this._fullscreenEscape);}
     set hass(value){
       this._hass=value;
       const key=prefKey(value);
@@ -205,7 +206,7 @@
         :host(:not([embedded])[full]) .wrap{grid-template-columns:1fr;min-height:calc(100dvh - 66px);align-items:center;max-width:1400px}
         :host(:not([embedded])[full]) .main{display:block}
         :host(:not([embedded])[full]) .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;border:0;background:transparent;box-shadow:none}
-        :host(:not([embedded])[full]) .hero .cover{max-height:67vh;align-self:center}
+        :host(:not([embedded])[full]) .hero .cover{width:min(100%,67dvh);height:auto;max-height:none;aspect-ratio:1;align-self:center;justify-self:center;object-fit:contain;background:transparent;border:0;box-shadow:none;border-radius:12px}
         :host(:not([embedded])[full]) .hero .title{font-size:clamp(30px,5vw,68px)}
         :host(:not([embedded])[full]) .hero .artist{font-size:clamp(18px,3vw,34px)}
         :host(:not([embedded])[full]) .hero .program{font-size:clamp(15px,2vw,24px)}
@@ -239,7 +240,7 @@
           :host(:not([embedded])) .controls .button{flex:1;font-size:11px;min-width:0;padding:5px;gap:3px}
           :host(:not([embedded])) .controls .button ha-icon{--mdc-icon-size:16px}
           :host(:not([embedded])[full]) .hero{grid-template-columns:1fr;gap:14px}
-          :host(:not([embedded])[full]) .hero .cover{max-height:42vh}
+          :host(:not([embedded])[full]) .hero .cover{width:min(100%,42dvh);max-height:none}
         }
         :host(:not([embedded])[narrow]) .wrap{grid-template-columns:1fr}
         :host(:not([embedded])[narrow]) .bar .station-toggle{display:inline-flex}
@@ -317,24 +318,34 @@
       this._timerLabel.textContent=t.timer+" ("+t.minutes+")";this._timerStart.querySelector("span").textContent=t.startTimer;this._timerCancel.querySelector("span").textContent=t.cancelTimer;const until=this._data.listening.sleep_timers?.[p?.id];this._timerStart.disabled=this._busy||!p||p.s.state!=="playing"||!p.s.attributes.media_content_id||!this._hass.services?.nl_radio?.sleep_timer;this._timerCancel.disabled=this._busy||!until||!this._hass.services?.nl_radio?.cancel_sleep_timer;this._timerStatus.textContent=until?t.timerUntil+" "+clock(until,this._lang):"";
       this._status.textContent=p?t.playerStatus+": "+p.s.state:t.noPlayer;this._error.textContent=this._failed?t.error:"";
     }
+    _nativeElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
     _ownsNativeFullscreen(){
-      // document.fullscreenElement is retargeted to a parent shadow host in HA.
-      // Compare with the fullscreen element exposed by our own shadow/document root.
-      return this.getRootNode?.().fullscreenElement===this||document.fullscreenElement===this;
+      // A fulfilled request belongs to this panel even when the browser retargets
+      // fullscreenElement to an HA ancestor or a slotted shadow host.
+      return !!this._nativeElement()&&(!!this._nativeFull||this._nativeElement()===this||this.getRootNode?.()?.fullscreenElement===this);
     }
     async _leaveFull(){
-      this._full=false;this._nativeFull=false;this._applyLayout();
-      if(this._ownsNativeFullscreen()&&document.exitFullscreen){try{await document.exitFullscreen();}catch{}}
+      const owns=this._ownsNativeFullscreen()||!!(this._full&&this._requestingFull&&this._nativeElement());
+      const exit=document.exitFullscreen||document.webkitExitFullscreen;
+      // Exit before changing layout. Never depend on fullscreenElement === panel.
+      this._full=false;
+      if(owns&&exit){
+        try{await exit.call(document);}catch{if(this._nativeElement()){this._full=true;this._applyLayout();return;}}
+      }
+      this._nativeFull=false;this._applyLayout();
     }
     async _toggleFull(){
       if(this._full||this._ownsNativeFullscreen())return this._leaveFull();
       this._full=true;this._settings.hidden=true;this._applyLayout();
-      if(this.requestFullscreen){
+      const request=this.requestFullscreen||this.webkitRequestFullscreen;
+      if(request&&!this._nativeElement()){
+        this._requestingFull=true;
         try{
-          await this.requestFullscreen();
-          if(!this._full){if(this._ownsNativeFullscreen())await document.exitFullscreen();return;}
-          this._nativeFull=this._ownsNativeFullscreen();
+          await request.call(this);
+          this._nativeFull=!!this._nativeElement();
+          if(!this._full&&this._nativeFull)await this._leaveFull();
         }catch{/* CSS fullscreen remains available if native fullscreen is denied. */}
+        finally{this._requestingFull=false;}
       }
     }
     _toggleTrack(row){if(!row.title||!row.artist)return;const tracks=readPrefs(this._key).tracks,key=trackKey(row);this._prefs.tracks=tracks.some(r=>trackKey(r)===key)?tracks.filter(r=>trackKey(r)!==key):[{title:text(row.title),artist:text(row.artist),station:text(row.station)},...tracks].slice(0,200);this._save(["tracks"]);this._render();}
@@ -376,8 +387,9 @@
       try{await this._hass.callService(domain,service,{...data,[domain==="nl_radio"?"media_player":"entity_id"]:p.id});}catch{this._failed=true;}finally{this._busy=false;this._renderControls();}
     }
   }
-  customElements.define("nl-radio-panel",NLRadioPanel);
+  customElements.define(PANEL_TAG,NLRadioPanel);
+  if(!customElements.get("nl-radio-panel"))customElements.define("nl-radio-panel",class extends NLRadioPanel {});
   const cards={now:["Nu op de radio","Now playing"],cover:["Albumhoes","Album cover"],programme:["Radioprogramma en DJ","Programme and DJ"],stations:["Zenderkiezer","Station picker"],schedule:["Programmagids","Programme guide"],history:["Recent afgespeeld","Recently played"],favorites:["Favoriete nummers","Favorite tracks"],playback:["Afspeelbediening","Playback controls"]};
-  for(const [kind,names] of Object.entries(cards)){const tag="nl-radio-"+kind+"-card";if(customElements.get(tag))continue;class Widget extends HTMLElement{static getStubConfig(){return {};}setConfig(config){this._cfg={...config,kind};if(!this._inner){this.attachShadow({mode:"open"});this._inner=document.createElement("nl-radio-panel");this.shadowRoot.append(this._inner);}this._inner.widget=this._cfg;if(this._hass)this._inner.hass=this._hass;}set hass(h){this._hass=h;if(this._inner)this._inner.hass=h;}getCardSize(){return ["cover","schedule","favorites","history","stations"].includes(kind)?4:2;}getGridOptions(){return {columns:6,min_columns:3,rows:"auto"};}}customElements.define(tag,Widget);window.customCards=window.customCards||[];if(!window.customCards.some(c=>c.type===tag))window.customCards.push({type:tag,name:"NL Radio — "+names[0],description:names[1],preview:false});}
+  for(const [kind,names] of Object.entries(cards)){const tag="nl-radio-"+kind+"-card";if(customElements.get(tag))continue;class Widget extends HTMLElement{static getStubConfig(){return {};}setConfig(config){this._cfg={...config,kind};if(!this._inner){this.attachShadow({mode:"open"});this._inner=document.createElement(PANEL_TAG);this.shadowRoot.append(this._inner);}this._inner.widget=this._cfg;if(this._hass)this._inner.hass=this._hass;}set hass(h){this._hass=h;if(this._inner)this._inner.hass=h;}getCardSize(){return ["cover","schedule","favorites","history","stations"].includes(kind)?4:2;}getGridOptions(){return {columns:6,min_columns:3,rows:"auto"};}}customElements.define(tag,Widget);window.customCards=window.customCards||[];if(!window.customCards.some(c=>c.type===tag))window.customCards.push({type:tag,name:"NL Radio — "+names[0],description:names[1],preview:false});}
 
 })();

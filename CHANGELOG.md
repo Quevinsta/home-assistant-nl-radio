@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-beta.15 — 2026-12-21
 
+- Use a new panel module path and version-specific custom element to prevent stale frontend code from winning Home Assistant’s custom-element registration.
+- Exit native fullscreen using the successful request state even when ownership is retargeted; support browser escape and CSS fallback. Remove misaligned artwork borders/backgrounds and keep a square centered artwork area.
+- Add a TC002 two-line AWTRIX NG layout (6-pixel station heading and 10-pixel scrolling artist/title), independent text colors, custom station label and track font. Preserve one-line mode for legacy and smaller devices.
 - Fix AWTRIX NG blueprint support with an explicit firmware selector, NG MQTT pushed-app topic and firmware-specific payload (milliseconds, text color and nested scroll). Keep existing AWTRIX 3 automations compatible by default.
 
 ## 0.1.0-beta.14 — 2026-12-21

@@ -41,7 +41,7 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
 }};
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
-const panel=new(registered.get("nl-radio-panel"))();
+const panel=new(registered.get("nl-radio-panel-v15"))();
 panel.hass=hass;
 const visible=()=>keys.filter(k=>!panel._sections[k].hidden);
 assert.deepEqual(visible(),["hero","controls","schedule"]);
@@ -50,18 +50,18 @@ assert.equal(panel._prefs.favorites[0],"joe");
 assert.equal(panel._prefs.tracks[0].title,"Favorite");
 assert.equal(panel._prefs.player,"media_player.room");
 assert.equal(panel._detailTabs.hidden,false);
-assert.equal(panel.shadowRoot.querySelector("header").querySelector("img").src,"/nl_radio/brand-nl.png","header uses the new cache-independent asset");
+assert.equal(panel.shadowRoot.querySelector("header").querySelector("img").src,"/nl_radio/brand-nl-v15.png","header uses the new cache-independent asset");
 const fallback=hass.states["sensor.stream"].attributes;
 fallback.station_logo="/nl_radio/brand.png?v=0.1.0-beta.13";
 panel.hass=hass;
-assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl.png","old local image URLs resolve to the new brand");
+assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl-v15.png","old local image URLs resolve to the new brand");
 assert.ok(panel._hero.children[0].className.includes("station-art"),"missing artwork marks the native-size logo fallback");
 hass.states["sensor.now"].attributes.album_art="https://radio.example/art.jpg";
 panel.hass=hass;
 assert.ok(!panel._hero.children[0].className.includes("station-art"),"real artwork uses normal album-cover styling");
 panel._hero.children[0].listeners.error();
 assert.ok(panel._hero.children[0].className.includes("station-art"),"failed artwork gets fallback styling");
-assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl.png");
+assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl-v15.png");
 delete hass.states["sensor.now"].attributes.album_art;
 panel.hass=hass;
 
@@ -103,17 +103,38 @@ panel._prefs.hidden=[];panel._applyLayout();
 assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"two visible primary cards restore compact layout");
 
 assert.equal(context.window.customCards.length,8);
-const shadowRoot={fullscreenElement:panel};
-panel.getRootNode=()=>shadowRoot;
-context.document.fullscreenElement={tag:"home-assistant"};
-let exits=0;
-context.document.exitFullscreen=async()=>{exits++;shadowRoot.fullscreenElement=null;context.document.fullscreenElement=null;};
-panel._full=true;panel._nativeFull=true;panel._applyLayout();
-panel._leaveFull();
-assert.equal(exits,1,"native fullscreen exits even when document retargets the element");
-assert.equal(panel.hasAttribute("full"),false);
-panel._full=true;panel._applyLayout();
-panel._leaveFull();
-assert.equal(exits,1,"CSS-only fallback doesn't exit an unrelated fullscreen");
-assert.equal(panel.hasAttribute("full"),false);
-console.log("Panel state tests passed: legacy prefs migration, one active detail, HA refresh, listening totals, hidden tabs, fullscreen, mobile picker, embedded cards, translations.");
+// A stale v14 definition must never prevent v15 registration.
+const stale = class extends Node {};
+const oldRegistry=new Map([["nl-radio-panel",stale]]);
+vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),{
+  ...context,customElements:{get:name=>oldRegistry.get(name),define:(name,cls)=>oldRegistry.set(name,cls)},window:{...context.window,customCards:[]}
+});
+assert.equal(oldRegistry.get("nl-radio-panel"),stale);
+assert.notEqual(oldRegistry.get("nl-radio-panel-v15"),undefined);
+(async()=>{
+  const shadowRoot={fullscreenElement:null};
+  panel.getRootNode=()=>shadowRoot;
+  let exits=0;
+  context.document.exitFullscreen=async()=>{exits++;shadowRoot.fullscreenElement=null;context.document.fullscreenElement=null;};
+  // Native request resolves but the document retargets the owner to HA,
+  // and even the panel's own (slotted) root does not expose it.
+  panel.requestFullscreen=async()=>{context.document.fullscreenElement={tag:"home-assistant"};};
+  await panel._toggleFull();
+  assert.equal(panel._nativeFull,true);
+  await panel._leaveFull();
+  assert.equal(exits,1,"native fullscreen exits even when both roots retarget the element");
+  assert.equal(panel.hasAttribute("full"),false);
+  panel._full=true;panel._applyLayout();context.document.fullscreenElement={tag:"unrelated"};
+  await panel._leaveFull();
+  assert.equal(exits,1,"CSS-only fallback doesn't exit an unrelated fullscreen");
+  assert.equal(panel.hasAttribute("full"),false);
+  context.document.fullscreenElement=null;
+  await panel._toggleFull();
+  context.document.exitFullscreen=async()=>{throw new Error("temporarily denied");};
+  await panel._leaveFull();
+  assert.equal(panel.hasAttribute("full"),true,"failed native exit keeps close button available");
+  context.document.exitFullscreen=async()=>{context.document.fullscreenElement=null;};
+  await panel._leaveFull();
+  assert.equal(panel.hasAttribute("full"),false);
+  console.log("Panel state tests passed: legacy prefs migration, one active detail, HA refresh, listening totals, hidden tabs, fullscreen, stale registration, mobile picker, embedded cards, translations.");
+})().catch(err=>{console.error(err);process.exitCode=1;});

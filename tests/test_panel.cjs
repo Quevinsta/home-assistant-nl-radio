@@ -8,10 +8,12 @@ const path=require("node:path");
     const page=await browser.newPage({viewport:{width:1200,height:900}});
     await page.route("https://nlradio.test/**",r=>r.fulfill({contentType:"text/html",body:"<html><body></body></html>"}));
     await page.route("https://nlradio.test/api/image_proxy/**",r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=","base64")}));
-    await page.route("https://nlradio.test/nl_radio/brand-nl.png",r=>r.fulfill({contentType:"image/png",path:path.resolve(__dirname,"../custom_components/nl_radio/brand/icon@2x.png")}));
+    await page.route("https://nlradio.test/nl_radio/brand-nl-v15.png",r=>r.fulfill({contentType:"image/png",path:path.resolve(__dirname,"../custom_components/nl_radio/brand/icon@2x.png")}));
     await page.goto("https://nlradio.test/");
     // Freeze the fixture at midday so overnight programmes cannot change its date assumptions.
     await page.clock.setFixedTime(new Date("2026-12-18T12:00:00Z"));
+    // The earlier panel may already be registered by a cached resource.
+    await page.evaluate(()=>customElements.define("nl-radio-panel",class extends HTMLElement {}));
     await page.addScriptTag({path:path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js")});
     await page.evaluate(()=>{
       window.calls=[];
@@ -28,10 +30,10 @@ const path=require("node:path");
       }};
       const today=new Date(),tomorrow=new Date(today.getTime()+86400000);
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
-      window.panel=document.createElement("nl-radio-panel");panel.hass=hass;document.body.append(panel);
+      window.panel=document.createElement("nl-radio-panel-v15");panel.hass=hass;document.body.append(panel);
     });
-    const panel=page.locator("nl-radio-panel");
-    assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl.png");
+    const panel=page.locator("nl-radio-panel-v15");
+    assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
     // Reproduce a pure-black HA theme: the full panel retains the NL Radio palette.
     await page.evaluate(()=>{
@@ -79,7 +81,7 @@ const path=require("node:path");
     await panel.locator(".star").first().click();
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel");panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v15");panel.hass=hass;document.body.append(panel);});
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
     await panel.locator(".controlgrid select").selectOption("media_player.room");
@@ -108,16 +110,20 @@ const path=require("node:path");
     assert.equal(await panel.locator(".detail-pane:visible").count(),1);
     await panel.getByRole("button",{name:"Fullscreen",exact:true}).click();
     assert.ok(await panel.evaluate(e=>e.hasAttribute("full")));
+    const artBox=await panel.locator(".hero .cover").evaluate(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {w:r.width,h:r.height,border:s.borderTopWidth,background:s.backgroundColor};});
+    assert.ok(Math.abs(artBox.w-artBox.h)<2,"fullscreen artwork is square");
+    assert.equal(artBox.border,"0px");
+    assert.equal(artBox.background,"rgba(0, 0, 0, 0)");
     await panel.getByRole("button",{name:"Sluiten",exact:true}).click();
-    assert.ok(!(await panel.evaluate(e=>e.hasAttribute("full"))));
     await page.waitForFunction(()=>!document.fullscreenElement);
+    assert.ok(!(await panel.evaluate(e=>e.hasAttribute("full"))));
     // Reproduce the actual Home Assistant structure: panel nested inside a shadow root.
     await page.evaluate(()=>{
       const host=document.createElement("div");host.id="ha-shadow-fixture";
-      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel");
+      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v15");
       p.hass=hass;shadow.append(p);document.body.append(host);
     });
-    const nested=page.locator("#ha-shadow-fixture nl-radio-panel");
+    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v15");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector("#ha-shadow-fixture").shadowRoot.fullscreenElement!==null);
     assert.ok(await nested.evaluate(e=>document.fullscreenElement!==e && e.getRootNode().fullscreenElement===e));
@@ -127,7 +133,7 @@ const path=require("node:path");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>!!document.fullscreenElement);
     await page.evaluate(()=>document.exitFullscreen());
-    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel").hasAttribute("full"));
+    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v15").hasAttribute("full"));
     await page.evaluate(()=>document.querySelector("#ha-shadow-fixture").remove());
 
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
@@ -141,7 +147,7 @@ const path=require("node:path");
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"Radio M Utrecht",exact:true}).click();
     assert.match(await page.locator("#unpinned").locator(".title").textContent(),/Geen muziekmetadata beschikbaar/);
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"JOE",exact:true}).click();
-    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel)"))card.remove();});
+    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v15)"))card.remove();});
     await panel.getByRole("button",{name:"Alle zenders",exact:true}).click();
     await panel.locator("input[type=search]").fill("Utrecht");
     await panel.locator(".stationpick").click();

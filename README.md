@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.14"><strong>v0.1.0-beta.14</strong></a> · HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.15"><strong>v0.1.0-beta.15</strong></a> · HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -57,6 +57,8 @@ Open **NL Radio** in de zijbalk na installatie en herstart. Het Control Center b
 | **Nu op de radio** — artiest, titel en albumhoes | **Geschiedenis** — recent afgespeelde nummers |
 | **Afspeelbediening** — kies je mediaspeler, speel af, pauzeer of stop | **Favoriete nummers** — bewaar je favoriete tracks |
 | **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
+
+> **Bèta 15:** de Control Center-frontend gebruikt een nieuw modulepad en componentnaam tegen verouderde cache; fullscreen sluiten en het beeldkader zijn aangepast. De AWTRIX-blueprint ondersteunt NG en 3 afzonderlijk.
 
 > **Bèta 14:** vernieuwd NL-logo, gecontroleerde [zenderafbeeldingen voor alle 94 stations](docs/LOGOS.md), scherpe officiële Mediahuis-afbeeldingen, herstellen van fullscreen met Sluiten/Esc en een gecorrigeerde Nederlandse Mediahuis-programmadatum.
 
@@ -166,7 +168,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.14` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.15` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -190,7 +192,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.14` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v15.js?v=0.1.0-beta.15` als JavaScript-module toe.
 
 </details>
 
@@ -216,7 +218,7 @@ Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde ma
 <details>
 <summary><strong>Alle zes blueprints en gebruiksinstructies</strong></summary>
 
-- **NL Radio – AWTRIX Now Playing**: kies een Nu op de radio-sensor, MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
+- **NL Radio – AWTRIX Now Playing**: kies een Nu op de radio-sensor, MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met afzonderlijke kleuren en instelbaar lettertype onderaan. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
 - **NL Radio – DJ or programme notification**: kies een programmasensor, DJ of programmanaam en actie.
 - **NL Radio – Favorite tracks list**: meerdere Nu op de radio-sensoren en een lijst met één artiest – titel per regel.

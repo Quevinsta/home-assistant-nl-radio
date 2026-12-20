@@ -152,3 +152,14 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Controleert de legacy- en NG-topics, de verschillende JSON-velden, omzetting naar milliseconden, hoofdletteroptie, ontbrekende metadata en verwijderen van de app.
 - Officiële NG-specificatie: https://blueforcer.github.io/awtrix-ng/esp32/reference/payload/ en https://github.com/Blueforcer/awtrix-ng/blob/main/docs/reference/mqtt.md.
 - Geen fysieke AWTRIX of productie-MQTT-broker getest. De echte MQTT-prefix moet uit de firmware-instellingen komen.
+
+## Voorbereiding v0.1.0-beta.15
+
+- De Node-fixture controleert dat een reeds geregistreerde oude component de v15-component niet blokkeert, dat een succesvolle native aanvraag ook bij een geretargete fullscreen-eigenaar afsluit en dat een mislukte native exit de sluitknop beschikbaar houdt. CSS-only fullscreen sluit geen andere native fullscreen af.
+- De browsertest is uitgebreid met de versiegebonden component, een reeds geregistreerde oude component, een vierkant fullscreen-beeldvlak zonder kader en transparante achtergrond. Door ontbrekende lokale Chromium-binary is de browserrun nog niet uitgevoerd. De daadwerkelijke Home Assistant-installatie is nog niet getest.
+- 97 bestaande Python-tests en vier AWTRIX Jinja2-rendertests geslaagd.
+
+### AWTRIX TC002-tweeregelige weergave
+
+- Zeven Jinja2-rendertests geslaagd, inclusief de twee onafhankelijke regio’s van 52×6 en 52×10, kleurinstellingen, vaste zendernaam, scroll, optionele naam, hoofdletters, kleinere displays, ongeldige prefix en lege metadata. 97 bestaande Python-tests opnieuw geslaagd.
+- Gebruikt dezelfde regionale layout als de Top 2000-blueprint; het 52×16-layoutprotocol is gecontroleerd tegen https://blueforcer.github.io/awtrix-ng/tc002/guides/layouts/. De werkelijke TC002-weergave en HA-automatisering zijn nog niet op fysieke hardware getest.
