@@ -1,0 +1,74 @@
+/* Dependency-free state/DOM smoke for the responsive panel; real Chromium coverage
+ * remains in test_panel.cjs. It deliberately does not pretend to validate CSS geometry. */
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const path=require("node:path");
+const vm=require("node:vm");
+class Node {
+  constructor(tag="host") {
+    this.tag=tag;this.children=[];this.attributes={};this.style={};this.hidden=false;this.dataset={};
+    this.className="";this.listeners={};this._text="";
+    this.classList={toggle:(name,on)=>{
+      const set=new Set(this.className.split(/\s+/).filter(Boolean));
+      if(on===undefined)on=!set.has(name);
+      if(on)set.add(name);else set.delete(name);this.className=[...set].join(" ");return on;
+    },add:(name)=>this.classList.toggle(name,true)};
+  }
+  set textContent(value){this._text=String(value??"");this.children=[];}
+  get textContent(){return this._text+this.children.map(n=>n.textContent).join("");}
+  append(...nodes){for(const node of nodes){if(node.parent)node.parent.children=node.parent.children.filter(x=>x!==node);node.parent=this;this.children.push(node);}}
+  replaceChildren(...nodes){this.children=[];this._text="";this.append(...nodes);}
+  insertBefore(node,reference){this.append(node);if(reference){this.children.pop();this.children.splice(this.children.indexOf(reference),0,node);}}
+  querySelector(tag){for(const node of this.children){if(node.tag===tag)return node;const child=node.querySelector(tag);if(child)return child;}return null;}
+  setAttribute(name,value){this.attributes[name]=String(value);}
+  getAttribute(name){return this.attributes[name]??null;}
+  toggleAttribute(name,on){if(on)this.setAttribute(name,"");else delete this.attributes[name];}
+  hasAttribute(name){return Object.hasOwn(this.attributes,name);}
+  addEventListener(name,fn){this.listeners[name]=fn;}
+  attachShadow(){this.shadowRoot=new Node("shadow");}
+  click(){this.listeners.click?.();this.onclick?.();}
+}
+class Option extends Node {constructor(text,value){super("option");this.textContent=text;this.value=value;}}
+const registered=new Map(),storage=new Map();
+const context={HTMLElement:Node,Option,document:{createElement:tag=>registered.has(tag)?new(registered.get(tag))():new Node(tag)},customElements:{get:name=>registered.get(name),define:(name,cls)=>registered.set(name,cls)},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},window:{customCards:[],dispatchEvent(){},addEventListener(){},removeEventListener(){}},CustomEvent:class{},URL,Intl,Date,console};
+vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),context);
+const keys=["hero","controls","schedule","history","tracks","statistics","diagnostics"];
+const station={station_key:"joe",station:"JOE",brand_name:"JOE"};
+const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{}}},states:{
+  "sensor.stream":{state:"https://radio.example/stream",attributes:{...station,nl_radio_kind:"stream"}},
+  "sensor.now":{state:"Current",attributes:{...station,nl_radio_kind:"now_playing",title:"A track",artist:"Artist"}},
+  "sensor.listening":{state:"4000",attributes:{nl_radio_kind:"listening",stations:{joe:{seconds:3600,sessions:2},other:{seconds:400,sessions:1},bad:{seconds:-10,sessions:4}}}},
+}};
+const key="nl-radio-panel-v1:fixture";
+storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
+const panel=new(registered.get("nl-radio-panel"))();
+panel.hass=hass;
+const visible=()=>keys.filter(k=>!panel._sections[k].hidden);
+assert.deepEqual(visible(),["hero","controls","schedule"]);
+assert.equal(panel._prefs.wide.length,0,"old default layout migrates to compact player");
+assert.equal(panel._prefs.favorites[0],"joe");
+assert.equal(panel._prefs.tracks[0].title,"Favorite");
+assert.equal(panel._prefs.player,"media_player.room");
+assert.equal(panel._detailTabs.hidden,false);
+panel._tabButtons.history.click();
+assert.deepEqual(visible(),["hero","controls","history"]);
+panel.hass={...hass,states:{...hass.states}};
+assert.deepEqual(visible(),["hero","controls","history"],"HA updates retain active tab");
+panel._tabButtons.statistics.click();
+assert.match(panel._statistics.textContent,/1 h 6 min/);
+assert.match(panel._statistics.textContent,/3Afspeelsessies/);
+panel._prefs.hidden=["statistics"];panel._applyLayout();
+assert.deepEqual(visible(),["hero","controls","schedule"]);
+assert.equal(panel._tabButtons.statistics.hidden,true);
+panel._stationToggle.click();assert.equal(panel.hasAttribute("mobile-finder"),true);
+panel._stationToggle.click();assert.equal(panel.hasAttribute("mobile-finder"),false);
+panel._full=true;panel._applyLayout();assert.deepEqual(visible(),["hero"]);assert.equal(panel._detailTabs.hidden,true);
+panel._full=false;panel._applyLayout();assert.deepEqual(visible(),["hero","controls","schedule"]);
+panel.widget={kind:"history"};assert.deepEqual(visible(),["history"]);assert.equal(panel._detailTabs.hidden,true);
+panel.widget={kind:"stations"};assert.deepEqual(visible(),[]);assert.equal(panel._finder.hidden,false);
+panel.widget=null;panel._prefs.hidden=["schedule","history","tracks","statistics","diagnostics"];panel._applyLayout();assert.deepEqual(visible(),["hero","controls"]);assert.equal(panel._detailTabs.hidden,true);
+panel.hass={...hass,language:"en"};assert.equal(panel._tabButtons.schedule.textContent.includes("Programme guide"),true);
+storage.set(key,JSON.stringify({wide:["hero"],layoutVersion:2}));
+const custom=new(registered.get("nl-radio-panel"))();custom.hass=hass;assert.equal(custom._prefs.wide[0],"hero","custom width retained");
+assert.equal(context.window.customCards.length,8);
+console.log("Panel state tests passed: legacy prefs migration, one active detail, HA refresh, listening totals, hidden tabs, fullscreen, mobile picker, embedded cards, translations.");

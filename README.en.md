@@ -2,7 +2,7 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[Nederlands](README.md) · v0.1.0-beta.11 — beta.
+[Nederlands](README.md) · v0.1.0-beta.12 — beta.
 
 Since beta 10, all-uppercase song titles from the Radio 538 family are formatted for readability; mixed-case titles and artist names remain unchanged.
 
@@ -33,7 +33,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.11` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.12` as a JavaScript module in Dashboard Resources.
 
 ## Entities and blueprints
 
@@ -76,7 +76,14 @@ Open NL Radio in the sidebar after restarting Home Assistant. Search grouped sta
 - Local listening statistics count actual time for recognized direct streams and, from beta 11, Music Assistant radio URIs with a recognizable station name. A shared Music Assistant queue counts once; independent queues and players are added together. Identifiable mirrors on the same device or group playing the same station are deduplicated. Paused and unrecognized sources are excluded. Listening data begins at installation and is aggregate, not a measure of an individual listener. Existing Music Assistant history is not imported.
 - Server-side sleep timer: 1–180 minutes, requires a playing media player with a media-content ID, cancels if the source changes or playback stops. Reloading/restarting the integration cancels timers; no persistent timer restoration.
 - Source status in Control Center and HA integration diagnostics; no personal player IDs in diagnostics.
-- Eight separately registered dashboard cards: `custom:nl-radio-now-card`, `custom:nl-radio-cover-card`, `custom:nl-radio-programme-card`, `custom:nl-radio-stations-card`, `custom:nl-radio-schedule-card`, `custom:nl-radio-history-card`, `custom:nl-radio-favorites-card`, `custom:nl-radio-playback-card`. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.11` as a JavaScript resource.
+- Eight separately registered dashboard cards: `custom:nl-radio-now-card`, `custom:nl-radio-cover-card`, `custom:nl-radio-programme-card`, `custom:nl-radio-stations-card`, `custom:nl-radio-schedule-card`, `custom:nl-radio-history-card`, `custom:nl-radio-favorites-card`, `custom:nl-radio-playback-card`. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.12` as a JavaScript resource.
+
+## New in beta 12 — visual redesign
+
+- Original Dutch-flag NL monogram with a radio signal for HACS and the Control Center; refresh the browser after updating if the previous logo is cached.
+- Compact player and now-playing tiles, side by side on wider screens; independently scrollable station list and one secondary information tab at a time (programme guide, history, favorite tracks, statistics and source status).
+- The mobile station picker opens from the header and closes after selection. Fullscreen and all existing standalone cards remain available.
+- Listening totals, recognized stations and session counts with per-station relative bars. Existing statistics, favorites and chosen station/player are retained. The old default layout migrates to the compact layout; custom primary-card widths remain available in Layout settings.
 
 ## Regional data (beta 11)
 

@@ -2,7 +2,7 @@
 
 ![HA NL Radio](custom_components/nl_radio/brand/logo.png)
 
-[English](README.en.md) · **v0.1.0-beta.11 — bèta**
+[English](README.en.md) · **v0.1.0-beta.12 — bèta**
 
 De onafhankelijke Nederlandse radio-integratie van Quevinsta voor Home Assistant. Eén integratie, geen server-app, geen account of API-sleutel.
 
@@ -16,9 +16,18 @@ Albumhoezen hebben nu een eigen `image.*`-entiteit, te kiezen via het apparaat o
 
 Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY-stream; elf hebben een officiële dagprogrammagids. De overige acht hebben geen geverifieerde muziekmetadata. Zie de regionale dekking hieronder.
 
-### Nieuw in bèta 10
+### Nieuw in bèta 12 — vormgeving
 
-- **Indeling:** klik op Indeling in het Control Center om secties te tonen/verbergen, omhoog/omlaag te verplaatsen en compact/breed te maken. Herstel de standaardindeling met één knop. Fullscreen toont een grote albumhoes, titel, artiest, zender en programma.
+- Een nieuw rood-wit-blauw NL-monogram met radiosignaal voor HACS, de integratie en het Control Center; herstart Home Assistant en vernieuw de browser als het oude logo nog in de cache staat.
+- Een compact Control Center met een eigen scrollbare zenderkolom, een kleinere actuele-nummertile en afspeelbediening. Op ruime schermen staan de twee hoofdkaarten naast elkaar.
+- Programmagids, geschiedenis, favoriete nummers, statistieken en bronstatus op afzonderlijke tabbladen. Alleen het geopende tabblad neemt ruimte in; langere lijsten scrollen binnen het tabblad.
+- Op mobiel klap je de zenderkiezer open met de radioknop in de bovenbalk. Na een zenderkeuze sluit de lijst automatisch.
+- Luisterstatistieken tonen ook de totale luistertijd, afspeelsessies, het aantal herkende beluisterde zenders en relatieve balkjes per station. Bestaande statistieken, favorieten en zender-/spelerselectie blijven behouden.
+- Bestaande standaardindelingen worden automatisch compacter; eigen ingestelde breedte van de hoofdkaarten blijft behouden. Via **Indeling** kun je de hoofdkaarten en informatietabs afzonderlijk ordenen/verbergen. De losse dashboardkaarten en fullscreenweergave blijven beschikbaar.
+
+### Functionaliteit sinds bèta 10
+
+- **Indeling:** klik op Indeling in het Control Center om secties te tonen/verbergen en te ordenen; de hoofdkaarten kun je compact of breed instellen. Herstel de standaardindeling met één knop. Fullscreen toont een grote albumhoes, titel, artiest, zender en programma.
 - **Favoriete nummers:** bewaar een nummer via het hartje bij de actuele track of de afspeelgeschiedenis. Maximaal 200 nummers, lokaal per gebruiker/browser, niet automatisch gesynchroniseerd met andere apparaten of de blueprint-invoerlijsten.
 - **Programmagids:** kies de beschikbare dag voor de gekozen zender. Qmusic en JOE vragen maximaal zeven dagen op; andere bronnen kunnen alleen vandaag of een korter bereik aanbieden. Niet-aangeleverde tijdsloten worden niet verzonnen.
 - **Luisterstatistieken:** Home Assistant telt afgespeelde tijd en herkende afspeelsessies per station vanaf bèta 10. Bèta 11 herkent naast directe stream-URL’s ook radio-URI’s van Music Assistant met een herkenbare zendernaam. Een gedeelde Music Assistant-wachtrij telt één keer; afzonderlijke wachtrijen en onafhankelijke spelers worden opgeteld. Herkenbare dubbele entiteiten van hetzelfde apparaat of dezelfde groep worden bij dezelfde zender samengevoegd. Gepauzeerde of onherkenbare bronnen tellen niet mee. De telling is lokaal gedeeld, geen persoonsmeting en geen historische import uit Music Assistant.
@@ -47,7 +56,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.11` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel.js?v=0.1.0-beta.12` als JavaScript-module toe.
 
 ## DJ’s bij Talpa
 
@@ -187,7 +196,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.11` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.12` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 ## Blueprints
 

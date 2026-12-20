@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.12 — 2026-12-20
+
+- New original Dutch NL monogram branding in all four HACS PNG sizes and the Control Center.
+- Compact responsive Control Center with side-by-side primary cards, independently scrolling station finder and single active information tab; mobile station picker, fullscreen and eight standalone widgets retained.
+- Listening-statistics summary and relative per-station bars; preserve existing listening data, favorites and selections. Migrate the former default width preferences to compact without resetting custom primary-card widths.
+- Cache-busted frontend and header logo; updated NL/EN documentation and layout test coverage.
+
 ## 0.1.0-beta.11 — 2026-12-20
 
 - Restore Mediahuis station logo images (Radio Veronica, 100% NL, SLAM! and Sublime) when official ICO endpoints omit Content-Type. Validate the bounded ICO directory and payload before serving with the correct image MIME type; album artwork restrictions remain unchanged.

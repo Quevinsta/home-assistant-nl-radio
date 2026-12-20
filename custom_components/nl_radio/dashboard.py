@@ -17,12 +17,12 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
     await hass.http.async_register_static_paths([
         StaticPathConfig(CARD_URL, str(path), False),
         StaticPathConfig(PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
-        StaticPathConfig("/nl_radio/brand.png", str(path.parent.parent / "brand" / "icon.png"), True),
+        StaticPathConfig("/nl_radio/brand.png", str(path.parent.parent / "brand" / "icon.png"), False),
     ])
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.11")
-        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.11")
+        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.12")
+        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.12")
     hass.data[REGISTERED] = True
 
 
@@ -41,6 +41,6 @@ async def async_sync_panel(hass, entry):
         return
     await panel_custom.async_register_panel(hass, frontend_url_path=PANEL_PATH,
         webcomponent_name="nl-radio-panel", sidebar_title="NL Radio", sidebar_icon="mdi:radio",
-        module_url=f"{PANEL_URL}?v=0.1.0-beta.11", require_admin=False,
-        config={"version": "0.1.0-beta.11"})
+        module_url=f"{PANEL_URL}?v=0.1.0-beta.12", require_admin=False,
+        config={"version": "0.1.0-beta.12"})
     hass.data["nl_radio_panel_registered"] = True
