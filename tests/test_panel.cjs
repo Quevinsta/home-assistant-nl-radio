@@ -8,6 +8,8 @@ const path=require("node:path");
     await page.route("https://nlradio.test/**",r=>r.fulfill({contentType:"text/html",body:"<html><body></body></html>"}));
     await page.route("https://nlradio.test/api/image_proxy/**",r=>r.fulfill({contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0yQAAAAASUVORK5CYII=","base64")}));
     await page.goto("https://nlradio.test/");
+    // Freeze the fixture at midday so overnight programmes cannot change its date assumptions.
+    await page.clock.setFixedTime(new Date("2026-12-18T12:00:00Z"));
     await page.addScriptTag({path:path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js")});
     await page.evaluate(()=>{
       window.calls=[];
