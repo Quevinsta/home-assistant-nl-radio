@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.27
+
+- Fix the options form rejecting submissions without custom stations. Custom stations and visible media players are both optional, with saved values suggested rather than enforced as defaults; clearing either field now works even if the frontend omits it from the submitted form.
+- Clarify in Dutch and English that custom stations can be left empty.
+
 ## 0.1.0-beta.26
 
 - Optional installation-wide visible media player selection via NL Radio integration options. Empty selection shows all players, preserving existing behavior.

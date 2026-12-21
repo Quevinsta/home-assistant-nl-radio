@@ -249,3 +249,9 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - 166 Python-tests, Node panel-/kaartstatus en sidebar-iconentests, JavaScript-syntax, Python-compilatie en diff-controle geslaagd.
 - Testuitbreiding: lege/ontbrekende selectie, deduplicatie en ongeldige entiteiten; selectie in Control Center en beide dashboardkaarten; behoud van oude voorkeur, geen automatische spelerwissel of bediening van uitgesloten spelers, herstel bij lege selectie, beschikbaarheidswissels, verborgen Sonos-groepsleider en blokkering van niet-geselecteerde groepstargets.
 - Native HA-smoke uitgebreid voor optiesflow en directe filterupdate zonder coordinatorherstart. Nog niet uitgevoerd: echte HA-installatie en Chromium-geometrie.
+
+## Voorbereiding v0.1.0-beta.27
+
+- 168 Python-tests geslaagd (inclusief Jinja2-blueprinttests), Node panel- en sidebar-tests, compilatie en diff-controle geslaagd.
+- Regressietest voor optionele tekst- en speakerselectors zonder gedwongen defaults; ontbrekende en lege eigen streams met gekozen speakers.
+- Native HA-smoke uitgebreid: controleert de geserialiseerde optionele velden, verwijderen van eerder opgeslagen eigen zenders via weglaten van het veld, lege en ontbrekende speakerselectie en behoud van de coordinator. Niet lokaal uitgevoerd: HA Core ontbreekt.

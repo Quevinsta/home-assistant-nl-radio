@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.26"><strong>v0.1.0-beta.26</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.27"><strong>v0.1.0-beta.27</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -94,7 +94,7 @@ Ga naar **Instellingen → Apparaten & diensten → NL Radio → Configureren �
 ### Nieuw in bèta 25 — voorbereiding v1.0.0
 
 - De gekozen zender blijft bovenaan de zenderlijst herkenbaar, ook met zoekfilters; klik erop om hem in de lijst te vinden.
-- Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** voeg je maximaal 30 eigen streams toe. Gebruik één regel per zender, bijvoorbeeld `Mijn radio | https://example.org/radio.mp3`. Verwijder een regel om die zender uit de configuratie te halen. Gebruik directe audiostreams zonder wachtwoorden, tokens of andere geheimen; URL's zijn zichtbaar in HA. Eigen zenders verschijnen onder **Eigen zenders** en werken met afspeelbediening, Media Browser, herkenning van radio en AWTRIX. Er is geen externe metadata- of programmagidsbron ingebouwd; herkende Music Assistant-tracktekst kan wel worden weergegeven.
+- Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** voeg je maximaal 30 eigen streams toe. Gebruik één regel per zender, bijvoorbeeld `Mijn radio | https://example.org/radio.mp3`. Verwijder een regel om die zender uit de configuratie te halen. Laat het veld helemaal leeg als je geen eigen zenders wilt. Gebruik directe audiostreams zonder wachtwoorden, tokens of andere geheimen; URL's zijn zichtbaar in HA. Eigen zenders verschijnen onder **Eigen zenders** en werken met afspeelbediening, Media Browser, herkenning van radio en AWTRIX. Er is geen externe metadata- of programmagidsbron ingebouwd; herkende Music Assistant-tracktekst kan wel worden weergegeven.
 - Met **Minispeler** toon je alleen de actuele zender, het nummer en de belangrijkste afspeelbediening. Je bestaande indeling blijft behouden.
 - Via **Instellingen → Vormgeving → Voorkeuren synchroniseren** kun je favorieten, opgeslagen nummers, kleuren en indeling optioneel opslaan in je eigen HA-account. Andere browsers laden deze voorkeuren bij het openen. Bij uitval blijven lokale voorkeuren behouden; zender- en mediaspelerkeuze blijven lokaal.
 - **Statistieken** ondersteunt vandaag, de laatste 7, 30 of 365 dagen en alle tijd, een ranglijst, maximaal 100 recente luistersessies en CSV-export. De bestaande totale luisterduur blijft behouden; periodes en sessiegeschiedenis beginnen vanaf bèta 25. Dagen volgen Nederlandse tijd; onafhankelijke spelers tellen samen, een gedeelde MA-wachtrij één keer.
@@ -213,7 +213,7 @@ show_controls: true
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De visuele editor biedt ook compacte weergave en schakelaars voor albumhoes, programma en afspeelbediening. De standaardweergave blijft ongewijzigd. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.26` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.27` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (10)</strong></summary>
@@ -239,7 +239,7 @@ media_player: media_player.woonkamer
 | Luisterstatistieken | `custom:nl-radio-statistics-card` |
 | Bronstatus | `custom:nl-radio-status-card` |
 
-De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v26.js?v=0.1.0-beta.26` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v26.js?v=0.1.0-beta.27` als JavaScript-module toe.
 
 </details>
 

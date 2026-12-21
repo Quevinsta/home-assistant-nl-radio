@@ -114,9 +114,13 @@ class NLRadioOptionsFlow(OptionsFlow):
                 return self.async_create_entry(title="", data=user_input)
         values = user_input if user_input is not None else self.config_entry.options
         return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
-            vol.Required(CONF_CUSTOM_STATIONS, default=values.get(CONF_CUSTOM_STATIONS, "")):
+            # Suggested values retain existing selections in the form without
+            # restoring them as defaults when the user explicitly clears them.
+            vol.Optional(CONF_CUSTOM_STATIONS, description={
+                "suggested_value": values.get(CONF_CUSTOM_STATIONS, "")}):
                 TextSelector(TextSelectorConfig(multiline=True)),
-            vol.Optional(CONF_VISIBLE_MEDIA_PLAYERS, default=visible_media_players(values)):
+            vol.Optional(CONF_VISIBLE_MEDIA_PLAYERS, description={
+                "suggested_value": visible_media_players(values)}):
                 EntitySelector(EntitySelectorConfig(domain="media_player", multiple=True)),
             vol.Required("show_control_center", default=values.get("show_control_center", True)): BooleanSelector(),
             vol.Required(CONF_POLL_INTERVAL, default=str(poll_interval(values))):

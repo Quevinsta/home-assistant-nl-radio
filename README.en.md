@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.26"><strong>v0.1.0-beta.26</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.27"><strong>v0.1.0-beta.27</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -168,7 +168,7 @@ show_programme: true
 show_controls: true
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.26` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.27` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (10)</strong></summary>
@@ -188,7 +188,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Listening statistics | `custom:nl-radio-statistics-card` |
 | Source status | `custom:nl-radio-status-card` |
 
-The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v26.js?v=0.1.0-beta.26` as a JavaScript resource.
+The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v26.js?v=0.1.0-beta.27` as a JavaScript resource.
 
 </details>
 
@@ -250,7 +250,7 @@ Open **Settings → Devices & services → NL Radio → Configure → Visible me
 ## Beta 25 — preparing v1.0.0
 
 - The selected station is pinned above the list and clearly marked. Click it to reveal it even when filters exclude it.
-- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
+- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration. Leave the field empty if you do not want custom stations. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
 - The **Mini player** shows the station, track and playback controls while preserving the original layout.
 - Enable preference sync in **Settings → Appearance** to share favorites, saved tracks, colors and layout through your personal Home Assistant account when opening the panel in another browser. Station/player selection remains local; local preferences remain available when sync fails.
 - **Listening statistics** offers today, last 7/30/365 days, all time, rankings, up to 100 recent listening sessions and CSV exports. Existing lifetime totals are retained; period and session records start with beta 25. Days use Dutch local time; independent queues add together and a shared MA queue counts once.

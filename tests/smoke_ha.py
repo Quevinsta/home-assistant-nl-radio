@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=0.1.0-beta.26" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.26" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.27" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.27" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
@@ -397,8 +397,24 @@ async def main():
                 assert custom_item.url == custom.stream_url
                 await hass.services.async_call("nl_radio", "play_station",
                     {"station": custom.id, "media_player": "media_player.test"}, blocking=True)
-                hass.config_entries.async_update_entry(entry, options={**options, "custom_stations": ""})
+                # Beta 27: the frontend can omit an optional cleared text field.
+                # Verify both the serialized form (no required marker) and the
+                # actual options submission after a custom station was saved.
+                import voluptuous_serialize
+                from homeassistant.helpers import config_validation as cv
+                clear_flow = await hass.config_entries.options.async_init(entry.entry_id)
+                fields = {f["name"]: f for f in voluptuous_serialize.convert(
+                    clear_flow["data_schema"], custom_serializer=cv.custom_serializer)}
+                assert not fields["custom_stations"].get("required", False)
+                assert not fields["visible_media_players"].get("required", False)
+                assert "default" not in fields["custom_stations"]
+                assert "default" not in fields["visible_media_players"]
+                cleared = await hass.config_entries.options.async_configure(clear_flow["flow_id"], {
+                    "show_control_center": True, "poll_interval": "30",
+                    "visible_media_players": [ma1]})
+                assert cleared["type"] == "create_entry"
                 await hass.async_block_till_done()
+                assert not custom_stations(entry.options)
                 assert custom not in entry.runtime_data.client.stations
                 try:
                     await media_source.async_resolve_media(hass,
@@ -411,17 +427,20 @@ async def main():
                 # without reloading station data, timers or listening accounting.
                 coordinator = entry.runtime_data
                 tracker = coordinator.listening
-                for selected in ([ma1], []):
+                for selected in ([ma1], [], [ma1], None):
                     flow = await hass.config_entries.options.async_init(entry.entry_id)
-                    response = await hass.config_entries.options.async_configure(flow["flow_id"], {
-                        **entry.options, "visible_media_players": selected})
+                    submitted = {"show_control_center": True, "poll_interval": "30"}
+                    if selected is not None:
+                        submitted["visible_media_players"] = selected
+                    # Omitted fields must be accepted, not repopulated.
+                    response = await hass.config_entries.options.async_configure(flow["flow_id"], submitted)
                     assert response["type"] == "create_entry"
                     await hass.async_block_till_done()
                     assert entry.runtime_data is coordinator
                     assert entry.runtime_data.listening is tracker
                     listening_state = next(s for s in hass.states.async_all("sensor")
                         if s.attributes.get("nl_radio_kind") == "listening")
-                    assert list(listening_state.attributes["visible_media_players"]) == selected
+                    assert list(listening_state.attributes["visible_media_players"]) == (selected or [])
                 assert await hass.config_entries.async_unload(entry.entry_id)
                 try:
                     await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")
