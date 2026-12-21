@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.21"><strong>v0.1.0-beta.21</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.22"><strong>v0.1.0-beta.22</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -66,7 +66,6 @@ Via **Instellingen → Vormgeving** kies je **Dag**, **Nacht** of **Volg systeem
 | **Afspeelbediening** — kies je mediaspeler, speel af, pauzeer of stop | **Favoriete nummers** — bewaar je favoriete tracks |
 | **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
 
-> **Bèta 18:** herstelt de directe albumhoezen van Mediahuis. Alleen ontbrekende, onbereikbare of verdachte hoezen worden onafhankelijk opgezocht. De bescherming tegen verouderde afbeeldingen blijft actief.
 
 > **Bèta 17:** albumhoezen van Mediahuis worden onafhankelijk gematcht op artiest én titel. Zonder betrouwbare match toont het Control Center het zenderlogo; een oude native afbeelding mag niet bij een nieuw nummer verschijnen.
 
@@ -110,6 +109,10 @@ Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY
 - **Albumhoes:** als ophalen van een bronhoes mislukt, wordt die URL tijdelijk vermeden en wordt een betrouwbare fallback opgezocht; geen verkeerde oude hoes.
 
 </details>
+
+### Prestaties en bronstatus
+
+Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** kies je een metadata-interval van 30, 45 of 60 seconden. Standaard blijft 30 seconden; 60 halveert het geplande aantal metadata-rondes (niet alle overige API-verzoeken). Maximaal 12 metadata-verzoeken lopen tegelijk; bij herhaalde merkstoringen wordt tijdelijk minder vaak geprobeerd. Programmagidsen houden hun eigen interval. De integratie bewaart maximaal 1024 geverifieerde hoeslinks met een geldigheid tot 24 uur, ook na een herstart; er worden geen albumhoesbestanden op schijf opgeslagen. Album- en zenderafbeeldingen delen een 16 MiB-geheugencache met maximaal vier gelijktijdige downloads. In **Bronstatus** zie je per actuele track de artworkbron of zoekstatus. Bij ontbrekende artwork zonder ISRC kan ook buiten Mediahuis Deezer als fallback gebruikt worden na MusicBrainz.
 
 ## Zenders (94)
 
@@ -182,7 +185,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.21` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.22` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -206,7 +209,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.21` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v22.js?v=0.1.0-beta.22` als JavaScript-module toe.
 
 </details>
 
@@ -271,7 +274,7 @@ Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. 
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
-Elke 30 seconden wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-, Triton- of DPG-zender uitgevoerd (maximaal 60 verzoeken per ronde; commerciële verzoeken met beperkte gelijktijdigheid). Storingen per merk of per station worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend en de Triton-bron (ook KINK, Radio Noordzee en BNR) leveren geen albumhoes-URL. BNR Nieuwsradio levert geen actuele muziektracks; BNR Business Beats levert wel artiest en titel maar tijdens de controle geen speelduur, zodat het laatst gemelde nummer niet als actueel wordt aangemerkt. Bij 538 Ochtendshow was de playlist leeg tijdens de controle; de stream is wel beschikbaar. Qmusic Thema kan per seizoen van genre veranderen. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
+Standaard elke 30 seconden (instelbaar op 30, 45 of 60 seconden) wordt één gebundeld verzoek per geselecteerd Mediahuis-merk en één verzoek per geselecteerde NPO-, Triton- of DPG-zender uitgevoerd (maximaal 60 verzoeken per ronde; commerciële verzoeken met beperkte gelijktijdigheid). Storingen per merk of per station worden geïsoleerd. Bij spraakprogramma's op bijvoorbeeld Radio 1 is actuele muziekinformatie niet altijd beschikbaar. NPO Blend en de Triton-bron (ook KINK, Radio Noordzee en BNR) leveren geen albumhoes-URL. BNR Nieuwsradio levert geen actuele muziektracks; BNR Business Beats levert wel artiest en titel maar tijdens de controle geen speelduur, zodat het laatst gemelde nummer niet als actueel wordt aangemerkt. Bij 538 Ochtendshow was de playlist leeg tijdens de controle; de stream is wel beschikbaar. Qmusic Thema kan per seizoen van genre veranderen. De integratie gebruikt vaste, geverifieerde station-ID's en pollt geen niet-geselecteerde zenders.
 
 </details>
 

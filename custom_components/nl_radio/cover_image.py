@@ -1,5 +1,6 @@
 """Bounded image download; only verified provider hosts, no arbitrary redirects."""
 import asyncio
+from collections import OrderedDict
 import struct
 from urllib.parse import urlsplit, urljoin
 import aiohttp
@@ -49,13 +50,40 @@ def safe_image_url(url):
     return None
 
 
+class ImageMemoryCache:
+    """Shared bounded byte cache across all cover and station image entities."""
+    def __init__(self, budget=16 * 1024 * 1024):
+        self.budget = budget
+        self.bytes = 0
+        self.items = OrderedDict()
+        self.downloads = asyncio.Semaphore(4)
+
+    def get(self, key):
+        value = self.items.get(key)
+        if value is not None:
+            self.items.move_to_end(key)
+        return value
+
+    def put(self, key, value):
+        old = self.items.pop(key, None)
+        if old is not None:
+            self.bytes -= len(old[0])
+        if len(value[0]) > self.budget:
+            return
+        self.items[key] = value
+        self.bytes += len(value[0])
+        while self.bytes > self.budget or len(self.items) > 256:
+            _, old = self.items.popitem(last=False)
+            self.bytes -= len(old[0])
+
+
 class CoverImage:
-    def __init__(self, session, validator=None, types=None):
+    def __init__(self, session, validator=None, types=None, memory=None):
         self.session = session
         self.validator = validator or safe_image_url
         self.types = types or TYPES
         self.url = None
-        self.cached = None
+        self.memory = memory if memory is not None else ImageMemoryCache(MAX_IMAGE_BYTES)
         self.key = None
         self.generation = 0
         self.lock = asyncio.Lock()
@@ -67,12 +95,19 @@ class CoverImage:
         self.url = url
         self.key = key
         self.generation += 1
-        self.cached = None
         return True
+
+    @property
+    def cache_key(self):
+        return (self.url, self.key, frozenset(self.types))
+
+    @property
+    def cached(self):
+        return self.memory.get(self.cache_key)
 
     async def fetch(self):
         generation = self.generation
-        async with self.lock:
+        async with self.lock, self.memory.downloads:
             if generation != self.generation:
                 return None
             original = self.url
@@ -116,8 +151,9 @@ class CoverImage:
                             if not valid_ico(data):
                                 return None
                             kind = "image/x-icon"
-                        self.cached = (bytes(data), kind)
-                        return self.cached
+                        result = (bytes(data), kind)
+                        self.memory.put(self.cache_key, result)
+                        return result
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                 return None
             return None

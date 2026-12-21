@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.22 — 2026-12-21
+
+- Persist up to 1024 independently verified artwork URLs for up to 24 hours across Home Assistant restarts. Store hashed lookup identities and URLs only, never downloaded cover files. Rejected links and expired entries are not reused. Keep beta 21 Veronica matching intact.
+- Add strict Deezer fallback for missing artwork on non-Mediahuis tracks without an ISRC when MusicBrainz cannot provide a reliable cover. Verify album artist on non-ISRC MusicBrainz matches; temporary catalog errors remain retryable.
+- Share a 16 MiB image-byte LRU cache and bound parallel image downloads to four. Cap parallel music-metadata requests across providers at 12 and delay repeatedly failing brand groups with bounded automatic backoff. Add a 30/45/60-second metadata refresh option (30 seconds remains default).
+- Show translated artwork source and status in Control Center and entity attributes; include cache size, queue length and provider cooldown in privacy-conscious diagnostics. New v22 panel module avoids stale frontend code. Add Jinja2 and state/DOM smoke tests to CI.
+
 ## 0.1.0-beta.21 — 2026-12-21
 
 - Fix missing artwork on all five Radio Veronica channels by accepting limited broadcast title transcription differences while retaining exact artist and verified album credits. Recognize an omitted leading definite article, comma differences and typographic apostrophes; reject unrelated artists and version suffixes. Other providers retain their existing title matching policy.

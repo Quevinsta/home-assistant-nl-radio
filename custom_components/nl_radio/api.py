@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import time
 from urllib.parse import urlsplit
 
 import aiohttp
@@ -99,13 +100,14 @@ def parse_payload(payload: object, stations: tuple[Station, ...]) -> dict[str, T
     return result
 
 class MediahuisProvider:
-    def __init__(self, session: aiohttp.ClientSession):
+    def __init__(self, session: aiohttp.ClientSession, shared=None):
         self.session = session
+        self.shared = shared if shared is not None else asyncio.Semaphore(12)
 
     async def fetch(self, brand: str, stations: tuple[Station, ...]) -> dict[str, Track]:
         params = {"stations": ",".join(s.key for s in stations), "brand": brand}
         try:
-            async with self.session.get(API_URL, params=params,
+            async with self.shared, self.session.get(API_URL, params=params,
                     timeout=aiohttp.ClientTimeout(total=12),
                     headers={"Accept": "application/json"}, allow_redirects=False) as response:
                 if response.status != 200:
@@ -138,11 +140,15 @@ class RadioClient:
         from .npo import NPOProvider
         from .commercial import TalpaProvider, QmusicProvider
         from .regional import RegionalProvider
-        triton = TalpaProvider(session)
-        dpg = QmusicProvider(session)
+        shared = asyncio.Semaphore(12)
+        self.shared = shared
+        self.failures = {}
+        self.retry_after = {}
+        triton = TalpaProvider(session, shared)
+        dpg = QmusicProvider(session, shared)
         self.providers: dict[str, Provider] = {
-            "mediahuis": MediahuisProvider(session), "npo": NPOProvider(session),
-            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg, "stream_only": StreamOnlyProvider(), "regional_icy": RegionalProvider(session),
+            "mediahuis": MediahuisProvider(session, shared), "npo": NPOProvider(session, shared),
+            "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg, "stream_only": StreamOnlyProvider(), "regional_icy": RegionalProvider(session, shared),
         }
 
     async def fetch(self) -> dict[str, Track]:
@@ -153,7 +159,22 @@ class RadioClient:
             backend = self.providers.get(provider)
             if backend is None:
                 raise MetadataError("Unknown metadata provider")
-            return await backend.fetch(brand, tuple(stations))
+            key = (provider, brand)
+            if self.retry_after.get(key, 0) > time.monotonic():
+                return {}
+            try:
+                result = await backend.fetch(brand, tuple(stations))
+            except MetadataError:
+                result = {}
+            if result:
+                self.failures.pop(key, None)
+                self.retry_after.pop(key, None)
+            else:
+                failures = min(self.failures.get(key, 0) + 1, 5)
+                self.failures[key] = failures
+                if failures >= 2:
+                    self.retry_after[key] = time.monotonic() + min(300, 30 * (2 ** (failures - 1)))
+            return result
 
         results = await asyncio.gather(*(
             fetch_group(provider, brand, stations)

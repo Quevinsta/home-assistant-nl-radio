@@ -5,6 +5,13 @@ DOMAIN = "nl_radio"
 CONF_STATIONS = "stations"
 API_URL = "https://api.mediahuisradio.nl/api/nowplaying/multiple"
 POLL_SECONDS = 30
+CONF_POLL_INTERVAL = "poll_interval"
+POLL_INTERVALS = (30, 45, 60)
+
+
+def poll_interval(options):
+    value = options.get(CONF_POLL_INTERVAL, str(POLL_SECONDS))
+    return int(value) if str(value) in {str(n) for n in POLL_INTERVALS} else POLL_SECONDS
 
 @dataclass(frozen=True)
 class Station:

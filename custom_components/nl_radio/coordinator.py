@@ -6,19 +6,22 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import MetadataError, Track, RadioClient
-from .const import DOMAIN, POLL_SECONDS
+from .const import DOMAIN, poll_interval
 from .artwork import ArtworkResolver
+from .cover_image import ImageMemoryCache
 
 _LOGGER = logging.getLogger(__name__)
 
 class NLRadioCoordinator(DataUpdateCoordinator[dict[str, Track]]):
-    def __init__(self, hass: HomeAssistant, client: RadioClient, history, entry):
+    def __init__(self, hass: HomeAssistant, client: RadioClient, history, entry, artwork_storage=None):
         super().__init__(hass, _LOGGER, name=DOMAIN,
-                         update_interval=timedelta(seconds=POLL_SECONDS), config_entry=entry)
+                         update_interval=timedelta(seconds=poll_interval(entry.options)), config_entry=entry)
         self.client = client
         self.history = history
         self.history_closed = False
-        self.artwork = ArtworkResolver(client.session)
+        self.artwork_storage = artwork_storage
+        self.image_memory = ImageMemoryCache()
+        self.artwork = ArtworkResolver(client.session, artwork_storage.cache if artwork_storage else None)
         self.entry = entry
 
     async def _async_update_data(self) -> dict[str, Track]:

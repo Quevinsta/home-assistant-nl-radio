@@ -6,13 +6,39 @@ from pathlib import Path
 from unittest.mock import patch
 from aiohttp import web, ClientSession
 from test_api import STATIONS, NOW, api
-from nl_radio_client_test.cover_image import CoverImage, safe_image_url, MAX_IMAGE_BYTES, TYPES, ICO_TYPES, valid_ico
+from nl_radio_client_test.cover_image import CoverImage, ImageMemoryCache, safe_image_url, MAX_IMAGE_BYTES, TYPES, ICO_TYPES, valid_ico
 from nl_radio_client_test.station_logos import station_logo, safe_logo_url
 
 ART = "https://img.talparad.io/tracks/USAT22600009.jpg"
 
 
 class TestImage(unittest.IsolatedAsyncioTestCase):
+    def test_shared_image_memory_lru_bound(self):
+        memory = ImageMemoryCache(9)
+        memory.put("a", (b"1234", "image/jpeg"))
+        memory.put("b", (b"5678", "image/jpeg"))
+        memory.get("a")
+        memory.put("c", (b"9012", "image/jpeg"))
+        self.assertEqual(memory.bytes, 8)
+        self.assertIsNone(memory.get("b"))
+        self.assertEqual(memory.get("a")[0], b"1234")
+        memory.put("huge", (b"x"*10, "image/jpeg"))
+        self.assertIsNone(memory.get("huge"))
+        self.assertEqual(memory.bytes, 8)
+
+    async def test_shared_cover_cache_keeps_track_identity(self):
+        memory = ImageMemoryCache()
+        first = CoverImage(None, memory=memory)
+        second = CoverImage(None, memory=memory)
+        first.update(ART, "track-one")
+        second.update(ART, "track-two")
+        memory.put(first.cache_key, (b"image", "image/jpeg"))
+        self.assertIsNone(second.cached)
+        second.update(ART, "track-one")
+        self.assertEqual(await second.fetch(), (b"image", "image/jpeg"))
+        second.update(ART, "track-three")
+        self.assertIsNone(second.cached)
+
     async def test_logo_ico_missing_mime(self):
         png = (Path(__file__).resolve().parents[1] / "custom_components/nl_radio/brand/icon.png").read_bytes()
         ico = struct.pack("<HHHBBBBHHII", 0, 1, 1, 0, 0, 0, 0, 1, 32, len(png), 22) + png

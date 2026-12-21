@@ -297,7 +297,8 @@
       "init": {
         "title": "NL Radio",
         "data": {
-          "show_control_center": "Control Center tonen in zijbalk"
+          "show_control_center": "Control Center tonen in zijbalk",
+          "poll_interval": "Metadata verversen (seconden)"
         }
       }
     }

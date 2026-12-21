@@ -20,7 +20,7 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
     def __init__(self, hass, coordinator, station):
         NLRadioEntity.__init__(self, coordinator, station, "album_image")
         ImageEntity.__init__(self, hass, verify_ssl=True)
-        self._cover = CoverImage(async_get_clientsession(hass))
+        self._cover = CoverImage(async_get_clientsession(hass), memory=coordinator.image_memory)
         self._refresh()
 
     def _refresh(self):
@@ -63,7 +63,7 @@ class NLRadioLogo(NLRadioEntity, ImageEntity):
         NLRadioEntity.__init__(self, coordinator, station, "station_logo")
         ImageEntity.__init__(self, hass, verify_ssl=True)
         self._logo = CoverImage(async_get_clientsession(hass), validator=safe_logo_url,
-                                types=TYPES | ICO_TYPES)
+                                types=TYPES | ICO_TYPES, memory=coordinator.image_memory)
         self._logo.update(station_logo(station))
         self._attr_image_last_updated = datetime.now(timezone.utc)
         self._fallback = None

@@ -7,7 +7,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import RadioClient
 from .coordinator import NLRadioCoordinator, NLRadioProgrammeCoordinator
 from .programmes import ProgrammeClient
-from .const import CONF_STATIONS, selected_stations
+from .const import CONF_STATIONS, selected_stations, poll_interval
+from datetime import timedelta
+from .artwork_store import PersistentArtwork, artwork_store
 from .playback import async_register_playback
 from .listening_ha import ListeningTracker, stats_store
 from .history_store import PersistentHistory, history_store
@@ -24,9 +26,11 @@ async def async_setup(hass: HomeAssistant, config) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
     history = PersistentHistory(hass, entry.entry_id)
     await history.async_load()
+    artwork_storage = PersistentArtwork(hass, entry.entry_id)
+    await artwork_storage.async_load()
     session = async_get_clientsession(hass)
     coordinator = NLRadioCoordinator(hass, RadioClient(session,
-        selected_stations(entry.data[CONF_STATIONS])), history, entry)
+        selected_stations(entry.data[CONF_STATIONS])), history, entry, artwork_storage)
     programme_client = ProgrammeClient(session, coordinator.client.stations)
     coordinator.programmes = NLRadioProgrammeCoordinator(hass, programme_client, entry) if programme_client.stations else None
     await coordinator.async_config_entry_first_refresh()
@@ -47,6 +51,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
     entry.runtime_data.history_closed = True
     await entry.runtime_data.listening.close()
     await entry.runtime_data.artwork.close()
+    if entry.runtime_data.artwork_storage:
+        await entry.runtime_data.artwork_storage.async_flush()
     await entry.runtime_data.history.async_flush()
     return True
 
@@ -54,8 +60,14 @@ async def async_unload_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
 async def async_remove_entry(hass: HomeAssistant, entry: NLRadioEntry) -> None:
     await history_store(hass, entry.entry_id).async_remove()
     await stats_store(hass, entry.entry_id).async_remove()
+    await artwork_store(hass, entry.entry_id).async_remove()
 
 
 
 async def async_update_options(hass, entry):
+    coordinator = entry.runtime_data
+    interval = timedelta(seconds=poll_interval(entry.options))
+    if coordinator.update_interval != interval:
+        coordinator.update_interval = interval
+        await coordinator.async_request_refresh()
     await async_sync_panel(hass, entry)

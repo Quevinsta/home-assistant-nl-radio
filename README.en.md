@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.21"><strong>v0.1.0-beta.21</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.22"><strong>v0.1.0-beta.22</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -62,7 +62,6 @@ In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (
 | **Playback controls** — select your player, play, pause or stop | **Favorite tracks** — save the songs you love |
 | **Layout & fullscreen** — customize the view | **Statistics & source status** — listening time, sessions and availability |
 
-> **Beta 18:** restores native Mediahuis covers. Independent lookup is only needed for missing, inaccessible or suspicious images; protection against stale images remains enabled.
 
 > **Beta 17:** Mediahuis artwork is independently matched by artist and title. The station logo is used when no reliable match is found; a stale native image cannot be displayed for a new track.
 
@@ -99,6 +98,10 @@ Open NL Radio in the sidebar after restarting Home Assistant. Search grouped sta
 - Source status in Control Center and HA integration diagnostics; no personal player IDs in diagnostics.
 
 </details>
+
+### Performance and source status
+
+Use **Settings → Devices & services → NL Radio → Configure** to select a 30, 45 or 60-second metadata refresh interval (30 remains the default). A 60-second interval halves scheduled metadata rounds, not all other requests. At most 12 music metadata requests run concurrently; repeated brand outages trigger bounded retry backoff. Programme guides retain their own interval. Up to 1024 verified artwork links are retained for up to 24 hours, including across restart; no cover image files are stored on disk. Album and station images share a 16 MiB memory cache and four parallel downloads. **Source status** shows the cover source or search state for current tracks. Outside Mediahuis, missing artwork without an ISRC can use Deezer as a fallback after MusicBrainz.
 
 ## Stations (94)
 
@@ -149,7 +152,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.21` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.22` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (8)</strong></summary>
@@ -167,7 +170,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Favorite tracks | `custom:nl-radio-favorites-card` |
 | Playback controls | `custom:nl-radio-playback-card` |
 
-Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.21` as a JavaScript resource.
+Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v22.js?v=0.1.0-beta.22` as a JavaScript resource.
 
 </details>
 
@@ -188,7 +191,7 @@ Native album-cover and station-logo image entities, music metadata, programme in
 <details>
 <summary><strong>Entities, attributes, polling and playlist history</strong></summary>
 
-Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds; provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; beta 8 introduces a fallback lookup. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor (1021 maximum). BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; beta 8 introduces a fallback lookup. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor (1021 maximum). BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
 
 The recently played tracks sensor stores up to 25 observed tracks per selected station, newest first. Its state is the count; the `tracks` attribute contains `artist`, `title`, `started_at` (UTC), `duration` (seconds) and optional `album_art`. History starts with beta 6 (no historical backfill), uses no extra network requests and retains data during source outages and restarts. Deselection stops collection but retains previous history; removing the integration entry deletes its history. The track list is excluded from Recorder.
 

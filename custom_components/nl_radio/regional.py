@@ -32,8 +32,9 @@ def parse_icy(data, observed_at):
 
 
 class RegionalProvider:
-    def __init__(self, session):
+    def __init__(self, session, shared=None):
         self.session = session
+        self.shared = shared if shared is not None else asyncio.Semaphore(12)
         self.cache = {}
         self.lock = asyncio.Semaphore(3)
 
@@ -42,7 +43,7 @@ class RegionalProvider:
             return station.id, cached[1]
         track = None
         try:
-            async with self.lock:
+            async with self.lock, self.shared:
                 async with self.session.get(station.stream_url, headers={'Icy-MetaData':'1'},
                                             timeout=aiohttp.ClientTimeout(total=10), allow_redirects=False) as response:
                     if response.status != 200 or not response.content_type.startswith('audio/'):

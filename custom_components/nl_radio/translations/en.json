@@ -297,7 +297,8 @@
       "init": {
         "title": "NL Radio",
         "data": {
-          "show_control_center": "Show Control Center in sidebar"
+          "show_control_center": "Show Control Center in sidebar",
+          "poll_interval": "Metadata refresh (seconds)"
         }
       }
     }

@@ -8,7 +8,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import BooleanSelector, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import MetadataError, RadioClient
-from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key
+from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key, CONF_POLL_INTERVAL, POLL_INTERVALS, poll_interval
 
 CONF_ALL_STATIONS = "all_stations"
 
@@ -108,4 +108,7 @@ class NLRadioOptionsFlow(OptionsFlow):
             return self.async_create_entry(title="", data=user_input)
         return self.async_show_form(step_id="init", data_schema=vol.Schema({
             vol.Required("show_control_center", default=self.config_entry.options.get("show_control_center", True)): BooleanSelector(),
+            vol.Required(CONF_POLL_INTERVAL, default=str(poll_interval(self.config_entry.options))):
+                SelectSelector(SelectSelectorConfig(options=[{"value": str(n), "label": f"{n} s"}
+                    for n in POLL_INTERVALS], mode=SelectSelectorMode.DROPDOWN)),
         }))

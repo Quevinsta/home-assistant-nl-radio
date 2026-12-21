@@ -115,6 +115,79 @@ class Parse(unittest.TestCase):
 
 
 class Background(unittest.IsolatedAsyncioTestCase):
+    async def test_verified_url_cache_survives_restart_without_new_lookup(self):
+        station = next(s for s in STATIONS if s.brand == "veronica")
+        first = a.ArtworkResolver(object())
+        first.lookup = AsyncMock(return_value=VERIFIED)
+        tracks = {station.id: TRACK}
+        first.enrich(tracks, [station], asyncio.create_task, NOW)
+        await first.worker
+        snapshot = first.persistent.snapshot()
+        self.assertEqual(len(snapshot), 1)
+        self.assertNotIn(TRACK.artist, str(snapshot))
+        restored = a.VerifiedArtworkCache()
+        restored.restore(snapshot)
+        second = a.ArtworkResolver(object(), restored)
+        second.lookup = AsyncMock(return_value=None)
+        result = second.enrich(tracks, [station], asyncio.create_task, NOW)
+        self.assertEqual(result[station.id].artwork, VERIFIED)
+        self.assertEqual(second.status(station, result[station.id]), {"artwork_source": "deezer", "artwork_status": "available"})
+        second.lookup.assert_not_awaited()
+        second.reject_image(VERIFIED)
+        self.assertEqual(restored.snapshot(), {})
+        result = second.enrich(tracks, [station], asyncio.create_task, NOW)
+        self.assertIsNone(result[station.id].artwork)
+        await second.worker
+
+    async def test_cache_restore_bounds_expiry_and_unsafe_urls(self):
+        key = a.key_for(STATION, TRACK)
+        cache = a.VerifiedArtworkCache()
+        with patch.object(a.time, "time", return_value=1000):
+            cache.put(key, VERIFIED)
+            snapshot = cache.snapshot()
+        digest = cache.digest(key)
+        for expires, url in [(999, VERIFIED), (1000+a.POSITIVE_TTL+1, VERIFIED),
+                             (float("nan"), VERIFIED), (1100, "https://evil.example/x"),
+                             (1100, "https://cdn-metadata.mediahuisradio.nl/metadata/covers/fake.jpg")]:
+            with patch.object(a.time, "time", return_value=1000):
+                cache.restore({digest: [expires, url]})
+                self.assertIsNone(cache.get(key))
+        with patch.object(a.time, "time", return_value=1001):
+            cache.restore(snapshot)
+            self.assertEqual(cache.get(key)[1], VERIFIED)
+        with patch.object(a.time, "time", return_value=1000+a.POSITIVE_TTL):
+            self.assertIsNone(cache.get(key))
+            self.assertEqual(cache.snapshot(), {})
+
+    async def test_cache_budget(self):
+        cache = a.VerifiedArtworkCache()
+        for i in range(a.CACHE_LIMIT+5):
+            cache.put(("mediahuis", None, "artist", str(i)), VERIFIED)
+        self.assertEqual(len(cache.rows), a.CACHE_LIMIT)
+        self.assertIsNone(cache.get(("mediahuis", None, "artist", "0")))
+
+    async def test_regional_missing_art_falls_back_to_deezer(self):
+        station = next(s for s in STATIONS if s.provider == "regional_icy")
+        track = replace(TRACK, recording_id=None)
+        resolver = a.ArtworkResolver(object())
+        resolver._musicbrainz_json = AsyncMock(side_effect=ValueError("temporary error"))
+        resolver._deezer_json = AsyncMock(side_effect=[
+            {"data": [{"title": track.title, "artist": {"name": track.artist}, "album": {"id": 5}}]},
+            deezer_album(5, track.artist),
+        ])
+        self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
+        self.assertEqual(resolver._deezer_json.await_count, 2)
+
+    async def test_source_status_retry_and_search(self):
+        station = next(s for s in STATIONS if s.brand == "veronica")
+        resolver = a.ArtworkResolver(object())
+        resolver.lookup = AsyncMock(side_effect=ValueError("temporarily unavailable"))
+        resolver.enrich({station.id: TRACK}, [station], asyncio.create_task, NOW)
+        self.assertEqual(resolver.status(station, TRACK)["artwork_status"], "searching")
+        await resolver.worker
+        self.assertEqual(resolver.status(station, TRACK)["artwork_status"], "retry")
+        self.assertEqual(resolver.status(station, None)["artwork_status"], "no_track")
+
     async def test_native_first_cache_and_no_old_art(self):
         resolver = a.ArtworkResolver(object())
         resolver.lookup = AsyncMock(return_value=URL)

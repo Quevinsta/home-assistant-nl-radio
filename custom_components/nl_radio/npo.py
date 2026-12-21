@@ -93,14 +93,15 @@ def blend_url(website, now):
 
 
 class NPOProvider:
-    def __init__(self, session):
+    def __init__(self, session, shared=None):
         self.session = session
+        self.shared = shared if shared is not None else asyncio.Semaphore(12)
 
     async def _fetch_station(self, station):
         blend = station.key == "blend"
         url = blend_url(station.website, datetime.now(timezone.utc)) if blend else station.website + "api/tracks"
         try:
-            async with self.session.get(url, timeout=aiohttp.ClientTimeout(total=12),
+            async with self.shared, self.session.get(url, timeout=aiohttp.ClientTimeout(total=12),
                     headers={"Accept": "application/json"},
                     allow_redirects=False) as response:
                 if response.status != 200:

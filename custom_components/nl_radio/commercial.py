@@ -104,13 +104,14 @@ def parse_qmusic(payload, now):
 
 
 class CommercialProvider:
-    def __init__(self, session):
+    def __init__(self, session, shared=None):
         self.session = session
+        self.shared = shared if shared is not None else asyncio.Semaphore(12)
         self.limit = asyncio.Semaphore(8)
 
     async def read(self, url, params, content_types):
         try:
-            async with self.limit, self.session.get(
+            async with self.limit, self.shared, self.session.get(
                 url, params=params, timeout=aiohttp.ClientTimeout(total=10),
                 headers={"Accept": ", ".join(sorted(content_types))}, allow_redirects=False
             ) as response:

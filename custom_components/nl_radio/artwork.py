@@ -6,6 +6,8 @@ from collections import OrderedDict
 from dataclasses import replace
 from datetime import datetime, timezone
 import json
+import hashlib
+import math
 import re
 import time
 import unicodedata
@@ -184,6 +186,84 @@ def deezer_cover(url):
     return None
 
 
+def artwork_source(url):
+    """Classify a verified fallback link without exposing it in diagnostics."""
+    if deezer_cover(url):
+        return "deezer"
+    if not isinstance(url, str) or len(url) > 2048 or any(ord(c) < 33 for c in url) or "\\" in url:
+        return None
+    try:
+        p = urlsplit(url)
+        if p.scheme != "https" or p.username or p.password or p.port not in (None, 443) or p.query or p.fragment:
+            return None
+        if p.hostname == "img.talparad.io" and re.fullmatch(r"/tracks/[A-Z]{2}[A-Z0-9]{3}[0-9]{7}\.jpg", p.path):
+            return "talpa"
+        if p.hostname == "coverartarchive.org" and re.fullmatch(r"/release-group/[0-9a-f-]{36}/front-(?:250|500|1200)", p.path):
+            return "musicbrainz"
+        if (p.hostname == "archive.org" or (p.hostname and p.hostname.endswith(".archive.org"))) and p.path.startswith(("/download/", "/items/")):
+            return "musicbrainz"
+    except ValueError:
+        pass
+    return None
+
+
+class VerifiedArtworkCache:
+    """Bounded restart-safe cache of independently matched URLs, never image bytes."""
+    def __init__(self, changed=None):
+        self.rows = OrderedDict()
+        self.changed = changed or (lambda: None)
+
+    @staticmethod
+    def digest(key):
+        return hashlib.sha256(json.dumps(key, ensure_ascii=False).encode()).hexdigest()
+
+    def restore(self, data):
+        now = time.time()
+        self.rows.clear()
+        if not isinstance(data, dict):
+            return
+        for key, row in list(data.items())[-CACHE_LIMIT:]:
+            if (not isinstance(key, str) or not re.fullmatch(r"[a-f0-9]{64}", key)
+                    or not isinstance(row, list) or len(row) != 2):
+                continue
+            expires, url = row
+            if (type(expires) in (int, float) and now < expires <= now + POSITIVE_TTL
+                    and math.isfinite(expires) and artwork_source(url)):
+                self.rows[key] = (expires, url)
+
+    def get(self, key):
+        digest = self.digest(key)
+        row = self.rows.get(digest)
+        if row and row[0] > time.time():
+            self.rows.move_to_end(digest)
+            return row
+        if row:
+            self.rows.pop(digest, None)
+            self.changed()
+        return None
+
+    def put(self, key, url):
+        if not artwork_source(url):
+            return
+        digest = self.digest(key)
+        self.rows[digest] = (time.time() + POSITIVE_TTL, url)
+        self.rows.move_to_end(digest)
+        while len(self.rows) > CACHE_LIMIT:
+            self.rows.popitem(last=False)
+        self.changed()
+
+    def reject(self, url):
+        stale = [k for k, row in self.rows.items() if row[1] == url]
+        for k in stale:
+            self.rows.pop(k)
+        if stale:
+            self.changed()
+
+    def snapshot(self):
+        now = time.time()
+        return {key: list(row) for key, row in self.rows.items() if row[0] > now}
+
+
 def deezer_candidates(payload, track, *, veronica=False):
     """Search rank is not proof: require an exact primary artist and title."""
     rows = payload.get("data") if isinstance(payload, dict) else None
@@ -267,9 +347,12 @@ def deezer_album_cover(payload, track, album_id, verified_primary=None):
 
 
 class ArtworkResolver:
-    def __init__(self, session):
+    def __init__(self, session, persistent=None):
         self.session = session
+        self.persistent = persistent if persistent is not None else VerifiedArtworkCache()
         self.cache = OrderedDict()
+        self.failures = {}
+        self.inflight = set()
         self.pending = {}
         self.failed_urls = OrderedDict()
         self.worker = None
@@ -278,6 +361,7 @@ class ArtworkResolver:
         """A native artwork entity could not load this image. Retry after cooldown."""
         if not url:
             return
+        self.persistent.reject(url)
         self.failed_urls[url] = time.monotonic() + 300
         self.failed_urls.move_to_end(url)
         while len(self.failed_urls) > CACHE_LIMIT:
@@ -308,11 +392,16 @@ class ArtworkResolver:
                 result[station.id] = track
             key = key_for(station, track)
             cached = self.cache.get(key)
+            if (not cached or cached[0] <= time.monotonic()) and (saved := self.persistent.get(key)):
+                if not self.rejected(saved[1]):
+                    cached = (time.monotonic() + max(0, saved[0] - time.time()), saved[1])
+                    self.cache[key] = cached
+                    self._trim_cache()
             if cached and cached[0] > time.monotonic() and not self.rejected(cached[1]):
                 self.cache.move_to_end(key)
                 if cached[1]:
                     result[station.id] = replace(track, artwork=cached[1])
-            else:
+            elif key not in self.inflight:
                 needed[key] = track
         # Keep waiting current tracks ahead of new arrivals. Rebuilding in
         # catalogue order every poll could repeatedly postpone theme channels.
@@ -333,20 +422,47 @@ class ArtworkResolver:
             batch = list(self.pending.items())[:4]
             for key, _ in batch:
                 self.pending.pop(key, None)
-            await asyncio.gather(*(self._cache_one(key, track) for key, track in batch))
-            for key, _ in batch:
-                self.pending.pop(key, None)
+            self.inflight.update(key for key, _ in batch)
+            try:
+                await asyncio.gather(*(self._cache_one(key, track) for key, track in batch))
+            finally:
+                self.inflight.difference_update(key for key, _ in batch)
 
     async def _cache_one(self, key, track):
         try:
             url = await self.lookup(key, track)
             ttl = POSITIVE_TTL if url else NEGATIVE_TTL
+            self.failures.pop(key, None)
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
             url, ttl = None, VERONICA_RETRY_TTL if key[0] == "veronica" else RETRY_TTL
+            self.failures[key] = True
+        if url and not self.rejected(url):
+            self.persistent.put(key, url)
         self.cache[key] = (time.monotonic() + ttl, url)
         self.cache.move_to_end(key)
+        self._trim_cache()
+
+    def _trim_cache(self):
         while len(self.cache) > CACHE_LIMIT:
-            self.cache.popitem(last=False)
+            removed, _ = self.cache.popitem(last=False)
+            self.failures.pop(removed, None)
+
+    def status(self, station, track):
+        if not track:
+            return {"artwork_source": None, "artwork_status": "no_track"}
+        if track.artwork and not self.rejected(track.artwork):
+            return {"artwork_source": artwork_source(track.artwork) or "broadcaster", "artwork_status": "available"}
+        key = key_for(station, track)
+        cached = self.cache.get(key)
+        if key in self.pending or key in self.inflight:
+            state = "searching"
+        elif cached and cached[0] > time.monotonic() and not cached[1]:
+            state = "retry" if key in self.failures else "not_found"
+        elif self.rejected(track.artwork):
+            state = "retry"
+        else:
+            state = "waiting"
+        return {"artwork_source": None, "artwork_status": state}
 
     async def image_exists(self, url, *, redirect=False):
         async with self.session.head(url, timeout=aiohttp.ClientTimeout(total=6),
@@ -456,11 +572,35 @@ class ArtworkResolver:
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                 # Artwork source failure must not block other sources.
                 pass
+        # For other providers with no recording ID, try the independent Deezer
+        # catalogue if the existing MusicBrainz source has no reliable image.
+        # ISRC paths stay as before; Deezer search cannot reliably prove ISRC.
+        mb_failed = False
+        try:
+            url = await self._musicbrainz_lookup(track, code, mediahuis, brand == "veronica")
+            if url:
+                return url
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
+            mb_failed = True
+        if not mediahuis and not code:
+            try:
+                url = await self._deezer_lookup(track)
+                if url:
+                    return url
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
+                deezer_failed = True
+        if mb_failed or deezer_failed:
+            # A temporary source failure is not proof of no matching cover.
+            raise ValueError("Artwork catalog temporarily unavailable")
+        return None
+
+    async def _musicbrainz_lookup(self, track, code, mediahuis, veronica):
+        verify_album = mediahuis or not code
         query = (f'isrc:{code}' if code else
                  f'recording:"{query_escape(track.title)}" AND artist:"{query_escape(track.artist)}"')
         payload = await self._musicbrainz_json(MB, {"query": query, "fmt": "json", "limit": 5})
-        for group in release_groups(payload, track, verified_album=mediahuis, veronica=brand == "veronica"):
-            if mediahuis:
+        for group in release_groups(payload, track, verified_album=verify_album, veronica=veronica):
+            if verify_album:
                 # Recording search often omits album credits. Confirm the
                 # actual release group belongs to the requested artist.
                 info = await self._musicbrainz_json(MB.rsplit("/", 1)[0] + "/release-group/" + group,
@@ -493,7 +633,4 @@ class ArtworkResolver:
                     return url
                 if response.status != 404:
                     raise ValueError("Cover Art Archive unavailable")
-        if brand == "veronica" and deezer_failed:
-            # A temporary catalog failure is not proof of no matching cover.
-            raise ValueError("Veronica artwork catalog temporarily unavailable")
         return None

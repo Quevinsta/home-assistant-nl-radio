@@ -1,5 +1,7 @@
 """Offline API and multi-brand regression tests."""
 import sys
+import asyncio
+from unittest.mock import patch
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import types
@@ -12,7 +14,7 @@ module = types.ModuleType(PKG)
 module.__path__ = [str(ROOT / "custom_components/nl_radio")]
 sys.modules[PKG] = module
 from nl_radio_client_test import api
-from nl_radio_client_test.const import STATIONS, DEFAULT_STATIONS, selected_stations
+from nl_radio_client_test.const import STATIONS, DEFAULT_STATIONS, selected_stations, poll_interval
 
 NOW = datetime(2026, 12, 15, 19, 30, tzinfo=timezone.utc)
 VERONICA = selected_stations(DEFAULT_STATIONS)
@@ -25,6 +27,13 @@ def payload(stations=VERONICA):
             for s in stations}
 
 class TestMetadata(unittest.TestCase):
+    def test_poll_interval_compatibility_and_validation(self):
+        self.assertEqual(poll_interval({}), 30)
+        for seconds in (30, 45, 60):
+            self.assertEqual(poll_interval({"poll_interval": str(seconds)}), seconds)
+        for bad in (0, 10, 90, "invalid", None, True):
+            self.assertEqual(poll_interval({"poll_interval": bad}), 30)
+
     def test_all_five(self):
         self.assertEqual(set(api.parse_payload(payload(), VERONICA)), {s.id for s in VERONICA})
     def test_fields(self):
@@ -123,6 +132,38 @@ class TestHttp(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(any(k.startswith("slam_") for k in data))
         self.failure.clear()
         self.assertEqual(len(await client.fetch()),25)
+    async def test_repeated_brand_outage_backs_off_and_recovers(self):
+        client = self.client()
+        self.failure = {"slam"}
+        with patch.object(api, "time", types.SimpleNamespace(monotonic=lambda: 100)):
+            await client.fetch()
+            await client.fetch()
+            before = len([r for r in self.requests if r[0] == "slam"])
+            result = await client.fetch()
+            self.assertEqual(len(result), 15)
+            self.assertEqual(len([r for r in self.requests if r[0] == "slam"]), before)
+        self.failure.clear()
+        with patch.object(api, "time", types.SimpleNamespace(monotonic=lambda: 161)):
+            self.assertEqual(len(await client.fetch()), 25)
+            self.assertEqual(client.retry_after, {})
+
+    async def test_all_94_stations_share_bounded_request_limiter(self):
+        client = self.client(STATIONS)
+        self.assertEqual(len(client.stations), 94)
+        for provider in client.providers.values():
+            if hasattr(provider, "shared"):
+                self.assertIs(provider.shared, client.shared)
+        active = peak = 0
+        async def pretend_request():
+            nonlocal active, peak
+            async with client.shared:
+                active += 1
+                peak = max(peak, active)
+                await asyncio.sleep(.001)
+                active -= 1
+        await asyncio.gather(*(pretend_request() for _ in STATIONS))
+        self.assertEqual(peak, 12)
+
     async def test_http_error(self):
         self.failure={"slam","veronica","100nl","sublime"}
         with self.assertRaises(api.MetadataError): await self.client().fetch()
