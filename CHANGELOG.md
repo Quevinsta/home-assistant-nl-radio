@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.18 — 2026-12-21
+
+- Restore native album artwork immediately for all 25 Mediahuis stations; independent lookup is only used for missing, inaccessible, known mismatched or suspicious reused artwork. A bounded cache detects the same Mediahuis cover across different artists, while allowing songs by the same artist to share artwork.
+- Preserve beta 17 track-identity protection against stale images. Restore valid native cover links in playlist history while excluding confirmed incorrect combinations.
+
 ## 0.1.0-beta.17 — 2026-12-21
 
 - Independently resolve artwork for all 25 Mediahuis stations by exact recording artist/title instead of trusting unrelated native images. Reject explicitly unrelated release artists and compilation release groups. Use station logos when no trustworthy cover is found. Preserve historical tracks while excluding old unverified Mediahuis artwork.

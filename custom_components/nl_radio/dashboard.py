@@ -6,8 +6,9 @@ from homeassistant.core import HomeAssistant
 
 CARD_URL = "/nl_radio/nl-radio-card.js"
 PANEL_PATH = "nl-radio-control"
-PANEL_URL = "/nl_radio/nl-radio-panel-v17.js"
-PREVIOUS_PANEL_URL = "/nl_radio/nl-radio-panel-v16.js"
+PANEL_URL = "/nl_radio/nl-radio-panel-v18.js"
+PREVIOUS_PANEL_URL = "/nl_radio/nl-radio-panel-v17.js"
+LEGACY_V16_PANEL_URL = "/nl_radio/nl-radio-panel-v16.js"
 OLDER_PANEL_URL = "/nl_radio/nl-radio-panel-v15.js"
 LEGACY_PANEL_URL = "/nl_radio/nl-radio-panel.js"
 REGISTERED = "nl_radio_card_registered"
@@ -21,6 +22,7 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
         StaticPathConfig(CARD_URL, str(path), False),
         StaticPathConfig(PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(PREVIOUS_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
+        StaticPathConfig(LEGACY_V16_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(OLDER_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(LEGACY_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig("/nl_radio/brand.png", str(path.parent.parent / "brand" / "icon.png"), False),
@@ -30,8 +32,8 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
     ])
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.17")
-        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.17")
+        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.18")
+        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.18")
     hass.data[REGISTERED] = True
 
 
@@ -49,7 +51,7 @@ async def async_sync_panel(hass, entry):
     if hass.data.get("nl_radio_panel_registered"):
         return
     await panel_custom.async_register_panel(hass, frontend_url_path=PANEL_PATH,
-        webcomponent_name="nl-radio-panel-v17", sidebar_title="NL Radio", sidebar_icon="mdi:radio",
-        module_url=f"{PANEL_URL}?v=0.1.0-beta.17", require_admin=False,
-        config={"version": "0.1.0-beta.17"})
+        webcomponent_name="nl-radio-panel-v18", sidebar_title="NL Radio", sidebar_icon="mdi:radio",
+        module_url=f"{PANEL_URL}?v=0.1.0-beta.18", require_admin=False,
+        config={"version": "0.1.0-beta.18"})
     hass.data["nl_radio_panel_registered"] = True

@@ -71,6 +71,31 @@ def normal(value):
     return " ".join(unicodedata.normalize("NFKC", value or "").casefold().split())
 
 
+# Confirmed source-side mismatches. Match the exact recording and cover path,
+# not the whole artist or URL: a different track can legitimately use that cover.
+KNOWN_BAD_MEDIAHUIS = frozenset({
+    ("america", "a horse with no name",
+     "/metadata/covers/bd3e5c70-925e-467d-8556-d1eb15e7431f.jpg"),
+})
+
+
+def mediahuis_cover_path(url):
+    if not isinstance(url, str):
+        return None
+    try:
+        parts = urlsplit(url)
+        if (parts.scheme == "https" and parts.hostname == "cdn-metadata.mediahuisradio.nl"
+                and not parts.username and not parts.password and parts.port in (None, 443)):
+            return parts.path
+    except ValueError:
+        pass
+    return None
+
+
+def known_bad_mediahuis_cover(artist, title, url):
+    return (normal(artist), normal(title), mediahuis_cover_path(url)) in KNOWN_BAD_MEDIAHUIS
+
+
 def query_escape(value):
     return re.sub(r'([+\-!(){}\[\]^"~*?:\\/|&])', r"\\\1", value)
 
@@ -134,6 +159,9 @@ class ArtworkResolver:
         self.cache = OrderedDict()
         self.pending = {}
         self.failed_urls = OrderedDict()
+        # Bounded map of CDN image paths to observed artists (None = collision).
+        # One album can cover multiple songs by the same artist.
+        self.mediahuis_artists = OrderedDict()
         self.worker = None
 
     def reject_image(self, url):
@@ -148,6 +176,30 @@ class ArtworkResolver:
     def rejected(self, url):
         return bool(url and self.failed_urls.get(url, 0) > time.monotonic())
 
+    def _observe_mediahuis(self, tracks, stations, now):
+        """Detect a reused opaque cover across different artists before rendering."""
+        for station in stations:
+            track = tracks.get(station.id)
+            if (station.provider != "mediahuis" or not track or not track.is_current(now)
+                    or known_bad_mediahuis_cover(track.artist, track.title, track.artwork)):
+                continue
+            path = mediahuis_cover_path(track.artwork)
+            if not path:
+                continue
+            artist = normal(track.artist)
+            if path not in self.mediahuis_artists:
+                self.mediahuis_artists[path] = artist
+            elif self.mediahuis_artists[path] != artist:
+                self.mediahuis_artists[path] = None
+            self.mediahuis_artists.move_to_end(path)
+            while len(self.mediahuis_artists) > CACHE_LIMIT:
+                self.mediahuis_artists.popitem(last=False)
+
+    def _suspect_mediahuis(self, track):
+        path = mediahuis_cover_path(track.artwork)
+        return (known_bad_mediahuis_cover(track.artist, track.title, track.artwork)
+                or (path in self.mediahuis_artists and self.mediahuis_artists[path] is None))
+
     def enrich(self, tracks, stations, schedule, now=None):
         """Return promptly; await no HTTP during metadata refresh."""
         if self.session is None:
@@ -155,15 +207,16 @@ class ArtworkResolver:
         now = now or datetime.now(timezone.utc)
         self.pending = {}
         result = dict(tracks)
+        stations = tuple(stations)
+        self._observe_mediahuis(tracks, stations, now)
         for station in stations:
             track = tracks.get(station.id)
             if not track or not track.is_current(now):
                 continue
-            # Mediahuis returns opaque cover IDs that can refer to an entirely
-            # different recording (observed: America paired with a CYRIL cover).
-            # Its response offers no corresponding artwork artist/title to verify.
-            # Resolve independently rather than trusting that image.
-            if track.artwork and station.provider != "mediahuis" and not self.rejected(track.artwork):
+            # Native artwork is preferred; only an observed conflict or a
+            # confirmed bad association warrants independent lookup.
+            suspect = station.provider == "mediahuis" and self._suspect_mediahuis(track)
+            if track.artwork and not suspect and not self.rejected(track.artwork):
                 continue
             if track.artwork:
                 track = replace(track, artwork=None)

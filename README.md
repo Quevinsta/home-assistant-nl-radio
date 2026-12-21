@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.17"><strong>v0.1.0-beta.17</strong></a> · HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.18"><strong>v0.1.0-beta.18</strong></a> · HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -57,6 +57,8 @@ Open **NL Radio** in de zijbalk na installatie en herstart. Het Control Center b
 | **Nu op de radio** — artiest, titel en albumhoes | **Geschiedenis** — recent afgespeelde nummers |
 | **Afspeelbediening** — kies je mediaspeler, speel af, pauzeer of stop | **Favoriete nummers** — bewaar je favoriete tracks |
 | **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
+
+> **Bèta 18:** herstelt de directe albumhoezen van Mediahuis. Alleen ontbrekende, onbereikbare of verdachte hoezen worden onafhankelijk opgezocht. De bescherming tegen verouderde afbeeldingen blijft actief.
 
 > **Bèta 17:** albumhoezen van Mediahuis worden onafhankelijk gematcht op artiest én titel. Zonder betrouwbare match toont het Control Center het zenderlogo; een oude native afbeelding mag niet bij een nieuw nummer verschijnen.
 
@@ -172,7 +174,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.17` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.18` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -196,7 +198,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v17.js?v=0.1.0-beta.17` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v18.js?v=0.1.0-beta.18` als JavaScript-module toe.
 
 </details>
 
@@ -295,7 +297,7 @@ Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officië
 <details>
 <summary><strong>Albumhoezen en fallback</strong></summary>
 
-NL Radio gebruikt artwork van de zender indien beschikbaar, behalve bij Mediahuis (Radio Veronica, 100% NL, SLAM! en Sublime). Vanaf bèta 17 worden Mediahuis-hoezen onafhankelijk opgezocht op artiest én titel, omdat de bron soms een verkeerde hoes levert; zonder match blijft de albumhoes leeg. Dit kan betekenen dat het zenderlogo vaker of tijdelijk zichtbaar is. Oude ongeverifieerde Mediahuis-hoezen worden bij het herstellen van de geschiedenis niet geladen; nummers blijven behouden. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
+Vanaf bèta 18 gebruikt NL Radio weer direct de artwork van alle zenders, inclusief Mediahuis (Radio Veronica, 100% NL, SLAM! en Sublime). Alleen bij een ontbrekende of onbereikbare afbeelding, een bekende foutieve combinatie van artiest, titel en hoes, of hergebruik van dezelfde Mediahuis-hoes bij verschillende artiesten wordt een onafhankelijke match gezocht. Verschillende nummers van dezelfde artiest mogen dezelfde hoes gebruiken. Omdat de bron geen afzonderlijke artiestgegevens bij de afbeelding levert, kunnen nieuwe fouten van de bron niet altijd worden herkend. Bij het herstellen van de geschiedenis worden alleen bekende foutieve Mediahuis-combinaties geweerd; overige hoezen en nummers blijven behouden. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
 
 </details>
 

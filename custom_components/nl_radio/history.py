@@ -4,20 +4,21 @@ from datetime import datetime, timezone, timedelta
 from urllib.parse import urlsplit
 
 from .api import Track, clean_text, parse_time
+from .artwork import known_bad_mediahuis_cover
 from .titles import RADIO_538_IDS, format_538_title
 
 HISTORY_LIMIT = 25
 DUPLICATE_WINDOW = timedelta(seconds=5)
 
 
-def _artwork(value):
-    """Restore bounded HTTPS URLs, excluding unverified legacy Mediahuis covers."""
+def _artwork(value, artist, title):
+    """Restore bounded HTTPS URLs, excluding confirmed mismatched covers."""
     if not isinstance(value, str) or len(value) > 2048:
         return None
     try:
         u = urlsplit(value)
         if (u.scheme == "https" and u.hostname and not u.username and not u.password
-                and u.hostname != "cdn-metadata.mediahuisradio.nl"):
+                and not known_bad_mediahuis_cover(artist, title, value)):
             return value
     except ValueError:
         pass
@@ -32,10 +33,10 @@ def _restore_row(row):
     duration = row.get("duration")
     observed = parse_time(row.get("observed_at"))
     if artist and title and start is None and duration is None and observed is not None:
-        return Track(artist, title, None, None, _artwork(row.get("album_art")), observed_at=observed)
+        return Track(artist, title, None, None, _artwork(row.get("album_art"), artist, title), observed_at=observed)
     if not artist or not title or start is None or type(duration) is not int or not 0 < duration <= 86400:
         return None
-    return Track(artist, title, start, duration, _artwork(row.get("album_art")))
+    return Track(artist, title, start, duration, _artwork(row.get("album_art"), artist, title))
 
 
 def _row(track):
