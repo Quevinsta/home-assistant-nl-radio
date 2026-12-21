@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.20"><strong>v0.1.0-beta.20</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.21"><strong>v0.1.0-beta.21</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -182,7 +182,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.20` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.21` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -206,7 +206,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.20` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.21` als JavaScript-module toe.
 
 </details>
 
@@ -305,7 +305,7 @@ Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officië
 <details>
 <summary><strong>Albumhoezen en fallback</strong></summary>
 
-Vanaf bèta 20 worden de ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zenders (Radio Veronica, 100% NL, SLAM! en Sublime) niet meer rechtstreeks vertrouwd. De integratie zoekt eerst via de openbare Deezer-catalogus naar artiest én titel en controleert afzonderlijk de albumartiest. Een coverversie van een andere artiest wordt niet geaccepteerd. Bij samenwerkingen moeten alle opgegeven artiesten via de trackdetails zijn bevestigd. Bij geen betrouwbare match volgt MusicBrainz en Cover Art Archive met extra controle op de albumartiest. De afbeelding kan van een ander album van dezelfde artiest komen waarop het nummer staat; een originele eerste uitgave is niet gegarandeerd. Oude ongeverifieerde Mediahuis-hoezen worden bij het herstellen van de geschiedenis verwijderd; de nummers blijven behouden. Voor andere zenders blijft native artwork de eerste keuze. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt. Alleen openbare muziekinformatie gaat naar deze diensten, zonder account of API-sleutel. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de begrensde achtergrondzoekopdracht kan één of meer verversingen duren. Bij bronuitval of geen betrouwbare match verschijnt het zenderlogo in plaats van een mogelijk verkeerde hoes.
+Vanaf bèta 20 worden de ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zenders (Radio Veronica, 100% NL, SLAM! en Sublime) niet meer rechtstreeks vertrouwd. De integratie zoekt eerst via de openbare Deezer-catalogus naar artiest én titel en controleert afzonderlijk de albumartiest. Sinds bèta 21 herkent Veronica ook beperkte titelvarianten, zoals een ontbrekend `The` aan het begin, komma’s en typografische apostroffen. De artiest- en albumartiestcontrole blijven ongewijzigd. Een coverversie van een andere artiest wordt niet geaccepteerd. Bij samenwerkingen moeten alle opgegeven artiesten via de trackdetails zijn bevestigd. Bij geen betrouwbare match volgt MusicBrainz en Cover Art Archive met extra controle op de albumartiest. De afbeelding kan van een ander album van dezelfde artiest komen waarop het nummer staat; een originele eerste uitgave is niet gegarandeerd. Oude ongeverifieerde Mediahuis-hoezen worden bij het herstellen van de geschiedenis verwijderd; de nummers blijven behouden. Voor andere zenders blijft native artwork de eerste keuze. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt. Alleen openbare muziekinformatie gaat naar deze diensten, zonder account of API-sleutel. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de begrensde achtergrondzoekopdracht kan één of meer verversingen duren. Bij bronuitval of geen betrouwbare match verschijnt het zenderlogo in plaats van een mogelijk verkeerde hoes.
 
 </details>
 

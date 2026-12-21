@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.21 — 2026-12-21
+
+- Fix missing artwork on all five Radio Veronica channels by accepting limited broadcast title transcription differences while retaining exact artist and verified album credits. Recognize an omitted leading definite article, comma differences and typographic apostrophes; reject unrelated artists and version suffixes. Other providers retain their existing title matching policy.
+- Keep current queued artwork requests ahead of new arrivals, and retry transient Veronica catalog errors after 30 seconds instead of caching them as missing artwork. Shared API rate limits remain in force.
+
 ## 0.1.0-beta.20 — 2026-12-21
 
 - Fix repeated Mediahuis cover-version mixups by using an independent Deezer catalog match for all 25 channels. Require exact recording artist/title and independently check the album artist; reject John Legend covers for Stevie Wonder and other unrelated releases. MusicBrainz/Cover Art Archive fallback also verifies album artist. Keep native artwork for other providers.

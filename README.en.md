@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.20"><strong>v0.1.0-beta.20</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.21"><strong>v0.1.0-beta.21</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -149,7 +149,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.20` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.21` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (8)</strong></summary>
@@ -167,7 +167,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Favorite tracks | `custom:nl-radio-favorites-card` |
 | Playback controls | `custom:nl-radio-playback-card` |
 
-Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.20` as a JavaScript resource.
+Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.21` as a JavaScript resource.
 
 </details>
 
@@ -211,7 +211,7 @@ Beta 9 matches dated schedule titles to verified presenter names for Radio 538, 
 <details>
 <summary><strong>Album artwork</strong></summary>
 
-Since beta 20, opaque cover URLs from all 25 Mediahuis stations (Radio Veronica, 100% NL, SLAM! and Sublime) are not trusted directly. An independent public Deezer catalog search requires the exact track title and primary artist, then verifies the album artist separately. For collaborations the track details must confirm every credited artist. MusicBrainz and Cover Art Archive remain the fallback with an additional album-credit check. The cover may represent another release by the same artist containing that recording, not necessarily the original release. Old unverified Mediahuis covers are removed on history restoration without deleting track entries. Other providers still prefer native art; Talpa uses ISRC-based artwork when available. Only public musical metadata is sent, with no account or API key. Lookups are bounded and cached in memory; they may take one or more refreshes. If no reliable image is found or the catalogs are unavailable, the station logo is used instead of a potentially incorrect cover.
+Since beta 20, opaque cover URLs from all 25 Mediahuis stations (Radio Veronica, 100% NL, SLAM! and Sublime) are not trusted directly. An independent public Deezer catalog search requires the exact track title and primary artist, then verifies the album artist separately. Since beta 21, Veronica additionally recognizes limited title transcription differences (a leading The, commas and typographic apostrophes), without relaxing artist or album credits. For collaborations the track details must confirm every credited artist. MusicBrainz and Cover Art Archive remain the fallback with an additional album-credit check. The cover may represent another release by the same artist containing that recording, not necessarily the original release. Old unverified Mediahuis covers are removed on history restoration without deleting track entries. Other providers still prefer native art; Talpa uses ISRC-based artwork when available. Only public musical metadata is sent, with no account or API key. Lookups are bounded and cached in memory; they may take one or more refreshes. If no reliable image is found or the catalogs are unavailable, the station logo is used instead of a potentially incorrect cover.
 
 </details>
 

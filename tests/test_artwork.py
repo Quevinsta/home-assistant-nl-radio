@@ -49,6 +49,24 @@ class Parse(unittest.TestCase):
         from nl_radio_client_test.cover_image import safe_image_url
         self.assertEqual(safe_image_url(VERIFIED), VERIFIED)
 
+    def test_veronica_transcription_differences(self):
+        for artist, broadcast, catalog in (
+            ("Michael Jackson", "Way You Make Me Feel", "The Way You Make Me Feel"),
+            ("A Flock Of Seagulls", "More You Live The More You Love", "The More You Live, The More You Love"),
+            ("Bill Withers", "Ain't No Sunshine", "Ain’t No Sunshine"),
+        ):
+            track = api.Track(artist, broadcast, NOW, 245, None)
+            def row(title, name, ident):
+                return {"title": title, "artist": {"name": name}, "album": {"id": ident}}
+            data = {"data": [row(catalog, "Cover Artist", 1),
+                             row(catalog + " (Remix)", artist, 2),
+                             row(catalog, artist, 3),
+                             row(broadcast, artist, 4)]}
+            self.assertEqual(a.deezer_candidates(data, track), [4])
+            self.assertEqual(a.deezer_candidates(data, track, veronica=True), [4, 3])
+            self.assertIsNone(a.deezer_album_cover(deezer_album(3, "Cover Artist"), track, 3))
+            self.assertEqual(a.deezer_album_cover(deezer_album(3, artist), track, 3), VERIFIED)
+
     def test_isrc(self):
         for value in (None, "ABC", "../path", "USAT2260000?", "USAT226000099"):
             self.assertIsNone(a.isrc(value))
@@ -149,7 +167,7 @@ class Background(unittest.IsolatedAsyncioTestCase):
         await resolver.worker
         result = resolver.enrich(tracks, stations, asyncio.create_task, NOW)
         self.assertTrue(all(t.artwork == VERIFIED for t in result.values()))
-        resolver.lookup.assert_awaited_once()  # Shared track, not 25 lookups.
+        self.assertEqual(resolver.lookup.await_count, 2)  # Shared within each matching policy.
         await resolver.close()
 
     async def test_mediahuis_unique_wrong_cover_never_leaks(self):
@@ -165,6 +183,51 @@ class Background(unittest.IsolatedAsyncioTestCase):
         other = replace(track, artwork=wrong+"?retry=1")
         self.assertIsNone(resolver.enrich({station.id: other}, [station], asyncio.create_task, NOW)[station.id].artwork)
         await resolver.close()
+
+    async def test_veronica_matching_is_scoped_to_all_five_stations(self):
+        track = api.Track("Michael Jackson", "Way You Make Me Feel", NOW, 265, None)
+        search = {"data": [{"title": "The Way You Make Me Feel", "artist": {"name": "Michael Jackson"}, "album": {"id": 2}}]}
+        stations = [s for s in STATIONS if s.brand == "veronica"]
+        self.assertEqual(len(stations), 5)
+        for station in stations:
+            resolver = a.ArtworkResolver(object())
+            resolver._deezer_json = AsyncMock(side_effect=[search, deezer_album(2, "Michael Jackson")])
+            self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
+        other = next(s for s in STATIONS if s.brand == "100nl")
+        self.assertNotEqual(a.key_for(stations[0], track), a.key_for(other, track))
+        resolver = a.ArtworkResolver(object())
+        resolver._deezer_json = AsyncMock(return_value=search)
+        resolver._musicbrainz_json = AsyncMock(return_value={"recordings": []})
+        self.assertIsNone(await resolver.lookup(a.key_for(other, track), track))
+
+    async def test_veronica_transient_failure_retries_next_poll(self):
+        station = next(s for s in STATIONS if s.brand == "veronica")
+        resolver = a.ArtworkResolver(object())
+        resolver._deezer_lookup = AsyncMock(side_effect=ValueError("temporary error"))
+        resolver._musicbrainz_json = AsyncMock(return_value={"recordings": []})
+        key = a.key_for(station, TRACK)
+        with patch.object(a.time, "monotonic", return_value=100):
+            await resolver._cache_one(key, TRACK)
+        self.assertEqual(resolver.cache[key], (130, None))
+
+    async def test_waiting_tracks_keep_priority_over_new_arrivals(self):
+        stations = [s for s in STATIONS if s.brand == "veronica"]
+        resolver = a.ArtworkResolver(object())
+        gate = asyncio.Event()
+        async def lookup(key, track):
+            await gate.wait()
+            return VERIFIED
+        resolver.lookup = lookup
+        tracks = {s.id: replace(TRACK, title=s.name) for s in stations}
+        resolver.enrich(tracks, stations, asyncio.create_task, NOW)
+        await asyncio.sleep(0)
+        waiting = a.key_for(stations[-1], tracks[stations[-1].id])
+        self.assertIn(waiting, resolver.pending)
+        tracks[stations[0].id] = replace(TRACK, title="New arrival")
+        resolver.enrich(tracks, stations, asyncio.create_task, NOW)
+        self.assertEqual(next(iter(resolver.pending)), waiting)
+        gate.set()
+        await resolver.worker
 
     async def test_deezer_stevie_wonder_end_to_end(self):
         track = api.Track("Stevie Wonder", "What Christmas Means To Me", NOW, 145, None)
@@ -196,7 +259,8 @@ class Background(unittest.IsolatedAsyncioTestCase):
         resolver = a.ArtworkResolver(object())
         resolver._deezer_lookup = AsyncMock(side_effect=ValueError("catalog offline"))
         resolver._musicbrainz_json = AsyncMock(side_effect=[payload(), {"artist-credit": [{"name": "Other Artist"}]}])
-        self.assertIsNone(await resolver.lookup(a.key_for(station, TRACK), TRACK))
+        with self.assertRaises(ValueError):
+            await resolver.lookup(a.key_for(station, TRACK), TRACK)
         self.assertEqual(resolver._musicbrainz_json.await_count, 2)
 
     async def test_rejected_native_gets_fallback(self):
