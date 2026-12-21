@@ -1,0 +1,53 @@
+name: Publish release with HACS ZIP
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: Release notes (Markdown)
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nl-radio-release
+  cancel-in-progress: false
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+  publish:
+    needs: tests
+    if: github.repository == 'Quevinsta/home-assistant-nl-radio' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Package and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ inputs.notes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("custom_components/nl_radio/manifest.json"))["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(beta|rc)\.[0-9]+)?$ ]]
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Release or tag already exists; refusing to overwrite."
+            exit 1
+          fi
+          python3 .github/scripts/package-integration.py nl_radio
+          printf '%s\n' "$RELEASE_NOTES" > /tmp/release-notes.md
+          channel=--latest
+          if [[ "$version" == *-* ]]; then channel=--prerelease; fi
+          gh release create "$tag" nl_radio.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NL Radio $tag" --notes-file /tmp/release-notes.md "$channel"
+
+  statistics:
+    needs: publish
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/download-stats.yml

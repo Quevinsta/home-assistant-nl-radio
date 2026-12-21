@@ -11,12 +11,13 @@
 [![Stable release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integration&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Reported installations](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nl_radio.total&label=Reported+installations&logo=home-assistant&color=41BDF5&cacheSeconds=21600)](https://analytics.home-assistant.io/custom_integrations.json)
+[![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.1.0](#new-in-v110) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
+[New in v1.1.1](#new-in-v111) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.1.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.0). Runs entirely inside Home Assistant without a separate server app, account or API key. The maintainer confirmed RC 1 worked in practice; not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.1.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1). Runs entirely inside Home Assistant without a separate server app, account or API key. The maintainer confirmed RC 1 worked in practice; not every hardware combination has been individually tested.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
@@ -26,7 +27,9 @@
 
 The badge above shows reported installations from voluntary Home Assistant Analytics. Only participating installations are counted; missing data does not mean zero. NL Radio does not collect or transmit its own telemetry.
 
-The [daily GitHub report by version](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/usage.yml) lists these figures alongside available release-asset downloads. Updates and repeated downloads count; automatic source archive downloads are not available through the release API. The existing HACS installation method remains unchanged.
+The [daily GitHub report by version](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/usage.yml) lists these figures alongside available release-asset downloads. Updates and repeated downloads count; automatic source archive downloads are not available through the release API. Starting with v1.1.1, HACS releases use `nl_radio.zip` so GitHub tracks downloads of that asset separately. Older releases without the ZIP cannot be measured. The download badge counts all GitHub release assets, not just HACS downloads. The [Download statistics workflow](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml) reports ZIP downloads per version, stable/prerelease totals and 1-, 7- and 30-day changes when snapshots exist. JSON snapshots are retained for up to 90 days.
+
+Maintainers: publish future versions using **Publish release with HACS ZIP** on main after updating the manifest. The workflow verifies the ZIP and automatically records a download report after publishing. ZIP contents have been tested; practical HACS installation and downgrade verification is pending. Older releases without the ZIP may require manual installation from the source archive.
 
 ## Screenshots
 
@@ -73,6 +76,12 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
+## New in v1.1.1
+
+- Christmas hat anchored to the logo; independent snowflakes, sparkling stars and confetti without a moving bar.
+- The tricolor divider stays still and animation remains optional.
+- Measurable HACS ZIP downloads with daily statistics and historical snapshots; no integration telemetry.
+
 ## New in v1.1.0
 
 In **Settings → Appearance → Holiday theme**, choose Automatic, Normal appearance, Christmas, New Year's Eve or New Year. Preview any theme instantly regardless of the date. The selection persists until changed; select Automatic to follow the calendar again. Personal colors, day/night mode and animation settings are preserved.
@@ -98,7 +107,7 @@ The first stable release brings together 28 beta releases and RC 1. The function
 - Export/import versioned personal-preferences JSON via **Settings → Radio**. The backup includes presets and their speaker entity IDs, favorites, colors and layout, but not credentials, stream URLs or listening history. Apply the validated import explicitly; current player/station and integration configuration remain intact. Presets and following are browser-local; favorite order and station colors may sync.
 - The radio alarm blueprint optionally raises volume gradually from a chosen start to end percentage over 1–15 minutes (off by default). For the ramp, select one explicit volume-capable media-player entity that reports the original stream URL as its media_content_id. Otherwise the ramp stops at the initial volume. Pausing, changing the stream or manually adjusting the volume by more than about two percentage points also stops the ramp. Re-import the blueprint and reload automations to refresh an existing installation. Wrapped is deferred.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.0) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 

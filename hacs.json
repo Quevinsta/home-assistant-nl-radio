@@ -1,4 +1,6 @@
 {
   "name": "NL Radio",
-  "homeassistant": "2025.12.5"
+  "homeassistant": "2025.12.5",
+  "zip_release": true,
+  "filename": "nl_radio.zip"
 }
