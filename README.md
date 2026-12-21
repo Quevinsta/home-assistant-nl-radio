@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.22"><strong>v0.1.0-beta.22</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.23"><strong>v0.1.0-beta.23</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -18,7 +18,7 @@
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
-| **94** | **13** | **29** | **8** |
+| **94** | **13** | **29** | **10** |
 
 Een onafhankelijke integratie van Quevinsta. Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel.
 
@@ -167,6 +167,8 @@ ICY levert geen begintijd of speelduur. `observed_at` is het tijdstip waarop de 
 
 ## Dashboardkaart
 
+**Nieuw in bèta 23:** filter de zenderlijst op merk, combineer met zoeken en favorieten, en bekijk het aantal resultaten. Als de gekozen mediaspeler herkenbaar NL Radio of Music Assistant-radio afspeelt, kun je via **Toon spelende zender** de informatie van die zender openen zonder het afspelen te wijzigen. Op smalle schermen scrollen de informatietabs horizontaal; de slaaptimer is inklapbaar en toont bij een actieve timer de eindtijd.
+
 Vanaf bèta 7 is de kaart **NL Radio** automatisch beschikbaar in Home Assistant. Herstart Home Assistant na de update en vernieuw de browser. Open een dashboard, kies **Bewerken → Kaart toevoegen** en zoek naar **NL Radio** onder aangepaste kaarten.
 
 - Kies een actieve zender via een per radiofamilie gegroepeerde lijst. De kaart toont artiest, titel en albumhoes (indien beschikbaar).
@@ -181,16 +183,20 @@ title: NL Radio
 station: joe
 media_player: media_player.woonkamer
 history_limit: 5
+compact: true
+show_artwork: true
+show_programme: true
+show_controls: true
 ```
 
-Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
+Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De visuele editor biedt ook compacte weergave en schakelaars voor albumhoes, programma en afspeelbediening. De standaardweergave blijft ongewijzigd. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.22` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.23` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
-<summary><strong>Losse dashboardkaarten (8)</strong></summary>
+<summary><strong>Losse dashboardkaarten (10)</strong></summary>
 
-Kies uit de kaartkiezer of voeg in de YAML-editor toe; vervang het type voor een van de acht kaarten. `station` en `media_player` zijn optioneel; zonder vaste keuze volgen kaarten de laatst gekozen zender/speler per gebruiker/browser.
+Kies uit de kaartkiezer of voeg in de YAML-editor toe; vervang het type voor een van de tien kaarten. `station` en `media_player` zijn optioneel; zonder vaste keuze volgen kaarten de laatst gekozen zender/speler per gebruiker/browser.
 
 ```yaml
 type: custom:nl-radio-now-card
@@ -208,8 +214,10 @@ media_player: media_player.woonkamer
 | Recent afgespeeld | `custom:nl-radio-history-card` |
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
+| Luisterstatistieken | `custom:nl-radio-statistics-card` |
+| Bronstatus | `custom:nl-radio-status-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v22.js?v=0.1.0-beta.22` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v23.js?v=0.1.0-beta.23` als JavaScript-module toe.
 
 </details>
 

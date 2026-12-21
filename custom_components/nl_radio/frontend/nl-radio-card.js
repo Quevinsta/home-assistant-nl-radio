@@ -12,14 +12,16 @@
       programme: "Programme", nextProgramme: "Up next", noProgramme: "No current programme information", history: "Recently played", play: "Play", stop: "Stop", error: "Playback control failed. Check the media player.",
       disconnected: "Unavailable", loading: "Working…", select: "Select a station and media player" },
   };
+  Object.assign(translations.nl,{compact:"Compacte weergave",artwork:"Albumhoes tonen",programmeVisible:"Programma tonen",controlsVisible:"Afspeelbediening tonen"});
+  Object.assign(translations.en,{compact:"Compact layout",artwork:"Show artwork",programmeVisible:"Show programme",controlsVisible:"Show playback controls"});
   const available = s => s && !["unavailable", "unknown"].includes(s.state);
   const text = v => typeof v === "string" ? v : "";
   const time = (v, lang) => {
     const d = new Date(v);
-    return v && Number.isFinite(d.getTime()) ? d.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit"}) : "";
+    return v && Number.isFinite(d.getTime()) ? d.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit", timeZone:"Europe/Amsterdam"}) : "";
   };
   const artURL = value => {
-    try { if (typeof value === "string" && /^\/nl_radio\/brand(?:-nl)?\.png(?:\?v=\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(value)) return "/nl_radio/brand-nl.png"; if ((typeof value === "string" && /^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value))) return value; const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
+    try { if (typeof value === "string" && /^\/nl_radio\/brand(?:-nl(?:-v15)?)?\.png(?:\?v=\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(value)) return "/nl_radio/brand-nl-v15.png"; if ((typeof value === "string" && /^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value))) return value; const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
     catch { return ""; }
   };
   function trackArtwork(attr, imageState) {
@@ -35,7 +37,7 @@
     return e;
   }
   function radioData(states) {
-    const streams = [], now = new Map(), history = new Map(), programmes = new Map(), images = new Map();
+    const streams = [], now = new Map(), history = new Map(), programmes = new Map(), images = new Map(), logos=new Map();
     for (const [id, state] of Object.entries(states || {})) {
       if (!id.startsWith("sensor.") && !id.startsWith("image.")) continue;
       const a = state.attributes || {};
@@ -46,7 +48,9 @@
       if (a.nl_radio_kind === "history") history.set(a.station_key, state);
       if (a.nl_radio_kind === "programme") programmes.set(a.station_key, state);
       if (a.nl_radio_kind === "album_image") images.set(a.station_key, state);
+      if (a.nl_radio_kind === "station_logo" && available(state)) logos.set(a.station_key,a.entity_picture);
     }
+    for(const station of streams)station.logo=artURL(logos.get(station.id))||station.logo;
     streams.sort((a,b) => a.brand.localeCompare(b.brand) || a.order-b.order || a.name.localeCompare(b.name));
     return {streams, now, history, programmes, images};
   }
@@ -59,7 +63,8 @@
       if (!Number.isInteger(limit) || limit < 0 || limit > 25) throw new Error("history_limit: 0–25");
       if (config.station !== undefined && typeof config.station !== "string") throw new Error("station must be a station ID");
       if (config.media_player !== undefined && (typeof config.media_player !== "string" || !/^media_player\.[a-z0-9_]+$/.test(config.media_player))) throw new Error("media_player must be a media_player entity ID");
-      this._config = {...config, history_limit: limit};
+      for(const k of ["compact","show_artwork","show_programme","show_controls"])if(config[k]!==undefined&&typeof config[k]!=="boolean")throw new Error(k+" must be boolean");
+      this._config = {...config, history_limit: limit};this.toggleAttribute("compact",config.compact===true);
       this._station = config.station || "";
       this._player = config.media_player || "";
       this._error = false;
@@ -68,14 +73,14 @@
       this._render();
     }
     set hass(value) { this._hass = value; this._render(); }
-    getCardSize() { return 5 + Math.min(this._config?.history_limit ?? 5, 5); }
+    getCardSize() { return (this._config?.compact?3:5) + Math.min(this._config?.history_limit ?? 5, 5); }
     getGridOptions() { return {columns: 12, min_columns: 6, rows: "auto"}; }
     _build() {
       if (this.shadowRoot) return;
       const root = this.attachShadow({mode: "open"});
       const style = element("style");
       style.textContent = `
-        :host{display:block;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,inherit)}
+        :host{display:block;container-type:inline-size;color:var(--primary-text-color);font-family:var(--paper-font-body1_-_font-family,inherit)}
         ha-card{padding:18px;box-sizing:border-box;overflow:hidden}
         h2{font-size:20px;line-height:1.3;margin:0 0 16px;font-weight:600}
         .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
@@ -94,20 +99,33 @@
         h3{margin:0 0 9px;font-size:15px;font-weight:600}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--divider-color)}
         .row:last-child{border-bottom:0}.row-main{min-width:0;overflow-wrap:anywhere}.row-title{font-size:14px;font-weight:500}.row-artist,.row-time,.empty{color:var(--secondary-text-color);font-size:12px}
         .row-time{white-space:nowrap;font-variant-numeric:tabular-nums}[hidden]{display:none!important}
-        @media(max-width:360px){ha-card{padding:12px}.cover{width:72px}.song{font-size:16px}}
+        :host([compact]) ha-card{padding:12px}
+        :host([compact]) h2{font-size:16px;margin-bottom:8px}
+        :host([compact]) .controls{gap:7px}
+        :host([compact]) select{padding:7px}
+        :host([compact]) .track{margin-top:10px;min-height:0;gap:10px}
+        :host([compact]) .cover{width:64px;border-radius:8px}
+        :host([compact]) .song{font-size:16px}
+        :host([compact]) .programme{margin-top:8px;padding:8px}
+        :host([compact]) .buttons{margin-top:9px}
+        :host([compact]) .history{margin-top:10px;padding-top:8px}
+        :host([compact]) .row{padding:6px 0}
+        @container(max-width:360px){ha-card{padding:12px}.cover{width:72px}.song{font-size:16px}.controls{gap:7px}.buttons button{padding:6px;min-width:0}}
+        @container(max-width:230px){.track{flex-direction:column;align-items:flex-start}.cover{width:64px}.buttons{flex-wrap:wrap}.row{align-items:flex-start;gap:5px}}
+
       `;
       root.append(style);
       const card = element("ha-card");
       this._heading = element("h2"); card.append(this._heading);
-      const controls = element("div","controls");
-      const stationLabel = element("label"), playerLabel = element("label");
+      const controls = this._selectors=element("div","controls");
+      const stationLabel = element("label"), playerLabel = this._playerField=element("label");
       this._stationLabel = element("span"); this._playerLabel = element("span");
       this._stationSelect = element("select"); this._playerSelect = element("select");
       stationLabel.append(this._stationLabel,this._stationSelect); playerLabel.append(this._playerLabel,this._playerSelect);
       controls.append(stationLabel, playerLabel); card.append(controls);
       this._stationSelect.addEventListener("change", () => {this._autoStation=false;this._station=this._stationSelect.value;this._error=false;this._render();});
       this._playerSelect.addEventListener("change", () => {this._player=this._playerSelect.value;this._error=false;this._render();});
-      const track = element("div","track"), cover = element("div","cover");
+      const track = element("div","track"), cover = this._cover=element("div","cover");
       this._image = element("img"); this._image.alt = ""; this._image.referrerPolicy = "no-referrer";
       this._fallback = element("ha-icon"); this._fallback.setAttribute("icon","mdi:radio");
       this._image.addEventListener("error", () => {if(this._logo && this._image.getAttribute("src")!==this._logo){this._image.classList.add("station-art");this._image.src=this._logo;return;}this._image.hidden=true;this._fallback.hidden=false;});
@@ -120,7 +138,7 @@
       this._programmeDJ=element("div","programme-dj");
       this._programmeNext=element("div","programme-next");
       this._programmeSection.append(this._programmeName,this._programmeDJ,this._programmeNext);card.append(this._programmeSection);
-      const buttons=element("div","buttons");
+      const buttons=this._buttons=element("div","buttons");
       this._play=element("button","play"); this._stop=element("button","stop");
       this._play.type=this._stop.type="button";
       this._play.addEventListener("click",()=>this._action("play")); this._stop.addEventListener("click",()=>this._action("stop"));
@@ -159,12 +177,12 @@
       this._stationName.textContent=station?.name||tr.chooseStation;
       this._song.textContent=text(attr.title)||tr.noTrack;this._artist.textContent=text(attr.artist);
       const imageState = station && data.images.get(station.id);
-      const art=trackArtwork(attr,imageState), logo=artURL(station?.logo), image=art||logo;
+      const showArt=this._config.show_artwork!==false, art=showArt?trackArtwork(attr,imageState):"", logo=showArt?artURL(station?.logo):"", image=art||logo;
       if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.classList.toggle("station-art",!art);this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
       const programme=station&&data.programmes.get(station.id), programmeAttrs=programme&&programme.state!=="unavailable"?programme.attributes:{};
-      this._programmeSection.hidden=!programme;
+      this._programmeSection.hidden=!programme||this._config.show_programme===false;
       this._programmeName.textContent=text(programmeAttrs?.programme)||tr.noProgramme;
-      this._programmeDJ.textContent=Array.isArray(programmeAttrs?.presenters)?programmeAttrs.presenters.filter(x=>typeof x==="string").join(", "):"";
+      this._programmeDJ.textContent=Array.isArray(programmeAttrs?.presenters)?programmeAttrs.presenters.filter(x=>typeof x==="string"&&x.trim().toLowerCase()!==text(programmeAttrs.programme).trim().toLowerCase()).join(", "):"";
       this._programmeDJ.hidden=!this._programmeDJ.textContent;
       const nextName=text(programmeAttrs?.next_programme);
       this._programmeNext.textContent=nextName?[tr.nextProgramme,time(programmeAttrs.next_started_at,lang),nextName].filter(Boolean).join(" · "):"";
@@ -173,6 +191,7 @@
       this._play.disabled=!!this._busy||!station||!player||!h.services?.nl_radio?.play_station;
       this._stop.disabled=!!this._busy||!player||!h.services?.media_player?.media_stop;
       this._status.hidden=!this._error;this._status.textContent=this._error?tr.error:"";
+      this._cover.hidden=this._config.show_artwork===false;this._buttons.hidden=this._playerField.hidden=this._config.show_controls===false;
       this._historySection.hidden=this._config.history_limit===0;
       this._historyTitle.textContent=tr.history;
       const hs=station&&data.history.get(station.id);
@@ -186,7 +205,7 @@
       }
     }
     async _action(action){
-      if(this._busy || (action==="play"&&this._play.disabled) || (action==="stop"&&this._stop.disabled))return;
+      if(this._config.show_controls===false||this._busy || (action==="play"&&this._play.disabled) || (action==="stop"&&this._stop.disabled))return;
       this._busy=true;this._error=false;this._render();
       try{
         if(action==="play")await this._hass.callService("nl_radio","play_station",{station:this._station,media_player:this._player});
@@ -207,12 +226,13 @@
       this._signature=signature;
       const root=this.shadowRoot||this.attachShadow({mode:"open"});
       root.replaceChildren();
-      const style=element("style");style.textContent=":host{display:grid;gap:12px;padding:4px}label{display:grid;gap:6px;color:var(--primary-text-color);font-size:14px}input,select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:8px;color:var(--primary-text-color);background:var(--secondary-background-color);font:inherit}";
+      const style=element("style");style.textContent=":host{display:grid;gap:12px;padding:4px}label{display:grid;gap:6px;color:var(--primary-text-color);font-size:14px}input,select{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--divider-color);border-radius:8px;color:var(--primary-text-color);background:var(--secondary-background-color);font:inherit}input[type=checkbox]{width:20px;height:20px;accent-color:var(--primary-color)}";
       root.append(style);
       const field=(name,caption,control)=>{
         const label=element("label");label.append(element("span","",caption),control);root.append(label);
         control.addEventListener("change",()=>{
           const next={...this._config};let value=control.value;
+          if(control.type==="checkbox")value=control.checked;
           if(name==="history_limit"){value=control.valueAsNumber;if(!Number.isInteger(value)||value<0||value>25)return;}
           if(["station","media_player"].includes(name)&&!value)delete next[name];else next[name]=value;
           this._config=next;
@@ -224,13 +244,16 @@
         const control=element("select"), first=element("option","",placeholder);first.value="";control.append(first);
         const configured=this._config[name];
         if(configured&&!entries.some(e=>e.id===configured)){const opt=element("option","",configured);opt.value=configured;control.append(opt);}
-        for(const entry of entries){const opt=element("option","",entry.name);opt.value=entry.id;control.append(opt);}
+        const groups=new Map();
+        for(const entry of entries){let parent=control;if(entry.brand){if(!groups.has(entry.brand)){const group=element("optgroup");group.label=entry.brand;groups.set(entry.brand,group);control.append(group);}parent=groups.get(entry.brand);}const opt=element("option","",entry.name);opt.value=entry.id;parent.append(opt);}
         control.value=configured||"";field(name,caption,control);
       };
       select("station",nl?"Standaardzender":"Default station",data.streams,nl?"Eerste beschikbare zender":"First available station");
       select("media_player",nl?"Standaardmediaspeler":"Default media player",players,nl?"Kies op de kaart":"Choose on the card");
       const limit=element("input");limit.type="number";limit.min="0";limit.max="25";limit.step="1";limit.value=this._config.history_limit??5;
       field("history_limit",nl?"Aantal recente nummers (0 = verbergen)":"Recent tracks (0 = hide)",limit);
+      const tr=translations[nl?"nl":"en"];for(const [key,label,def] of [["compact",tr.compact,false],["show_artwork",tr.artwork,true],["show_programme",tr.programmeVisible,true],["show_controls",tr.controlsVisible,true]]){const check=element("input");check.type="checkbox";check.checked=this._config[key]??def;field(key,label,check);}
+
     }
   }
   customElements.define("nl-radio-card-editor",NLRadioCardEditor);

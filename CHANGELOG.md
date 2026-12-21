@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.23
+
+- Add a brand filter and results count to the station picker; combine with accent-insensitive search and favorites. A recognized playing station on the selected media player can be viewed without restarting playback.
+- Adapt Control Center and cards to available container width, simplify mobile playback controls and keep the sleep timer collapsed with its active end time in the summary. History favorite actions sit beside tracks.
+- Add standalone listening statistics and source status cards and visual configuration for applicable standalone cards. Pinned unavailable stations cannot silently play a different station.
+- Add compact layout and optional artwork, programme and playback controls to the original dashboard card, grouped station editor, native station logo preference and Amsterdam display times. Keep all existing card types, settings and backend metadata behavior.
+
 ## 0.1.0-beta.22 — 2026-12-21
 
 - Persist up to 1024 independently verified artwork URLs for up to 24 hours across Home Assistant restarts. Store hashed lookup identities and URLs only, never downloaded cover files. Rejected links and expired entries are not reused. Keep beta 21 Veronica matching intact.

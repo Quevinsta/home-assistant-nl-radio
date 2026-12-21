@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.22"><strong>v0.1.0-beta.22</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.23"><strong>v0.1.0-beta.23</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -18,7 +18,7 @@
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
-| **94** | **13** | **29** | **8** |
+| **94** | **13** | **29** | **10** |
 
 An independent integration by Quevinsta. Runs entirely inside Home Assistant, without a separate server, account or API key.
 
@@ -142,6 +142,8 @@ See the [complete station selection](README.md#zenders-94) in the Dutch README.
 
 ## Dashboard card
 
+**New in beta 23:** filter stations by brand, combine with search and favorites, and see the result count. When the selected player is recognized as playing a supported radio station, **Show playing station** opens its details without changing playback. Narrow layouts use horizontally scrolling detail tabs and a collapsible sleep timer showing the active end time.
+
 After updating and restarting Home Assistant, refresh the browser, edit a dashboard and add the **NL Radio** custom card. It shows active stations grouped by brand, current artist/title and available artwork, a media player selector, play/stop and a recent playlist. Its visual editor supports a title, default station, default player and 0–25 recent tracks. Runtime selections do not change saved defaults. Stop stops the selected player regardless of its current source.
 
 ```yaml
@@ -150,12 +152,16 @@ title: NL Radio
 station: joe
 media_player: media_player.living_room
 history_limit: 5
+compact: true
+show_artwork: true
+show_programme: true
+show_controls: true
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.22` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.23` as a JavaScript module in Dashboard Resources.
 
 <details>
-<summary><strong>Standalone dashboard cards (8)</strong></summary>
+<summary><strong>Standalone dashboard cards (10)</strong></summary>
 
 Choose from the card picker or use one of the following YAML card types:
 
@@ -169,8 +175,10 @@ Choose from the card picker or use one of the following YAML card types:
 | Recently played | `custom:nl-radio-history-card` |
 | Favorite tracks | `custom:nl-radio-favorites-card` |
 | Playback controls | `custom:nl-radio-playback-card` |
+| Listening statistics | `custom:nl-radio-statistics-card` |
+| Source status | `custom:nl-radio-status-card` |
 
-Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v22.js?v=0.1.0-beta.22` as a JavaScript resource.
+The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v23.js?v=0.1.0-beta.23` as a JavaScript resource.
 
 </details>
 
