@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.0-beta.28
+
+- Show the installed integration version beside the Control Center title, using the Home Assistant integration manifest. On compact screens the label sits on a second line; it follows the chosen theme.
+- Add a collapsible Quick selection containing up to 30 station/player presets, recent recognized radio stations and listening-based suggestions from radio families. Presets initiate playback only when explicitly clicked; unavailable or excluded targets are blocked.
+- Show a live indicator for the selected player's recognized station. Optionally follow radio playback from Music Assistant or direct streams without sending audio commands; manual browsing stays put until playback changes.
+- Add custom favorite ordering and optional station-inspired accent colors, preserving the existing custom palette. Both preferences can be account-synchronized; presets and automatic following remain browser-local.
+- Export/import personal preferences as versioned JSON, with validation and explicit apply step. No stream URLs, credentials or history; preset media-player IDs are included. Keep the current station/player selection, listening statistics and integration configuration intact.
+- Add independent Sonos volume sliders for supported visible speakers; update slider values without recreating the grouping interface on volume-only refreshes.
+- Improve the radio alarm blueprint with optional gradual volume from configurable start to end level. Existing automations keep ordinary playback by default. The ramp requires a single explicit entity and confirmation of the original stream; it stops on playback or significant volume changes.
+- Wrapped is deferred; existing statistics remain unchanged.
+
 ## 0.1.0-beta.27
 
 - Fix the options form rejecting submissions without custom stations. Custom stations and visible media players are both optional, with saved values suggested rather than enforced as defaults; clearing either field now works even if the frontend omits it from the submitted form.

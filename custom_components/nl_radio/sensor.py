@@ -58,6 +58,7 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
                     "stream_url": self.station.stream_url, "nl_radio_kind": "stream",
                     "brand_name": BRAND_NAMES[self.station.brand],
                     "station_order": station_order(self.station),
+                    "station_color": station_color(self.station),
                     "station_logo": station_logo(self.station),
                     "metadata_supported": self.station.provider != "stream_only",
                     "programme_supported": self.station.id in SOURCES}

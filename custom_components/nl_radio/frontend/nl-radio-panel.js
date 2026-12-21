@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v26";
+  const PANEL_TAG="nl-radio-panel-v28";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -30,7 +30,9 @@
   Object.assign(strings.en,{settings:"Settings",appearance:"Appearance",layout:"Layout",themeMode:"Display mode",dayMode:"Day",nightMode:"Night",systemMode:"Follow system",backgroundColor:"Background",primaryAccent:"Primary accent",secondaryAccent:"Secondary accent",resetAppearance:"Reset default colors"});
   Object.assign(strings.nl,{noVisiblePlayers:"Geen gekozen mediaspelers beschikbaar. Controleer de NL Radio-integratie-instellingen.",mini:"Minispeler",fullView:"Volledig overzicht",sync:"Voorkeuren synchroniseren",syncDescription:"Synchroniseer favorieten, indeling en kleuren via je Home Assistant-account. De mediaspeler blijft lokaal.",syncOn:"Synchronisatie inschakelen",syncOff:"Synchronisatie uitschakelen",syncError:"Synchronisatie niet beschikbaar; lokale voorkeuren blijven behouden.",syncActive:"Synchronisatie actief",periodAll:"Alle tijd",periodToday:"Vandaag",periodWeek:"Laatste 7 dagen",periodMonth:"Laatste 30 dagen",periodYear:"Laatste 365 dagen",exportStats:"CSV exporteren",sessionsHistory:"Recente luistersessies",exportSessions:"Sessies exporteren",sinceBeta:"Periodegegevens worden vanaf bèta 25 bijgehouden.",customBrand:"Eigen zenders"});
   Object.assign(strings.en,{noVisiblePlayers:"No selected media players are available. Check the NL Radio integration options.",mini:"Mini player",fullView:"Full overview",sync:"Sync preferences",syncDescription:"Sync favorites, layout and colors through your Home Assistant account. The media player stays local.",syncOn:"Enable sync",syncOff:"Disable sync",syncError:"Sync unavailable; local preferences are retained.",syncActive:"Sync enabled",periodAll:"All time",periodToday:"Today",periodWeek:"Last 7 days",periodMonth:"Last 30 days",periodYear:"Last 365 days",exportStats:"Export CSV",sessionsHistory:"Recent listening sessions",exportSessions:"Export sessions",sinceBeta:"Period data is collected from beta 25 onward.",customBrand:"Custom stations"});
-  const syncFields=["favorites","tracks","order","hidden","wide","layoutVersion","appearance"];
+  Object.assign(strings.nl,{radioSettings:"Radio",quick:"Snelkeuze",presets:"Radiopresets",savePreset:"Huidige zender en speaker bewaren",removePreset:"Preset verwijderen",presetUnavailable:"Zender of speaker niet beschikbaar",recentStations:"Recent beluisterd",suggestions:"Ook iets voor jou",playingBadge:"Live op gekozen speaker",followRadio:"Volg spelende radiozender",followHelp:"Schakelt alleen de weergave mee, niet de audio.",stationColors:"Gebruik zenderkleuren",favoriteOrder:"Eigen volgorde favorieten",backup:"Instellingen bewaren",exportPrefs:"JSON exporteren",importPrefs:"JSON importeren",importApply:"Import toepassen",importCancel:"Annuleren",importReady:"Bestand gecontroleerd. De persoonlijke voorkeuren worden vervangen; audio en integratieconfiguratie blijven ongewijzigd.",importFailed:"Ongeldig of niet-ondersteund instellingenbestand.",importDone:"Instellingen geïmporteerd.",volumeFailed:"Volume wijzigen mislukt.",backupHelp:"Bevat je persoonlijke indeling, kleuren, favorieten, presets en speaker-ID’s. Geen inloggegevens of luistergeschiedenis."});
+  Object.assign(strings.en,{radioSettings:"Radio",quick:"Quick selection",presets:"Radio presets",savePreset:"Save current station and speaker",removePreset:"Remove preset",presetUnavailable:"Station or speaker unavailable",recentStations:"Recently listened",suggestions:"You might also like",playingBadge:"Live on selected speaker",followRadio:"Follow playing radio station",followHelp:"Changes the display only, not audio playback.",stationColors:"Use station colors",favoriteOrder:"Custom favorite order",backup:"Back up preferences",exportPrefs:"Export JSON",importPrefs:"Import JSON",importApply:"Apply import",importCancel:"Cancel",importReady:"File validated. Personal preferences will be replaced; audio and integration configuration are unchanged.",importFailed:"Invalid or unsupported preferences file.",importDone:"Preferences imported.",volumeFailed:"Volume change failed.",backupHelp:"Includes personal layout, colors, favorites, presets and speaker IDs. No credentials or listening history."});
+  const syncFields=["favorites","tracks","order","hidden","wide","layoutVersion","appearance","stationColors","favoriteOrder"];
   const syncStorageKey="nl_radio_preferences_v1";
   const csvCell=value=>'"'+String(value??"").replace(/^[\x00-\x20]*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
   const defaultAppearance=()=>({mode:"system",background:"#244064",primary:"#78b3ff",secondary:"#ff8a91"});
@@ -54,12 +56,33 @@
       selected,action,onAction,hover:mix(card,primary,.12),shadow:dark?"#07142666":"#33415525",
       error:readable("#dc3545",raised,dark),star:readable("#e9a23b",raised,dark)};
   };
-  const defaults=()=>({favorites:[],tracks:[],station:"",player:"",order:[...sectionDefaults],hidden:[],wide:[...defaultWide],layoutVersion:2,appearance:defaultAppearance()});
+  const defaults=()=>({favorites:[],tracks:[],station:"",player:"",order:[...sectionDefaults],hidden:[],wide:[...defaultWide],layoutVersion:2,appearance:defaultAppearance(),presets:[],followRadio:false,stationColors:false,favoriteOrder:false});
   const prefKey=h=>"nl-radio-panel-v1:"+text(h?.user?.id);
   const memoryPrefs=new Map(),volatilePrefs=new Set();
   const storedPrefs=key=>{if(volatilePrefs.has(key))return memoryPrefs.get(key);try{const raw=localStorage.getItem(key);if(raw!=null)memoryPrefs.set(key,raw);return raw;}catch{return memoryPrefs.get(key);}};
   const writePrefs=(key,prefs)=>{const raw=JSON.stringify(prefs);memoryPrefs.set(key,raw);try{localStorage.setItem(key,raw);volatilePrefs.delete(key);}catch{volatilePrefs.add(key);}};
-  const readPrefs=key=>{try{const p=JSON.parse(storedPrefs(key)||"{}"),out=defaults();for(const k of ["favorites","hidden","wide"])if(Array.isArray(p[k]))out[k]=p[k].filter(v=>typeof v==="string");if(p.layoutVersion!==2&&JSON.stringify(p.wide)===JSON.stringify(legacyWide))out.wide=[...defaultWide];if(Array.isArray(p.order))out.order=[...new Set([...p.order.filter(x=>sectionDefaults.includes(x)),...sectionDefaults])];if(Array.isArray(p.tracks))out.tracks=p.tracks.filter(r=>r&&typeof r.title==="string"&&typeof r.artist==="string").slice(0,200);out.station=text(p.station);out.player=text(p.player);out.appearance=appearance(p.appearance);return out;}catch{return defaults();}};
+  const validStation=v=>typeof v==="string"&&/^[a-z0-9_]{1,100}$/.test(v);
+  const validPlayer=v=>typeof v==="string"&&/^media_player\.[a-z0-9_]{1,200}$/.test(v);
+  const unique=(values,check,limit=250)=>Array.isArray(values)?[...new Set(values.filter(check))].slice(0,limit):[];
+  const validPresets=values=>{
+    const out=[],seen=new Set();
+    if(Array.isArray(values))for(const r of values){if(!r||!validStation(r.station)||!validPlayer(r.player))continue;const key=r.station+"|"+r.player;if(seen.has(key))continue;seen.add(key);out.push({station:r.station,player:r.player});if(out.length>=30)break;}
+    return out;
+  };
+  const cleanPrefs=p=>{
+    const out=defaults();p=p&&typeof p==="object"?p:{};
+    out.favorites=unique(p.favorites,validStation);
+    out.hidden=unique(p.hidden,v=>v==="finder"||sectionDefaults.includes(v));
+    out.wide=unique(p.wide,v=>sectionDefaults.includes(v));
+    if(p.layoutVersion!==2&&JSON.stringify(p.wide)===JSON.stringify(legacyWide))out.wide=[...defaultWide];
+    if(Array.isArray(p.order))out.order=[...new Set([...p.order.filter(x=>sectionDefaults.includes(x)),...sectionDefaults])];
+    if(Array.isArray(p.tracks))out.tracks=p.tracks.filter(r=>r&&typeof r.title==="string"&&typeof r.artist==="string").slice(0,200).map(r=>({title:r.title.slice(0,500),artist:r.artist.slice(0,500),station:typeof r.station==="string"?r.station.slice(0,200):""}));
+    out.station=validStation(p.station)?p.station:"";out.player=validPlayer(p.player)?p.player:"";out.appearance=appearance(p.appearance);
+    out.presets=validPresets(p.presets);for(const field of ["followRadio","stationColors","favoriteOrder"])out[field]=p[field]===true;return out;
+  };
+  const readPrefs=key=>{try{return cleanPrefs(JSON.parse(storedPrefs(key)||"{}"));}catch{return defaults();}};
+  const backupFields=[...syncFields,"presets","followRadio"];
+  const stationRGB=value=>Array.isArray(value)&&value.length===3&&value.every(n=>Number.isInteger(n)&&n>=0&&n<=255)?"#"+value.map(n=>n.toString(16).padStart(2,"0")).join(""):"";
   const trackKey=r=>JSON.stringify([text(r.artist).trim().toLowerCase(),text(r.title).trim().toLowerCase()]);
   const dateKey=value=>{const d=new Date(value);if(!value||!Number.isFinite(d.getTime()))return "";const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);return ["year","month","day"].map(k=>p.find(x=>x.type===k).value).join("-");};
   const dayLabel=(day,lang)=>new Date(day+"T12:00:00Z").toLocaleDateString(lang,{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/Amsterdam"});
@@ -92,14 +115,14 @@
       if(id.startsWith("sensor.")&&a.nl_radio_kind==="listening"){if(available(s))listening=a;if(Array.isArray(a.visible_media_players))playerSelection=a.visible_media_players;}
       if(!a.station_key||!a.station||(!id.startsWith("sensor.")&&!id.startsWith("image."))) continue;
       const key=a.station_key;
-      if(a.nl_radio_kind==="stream"&&available(s)) stations.push({key,name:a.station,brand:a.brand_name||a.station,order:Number.isInteger(a.station_order)?a.station_order:999,logo:a.station_logo,metadata:a.metadata_supported!==false,programme:a.programme_supported});
+      if(a.nl_radio_kind==="stream"&&available(s)) stations.push({key,name:a.station,brand:a.brand_name||a.station,order:Number.isInteger(a.station_order)?a.station_order:999,logo:a.station_logo,metadata:a.metadata_supported!==false,programme:a.programme_supported,color:stationRGB(a.station_color)});
       if(a.nl_radio_kind==="now_playing") now.set(key,s);
       if(a.nl_radio_kind==="history") history.set(key,s);
       if(a.nl_radio_kind==="programme") schedule.set(key,s);
       if(a.nl_radio_kind==="album_image") covers.set(key,s);
       if(a.nl_radio_kind==="station_logo"&&available(s))logos.set(key,s);
     }
-    for(const s of stations)if(logos.has(s.key))s.logo=logos.get(s.key).attributes.entity_picture||s.logo;
+    for(const s of stations){if(logos.has(s.key))s.logo=logos.get(s.key).attributes.entity_picture||s.logo;if(!s.color)s.color=stationRGB(now.get(s.key)?.attributes?.station_color);}
     stations.sort((a,b)=>a.brand.localeCompare(b.brand)||a.order-b.order||a.name.localeCompare(b.name));
     players.sort((a,b)=>a.name.localeCompare(b.name));
     const allowed=new Set(playerSelection);
@@ -141,18 +164,26 @@
   }
   class NLRadioPanel extends HTMLElement {
     constructor(){super();this.attachShadow({mode:"open"});this._prefs=defaults();this._query="";this._brand="";this._filter=false;this._busy=false;this._detail="schedule";this._mobileFinder=false;this._full=false;this._settingsTab="appearance";this._period="all";this._mini=false;this._syncState="loading";this._syncRevision=0;}
-    connectedCallback(){this._scheme=window.matchMedia?.("(prefers-color-scheme: dark)");this._schemeChange=()=>this._applyAppearance();this._scheme?.addEventListener?.("change",this._schemeChange);this._onStorage=e=>{if(e.key===this._key){this._prefs.appearance=readPrefs(this._key).appearance;this._applyAppearance();if(this._settings&&!this._settings.hidden)this._renderSettings();}};window.addEventListener("storage",this._onStorage);this._onPrefs=e=>{if(e.detail?.key!==this._key||e.detail?.source===this)return;this._prefs=readPrefs(this._key);if(this._embed?.station&&this._embed.kind!=="stations")this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._render();};window.addEventListener("nl-radio-prefs",this._onPrefs);this._fullscreenChange=()=>{if(this._nativeFull&&!this._nativeElement()){this._nativeFull=false;this._full=false;this._applyLayout();}};this._fullscreenEscape=e=>{if(e.key==="Escape"&&this._full&&!this._nativeElement())this._leaveFull();};document.addEventListener?.("fullscreenchange",this._fullscreenChange);document.addEventListener?.("webkitfullscreenchange",this._fullscreenChange);document.addEventListener?.("keydown",this._fullscreenEscape);this._applyAppearance();this._revealSelected();}
+    connectedCallback(){this._scheme=window.matchMedia?.("(prefers-color-scheme: dark)");this._schemeChange=()=>this._applyAppearance();this._scheme?.addEventListener?.("change",this._schemeChange);this._onStorage=e=>{if(e.key===this._key){const prefs=readPrefs(this._key);this._prefs.appearance=prefs.appearance;this._prefs.stationColors=prefs.stationColors;this._applyAppearance();if(this._settings&&!this._settings.hidden)this._renderSettings();}};window.addEventListener("storage",this._onStorage);this._onPrefs=e=>{if(e.detail?.key!==this._key||e.detail?.source===this)return;this._prefs=readPrefs(this._key);if(this._embed?.station&&this._embed.kind!=="stations")this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._render();};window.addEventListener("nl-radio-prefs",this._onPrefs);this._fullscreenChange=()=>{if(this._nativeFull&&!this._nativeElement()){this._nativeFull=false;this._full=false;this._applyLayout();}};this._fullscreenEscape=e=>{if(e.key==="Escape"&&this._full&&!this._nativeElement())this._leaveFull();};document.addEventListener?.("fullscreenchange",this._fullscreenChange);document.addEventListener?.("webkitfullscreenchange",this._fullscreenChange);document.addEventListener?.("keydown",this._fullscreenEscape);this._applyAppearance();this._revealSelected();}
     disconnectedCallback(){this._scheme?.removeEventListener?.("change",this._schemeChange);if(this._onStorage)window.removeEventListener("storage",this._onStorage);if(this._onPrefs)window.removeEventListener("nl-radio-prefs",this._onPrefs);if(this._fullscreenChange){document.removeEventListener?.("fullscreenchange",this._fullscreenChange);document.removeEventListener?.("webkitfullscreenchange",this._fullscreenChange);}if(this._fullscreenEscape)document.removeEventListener?.("keydown",this._fullscreenEscape);}
     set hass(value){
       this._hass=value;
       const key=prefKey(value);
-      if(this._key!==key){this._key=key;this._prefs=readPrefs(key);this._syncState="loading";this._syncRevision=0;this._syncReadKey=null;} else {const p=readPrefs(key);this._prefs.tracks=p.tracks;if(p.station&&(!this._embed?.station||this._embed.kind==="stations"))this._prefs.station=p.station;if(p.player&&!this._embed?.media_player)this._prefs.player=p.player;}
+      if(this._key!==key){this._key=key;this._prefs=readPrefs(key);this._syncState="loading";this._syncRevision=0;this._syncReadKey=null;this._followSignature=null;this._importPending=null;this._importMessage=null;this._importToken=null;} else {const p=readPrefs(key);this._prefs.tracks=p.tracks;if(p.station&&(!this._embed?.station||this._embed.kind==="stations"))this._prefs.station=p.station;if(p.player&&!this._embed?.media_player)this._prefs.player=p.player;}
       if(this._embed?.station&&this._embed.kind!=="stations")this._prefs.station=this._embed.station;
       if(this._embed?.media_player)this._prefs.player=this._embed.media_player;
       if(!this._built) this._build();this._render();if(this._syncReadKey!==key&&value.user?.id&&typeof value.callWS==="function"){this._syncReadKey=key;this._loadSync();}
     }
     set widget(config){this._embed=config;this.toggleAttribute("embedded",!!config);if(this._built)this._render();}
-    set panel(value){this._panel=value;} set narrow(value){this.toggleAttribute("narrow",!!value);}
+    set panel(value){this._panel=value;this._renderVersion();}
+    _renderVersion(){
+      if(!this._versionLabel)return;
+      const version=this._panel?.config?.version;
+      const label=typeof version==="string"&&version.trim()?"v"+version.trim().replace(/^v/i,""):"";
+      if(this._versionLabel.textContent!==label)this._versionLabel.textContent=label;
+      this._versionLabel.hidden=!label;
+    }
+    set narrow(value){this.toggleAttribute("narrow",!!value);}
     set route(value){this._route=value;}
     _save(fields){try{const latest=readPrefs(this._key);for(const k of fields||Object.keys(this._prefs))latest[k]=this._prefs[k];writePrefs(this._key,latest);window.dispatchEvent(new CustomEvent("nl-radio-prefs",{detail:{key:this._key,source:this}}));const changed=(fields||Object.keys(this._prefs)).filter(k=>syncFields.includes(k));if(changed.length){this._syncRevision++;if(this._syncState==="on")this._writeSync(changed,latest);}}catch{}}
     async _loadSync(){
@@ -162,7 +193,7 @@
         if(this._key!==key)return;if(revision!==this._syncRevision){this._syncState="error";if(!this._settings.hidden)this._renderSettings();return;}
         if(result?.value?.enabled&&result.value.prefs&&typeof result.value.prefs==="object"){
           const local=readPrefs(key);for(const field of syncFields)if(Object.hasOwn(result.value.prefs,field))local[field]=result.value.prefs[field];
-          writePrefs(key,local);this._prefs=readPrefs(key);if(this._embed?.station&&this._embed.kind!=="stations")this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._syncState="on";
+          writePrefs(key,cleanPrefs(local));this._prefs=readPrefs(key);if(this._embed?.station&&this._embed.kind!=="stations")this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._syncState="on";
           window.dispatchEvent(new CustomEvent("nl-radio-prefs",{detail:{key,source:this}}));
         }else this._syncState="off";
       }catch{if(this._key===key)this._syncState="error";}
@@ -239,6 +270,8 @@
         :host(:not([embedded])) .bar::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:linear-gradient(90deg,var(--studio-red) 0 33.333%,var(--studio-text) 33.333% 66.667%,var(--studio-blue) 66.667% 100%);pointer-events:none}
         :host(:not([embedded])) .bar img{width:39px;height:39px;border-radius:11px}
         :host(:not([embedded])) .bar h1{font-size:21px;font-weight:780;letter-spacing:-.045em;line-height:1.1;white-space:nowrap;margin-right:auto}
+        :host(:not([embedded])) .bar h1{display:flex;align-items:baseline;gap:8px}
+        .bar .version{font-size:11px;font-weight:450;letter-spacing:0;color:var(--secondary-text-color);white-space:nowrap;font-variant-numeric:tabular-nums}
         :host(:not([embedded])) .bar .sub{margin-left:0;white-space:nowrap;font-variant-numeric:tabular-nums}
         :host(:not([embedded])) .bar .button{border-radius:8px;min-height:38px;background:var(--studio-field);border-color:var(--studio-line);padding:7px 10px}
         :host(:not([embedded])) .bar .station-toggle{display:none}
@@ -339,6 +372,8 @@
           :host(:not([embedded])) .bar{gap:7px;padding:8px 10px;min-height:55px;flex-wrap:nowrap}
           :host(:not([embedded])) .bar .station-toggle{display:inline-flex}
           :host(:not([embedded])) .bar .sub{display:none}
+          :host(:not([embedded])) .bar h1{flex-direction:column;align-items:flex-start;gap:2px}
+          :host(:not([embedded])) .bar .version{font-size:10px}
           :host(:not([embedded])) .finder{position:static;max-height:min(350px,48dvh)}
           :host(:not([embedded]):not([mobile-finder])) .finder{display:none}
           :host(:not([embedded])) .detail-pane{max-height:330px}
@@ -362,6 +397,7 @@
         }
         :host(:not([embedded])[narrow]) .wrap{grid-template-columns:1fr}
         :host(:not([embedded])[narrow]) .bar .station-toggle{display:inline-flex}
+        :host(:not([embedded])[narrow]) .bar h1{flex-direction:column;align-items:flex-start;gap:2px}
         :host(:not([embedded])[narrow]) .finder{position:static;max-height:min(350px,48dvh)}
         :host(:not([embedded])[narrow]:not([mobile-finder])) .finder{display:none}
         :host(:not([embedded])[narrow]) .main{grid-template-columns:1fr}
@@ -388,6 +424,8 @@
           :host(:not([embedded])) .wrap{grid-template-columns:1fr;padding:10px;gap:10px}
           :host(:not([embedded])) .bar .station-toggle{display:inline-flex}
           :host(:not([embedded])) .bar .sub{display:none}
+          :host(:not([embedded])) .bar h1{flex-direction:column;align-items:flex-start;gap:2px}
+          :host(:not([embedded])) .bar .version{font-size:10px}
           :host(:not([embedded])) .finder{position:static;max-height:min(350px,48dvh)}
           :host(:not([embedded]):not([mobile-finder])) .finder{display:none}
           :host(:not([embedded])) .detail-pane{max-height:none;overflow:visible}
@@ -453,13 +491,28 @@
         .stats-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
         .stats-toolbar select{max-width:230px}
         .session-history{margin-top:16px}
+        :host(:not([embedded])) .settings-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+        .quick-stations{margin:4px 0;max-height:min(230px,32dvh);overflow:auto;scrollbar-width:thin;flex-shrink:0}
+        .quick-stations:not([open]){overflow:hidden}
+        .quick-stations summary{cursor:pointer;font-size:12px;color:var(--secondary-text-color);padding:6px 0}
+        .quick-stations .button{width:100%;justify-content:flex-start;white-space:normal;text-align:left;overflow-wrap:anywhere;margin:3px 0}
+        .quick-stations h3{margin:8px 0 3px;font-size:11px;color:var(--secondary-text-color)}
+        .live-badge{color:var(--studio-blue,var(--primary-color));--mdc-icon-size:16px;flex-shrink:0}
+        .live-label{font-size:11px;font-weight:600;color:var(--studio-blue,var(--primary-color));white-space:normal}
+        .radio-settings{display:grid;gap:8px}.radio-settings .settings-row{min-width:0}
+        .radio-settings .button{white-space:normal}.radio-settings input[type=file]{max-width:100%}
+        .radio-settings .settings-row>span{overflow-wrap:anywhere}
+        .sonos-volume{grid-column:2/-1;display:flex;align-items:center;gap:8px;font-size:12px}
+        .sonos-volume input{flex:1;min-width:0}
+
 
       `;
-      const bar=make("header","bar");bar.append(image(BRAND_IMAGE,"", ""),make("h1","","NL Radio"));this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;if(this._mobileFinder)this._revealPending=true;this._applyLayout();if(this._mobileFinder)this._search.focus?.();},"mdi:radio");this._stationToggle.classList.add("station-toggle");this._miniButton=this._button("",()=>{this._mini=!this._mini;this._settings.hidden=true;this._applyLayout();},"mdi:picture-in-picture-bottom-right");bar.append(this._count,this._stationToggle,this._settingsButton,this._miniButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
+      const bar=make("header","bar"),heading=make("h1");this._versionLabel=make("span","version");
+      heading.append(make("span","","NL Radio"),this._versionLabel);this._renderVersion();bar.append(image(BRAND_IMAGE,"", ""),heading);this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;if(this._mobileFinder)this._revealPending=true;this._applyLayout();if(this._mobileFinder)this._search.focus?.();},"mdi:radio");this._stationToggle.classList.add("station-toggle");this._miniButton=this._button("",()=>{this._mini=!this._mini;this._settings.hidden=true;this._applyLayout();},"mdi:picture-in-picture-bottom-right");bar.append(this._count,this._stationToggle,this._settingsButton,this._miniButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
       const wrap=this._wrap=make("div","wrap"),finder=this._finder=make("aside","box finder"), filters=make("div","filters");
       this._search=make("input","search");this._search.type="search";this._search.addEventListener("input",()=>{this._query=this._search.value;this._renderList();});
       this._all=this._button("",()=>{this._filter=false;this._renderList();});this._favorites=this._button("",()=>{this._filter=true;this._renderList();},"mdi:star");
-      filters.append(this._all,this._favorites);this._brandSelect=make("select","select brand-filter");this._brandSelect.addEventListener("change",()=>{this._brand=this._brandSelect.value;this._renderList();});this._matchCount=make("div","muted match-count");this._list=make("div","station-list");this._selection=make("button","selected-station");this._selection.type="button";this._selection.addEventListener("click",()=>this._showSelectedStation());finder.append(this._selection,this._search,filters,this._brandSelect,this._matchCount,this._list);
+      filters.append(this._all,this._favorites);this._brandSelect=make("select","select brand-filter");this._brandSelect.addEventListener("change",()=>{this._brand=this._brandSelect.value;this._renderList();});this._matchCount=make("div","muted match-count");this._list=make("div","station-list");this._selection=make("button","selected-station");this._selection.type="button";this._selection.addEventListener("click",()=>this._showSelectedStation());this._quick=make("details","quick-stations");this._quick.hidden=true;finder.append(this._selection,this._search,filters,this._brandSelect,this._quick,this._matchCount,this._list);
       const main=this._main=make("main","main");this._hero=make("section","box hero");
       const controls=this._controls=make("section","box player-box"),cg=make("div","controlgrid"),pbox=make("div"),vbox=make("div");this._playerLabel=make("label","muted");this._player=make("select","select");this._player.id="nlradio-player";this._playerLabel.htmlFor=this._player.id;this._player.addEventListener("change",()=>{this._prefs.player=this._player.value;this._save(["player"]);this._render();});pbox.append(this._playerLabel,this._player);
       this._volumeLabel=make("label","muted");this._volume=make("input");this._volume.type="range";this._volume.min="0";this._volume.max="100";this._volume.id="nlradio-volume";this._volumeLabel.htmlFor=this._volume.id;this._volume.addEventListener("change",()=>this._call("media_player","volume_set",{volume_level:Number(this._volume.value)/100}));this._volumeValue=make("span","muted");const volrow=make("div","volrow");volrow.append(this._volume,this._volumeValue);vbox.append(this._volumeLabel,volrow);cg.append(pbox,vbox);
@@ -480,11 +533,112 @@
         if(this._prefs.station&&!this._embed&&this._hass.user?.id)this._save(["station"]);
       }
       this._count.textContent=this._data.stations.length+" "+this._t.stations;this._search.placeholder=this._t.search;this._search.setAttribute("aria-label",this._t.search);
-      this._renderList();this._renderDetails();this._renderControls();this._renderExtras();this._renderSonos();this._applyLayout();if(!this._settings.hidden)this._renderSettings();
+      this._followPlaying();this._renderList();this._renderQuick();this._renderDetails();this._renderControls();this._renderExtras();this._renderSonos();this._applyLayout();if(!this._settings.hidden)this._renderSettings();
+    }
+    _followPlaying(){
+      if(this._embed||!this._prefs.followRadio){this._followSignature=null;return;}
+      const playing=this._activeStation();
+      const signature=JSON.stringify([this._prefs.player,playing?.key||""]);
+      if(this._followSignature===signature)return;
+      this._followSignature=signature;
+      if(playing&&playing.key!==this._prefs.station){this._prefs.station=playing.key;this._day="";this._save(["station"]);}
+    }
+    _pickStation(key){
+      if(!this._data.stations.some(s=>s.key===key))return;
+      this._prefs.station=key;this._day="";this._mobileFinder=false;this._save(["station"]);this._render();
+    }
+    _presetAvailable(preset){return !!this._data.stations.find(s=>s.key===preset.station)&&!!this._data.players.find(p=>p.id===preset.player)&&!!this._hass.services?.nl_radio?.play_station;}
+    _presetName(preset){
+      const station=this._data.stations.find(s=>s.key===preset.station),player=this._data.players.find(p=>p.id===preset.player);
+      return (station?.name||preset.station)+" · "+(player?.name||preset.player);
+    }
+    async _playPreset(preset){
+      if(this._embed||this._busy||!this._presetAvailable(preset))return;
+      this._busy=true;this._failed=false;this._renderControls();this._renderQuick();
+      const key=this._key;
+      try{
+        await this._hass.callService("nl_radio","play_station",{station:preset.station,media_player:preset.player});
+        if(this._key===key){this._prefs.station=preset.station;this._prefs.player=preset.player;this._day="";this._mobileFinder=false;
+          this._followSignature=JSON.stringify([preset.player,this._activeStation()?.key||""]);this._save(["station","player"]);}
+      }catch{if(this._key===key)this._failed=true;}
+      finally{this._busy=false;this._render();}
+    }
+    _savePreset(){
+      const preset={station:this._prefs.station,player:this._prefs.player};
+      if(!this._presetAvailable(preset)||this._prefs.presets.length>=30)return;
+      this._prefs.presets=validPresets([...this._prefs.presets,preset]);this._save(["presets"]);this._render();
+    }
+    _recentStations(){
+      const history=Array.isArray(this._data.listening.listening_history)?this._data.listening.listening_history:[];
+      return unique(history.filter(r=>r&&Number.isFinite(r.seconds)&&r.seconds>0).map(r=>r.station),validStation,100)
+        .map(key=>this._data.stations.find(s=>s.key===key)).filter(Boolean).slice(0,5);
+    }
+    _suggestedStations(){
+      const rows=this._data.listening.stations||{},scores=new Map();
+      for(const s of this._data.stations){const seconds=rows[s.key]?.seconds;if(Number.isFinite(seconds)&&seconds>0)scores.set(s.brand,(scores.get(s.brand)||0)+seconds);}
+      return this._data.stations.filter(s=>scores.has(s.brand)&&!(rows[s.key]?.seconds>0)&&!this._prefs.favorites.includes(s.key))
+        .sort((a,b)=>scores.get(b.brand)-scores.get(a.brand)||a.order-b.order||a.name.localeCompare(b.name)).slice(0,5);
+    }
+    _renderQuick(){
+      if(!this._quick)return;
+      if(this._embed){this._quick.hidden=true;return;}
+      const t=this._t,presets=this._prefs.presets,recent=this._recentStations(),suggestions=this._suggestedStations();
+      this._quick.hidden=!(presets.length||recent.length||suggestions.length);
+      const sig=JSON.stringify([presets.map(p=>[p,this._presetName(p),this._presetAvailable(p)]),recent.map(s=>[s.key,s.name]),suggestions.map(s=>[s.key,s.name]),this._lang,this._busy]);
+      if(this._quickSig===sig)return;this._quickSig=sig;
+      this._quick.replaceChildren(make("summary","",t.quick));
+      if(presets.length){this._quick.append(make("h3","",t.presets));for(const p of presets){const b=this._button(this._presetName(p),()=>this._playPreset(p),"mdi:play");b.disabled=this._busy||!this._presetAvailable(p);if(!this._presetAvailable(p))b.title=t.presetUnavailable;this._quick.append(b);}}
+      for(const [label,stations] of [[t.recentStations,recent],[t.suggestions,suggestions]])if(stations.length){this._quick.append(make("h3","",label));for(const s of stations)this._quick.append(this._button(s.name,()=>this._pickStation(s.key),"mdi:radio"));}
+    }
+    _moveFavorite(key,step){
+      const f=[...this._prefs.favorites],i=f.indexOf(key),j=i+step;
+      if(i<0||j<0||j>=f.length)return;[f[i],f[j]]=[f[j],f[i]];
+      this._prefs.favorites=f;this._prefs.favoriteOrder=true;this._save(["favorites","favoriteOrder"]);this._render();
+    }
+    _exportPreferences(){
+      const prefs=cleanPrefs(this._prefs),doc={format:"nl-radio-preferences",version:1,prefs:Object.fromEntries(backupFields.map(k=>[k,prefs[k]]))};
+      const data=JSON.stringify(doc,null,2);this._downloadFile(data,"nl-radio-preferences.json","application/json");
+    }
+    _parsePreferences(raw){
+      if(typeof raw!=="string"||raw.length>524288)throw Error("Invalid size");
+      const doc=JSON.parse(raw),p=doc?.prefs;
+      if(doc?.format!=="nl-radio-preferences"||doc.version!==1||!p||typeof p!=="object"||Array.isArray(p))throw Error("Invalid file");
+      for(const k of backupFields)if(!Object.hasOwn(p,k))throw Error("Incomplete file");
+      for(const k of ["favorites","tracks","order","hidden","wide","presets"])if(!Array.isArray(p[k]))throw Error("Invalid array");
+      for(const k of ["followRadio","stationColors","favoriteOrder"])if(typeof p[k]!=="boolean")throw Error("Invalid option");
+      if(!p.appearance||!["day","night","system"].includes(p.appearance.mode)||!["background","primary","secondary"].every(k=>colorHex(p.appearance[k],"")))throw Error("Invalid colors");
+      if(!p.presets.every(r=>r&&validStation(r.station)&&validPlayer(r.player))||p.presets.length>30||!p.favorites.every(validStation)||!p.tracks.every(r=>r&&typeof r.title==="string"&&typeof r.artist==="string")||p.tracks.length>200)throw Error("Invalid entries");
+      const sanitized=cleanPrefs(p);return Object.fromEntries(backupFields.map(k=>[k,sanitized[k]]));
+    }
+    async _readImport(file){
+      if(!file)return;const key=this._key,token={};this._importToken=token;this._importPending=null;
+      try{if(file.size>524288)throw Error("Invalid size");const prefs=this._parsePreferences(await file.text());if(this._key!==key||this._importToken!==token)return;this._importPending=prefs;this._importMessage="importReady";}
+      catch{if(this._key!==key||this._importToken!==token)return;this._importMessage="importFailed";}
+      this._layoutSig=null;this._renderSettings();
+    }
+    _applyImport(){
+      if(!this._importPending)return;
+      Object.assign(this._prefs,this._importPending);this._importPending=null;this._importMessage="importDone";this._followSignature=null;
+      this._save(backupFields);this._render();
+    }
+    _radioSettings(){
+      const t=this._t,section=make("section","radio-settings");
+      for(const [key,label] of [["followRadio",t.followRadio],["stationColors",t.stationColors],["favoriteOrder",t.favoriteOrder]]){
+        const row=make("label","settings-row"),input=make("input");input.type="checkbox";input.checked=this._prefs[key];input.setAttribute("aria-label",label);input.onchange=()=>{this._prefs[key]=input.checked;this._save([key]);if(key==="followRadio")this._followSignature=null;this._render();};row.append(make("span","",label),input);section.append(row);
+      }
+      section.append(make("p","muted",t.followHelp),make("h3","layout-heading",t.presets));
+      const save=this._button(t.savePreset,()=>this._savePreset(),"mdi:content-save-outline");save.disabled=!this._presetAvailable({station:this._prefs.station,player:this._prefs.player})||this._prefs.presets.length>=30||this._prefs.presets.some(p=>p.station===this._prefs.station&&p.player===this._prefs.player);section.append(save);
+      for(const p of this._prefs.presets){const row=make("div","settings-row"),remove=this._button("×",()=>{this._prefs.presets=this._prefs.presets.filter(x=>x.station!==p.station||x.player!==p.player);this._save(["presets"]);this._render();});remove.setAttribute("aria-label",t.removePreset+": "+this._presetName(p));row.append(make("span","",this._presetName(p)),remove);section.append(row);}
+      if(this._prefs.favorites.length){section.append(make("h3","layout-heading",t.favoriteOrder));for(const [i,key] of this._prefs.favorites.entries()){const row=make("div","settings-row"),name=this._data.stations.find(s=>s.key===key)?.name||key;row.append(make("span","",name));for(const [step,label,ico] of [[-1,t.up,"mdi:chevron-up"],[1,t.down,"mdi:chevron-down"]]){const b=this._button("",()=>this._moveFavorite(key,step),ico);b.setAttribute("aria-label",label+": "+name);b.disabled=i+step<0||i+step>=this._prefs.favorites.length;row.append(b);}section.append(row);}}
+      section.append(make("h3","layout-heading",t.backup),make("p","muted",t.backupHelp),this._button(t.exportPrefs,()=>this._exportPreferences(),"mdi:download"));
+      const input=make("input");input.type="file";input.accept=".json,application/json";input.setAttribute("aria-label",t.importPrefs);input.onchange=()=>this._readImport(input.files?.[0]);const importLabel=make("label","settings-row");importLabel.append(make("span","",t.importPrefs),input);section.append(importLabel);
+      if(this._importMessage){const status=make("p","muted",t[this._importMessage]);status.setAttribute("role","status");section.append(status);}
+      if(this._importPending)section.append(this._button(t.importApply,()=>this._applyImport(),"mdi:check"),this._button(t.importCancel,()=>{this._importPending=null;this._importMessage=null;this._renderSettings();}));
+      return section;
     }
     _renderList(){
       const t=this._t, q=searchable(this._query.trim()), f=this._prefs.favorites;
-      const selected=this._data.stations.find(s=>s.key===this._prefs.station);
+      const selected=this._data.stations.find(s=>s.key===this._prefs.station),playing=this._activeStation()?.key;
       if(this._listedStation!==this._prefs.station){this._listedStation=this._prefs.station;this._revealPending=true;}
       this._selection.hidden=!!this._embed||!this._prefs.station;
       const name=selected?.name||t.stationUnavailable;
@@ -499,13 +653,15 @@
       this._all.textContent=t.all;this._favorites.textContent=t.favorites;
       this._all.setAttribute("aria-pressed",String(!this._filter));this._favorites.setAttribute("aria-pressed",String(this._filter));
       let rows=this._data.stations.filter(s=>(!this._filter||f.includes(s.key))&&(!this._brand||s.brand===this._brand)&&(!q||searchable(s.name+" "+s.brand).includes(q)));
-      this._matchCount.textContent=rows.length+" / "+this._data.stations.length+" "+t.matches;const sig=JSON.stringify([rows,this._filter,this._prefs.station,f,this._lang]);if(sig===this._listSig)return;this._listSig=sig;
+      if(this._filter&&this._prefs.favoriteOrder)rows.sort((a,b)=>f.indexOf(a.key)-f.indexOf(b.key));
+      this._matchCount.textContent=rows.length+" / "+this._data.stations.length+" "+t.matches;const sig=JSON.stringify([rows,this._filter,this._prefs.station,f,this._lang,playing,this._prefs.favoriteOrder]);if(sig===this._listSig)return;this._listSig=sig;
       const priorScroll=this._list.scrollTop;
       this._list.replaceChildren();this._selectedRow=null;let group=null;
-      for(const s of rows){if(group!==s.brand){group=s.brand;this._list.append(make("div","group",group==="Regionaal"?t.regional:group));}
+      for(const s of rows){if(!(this._filter&&this._prefs.favoriteOrder)&&group!==s.brand){group=s.brand;this._list.append(make("div","group",group==="Regionaal"?t.regional:group));}
         const row=make("div","station"+(this._prefs.station===s.key?" selected":""));const pick=make("button","stationpick");pick.type="button";pick.setAttribute("aria-pressed",String(this._prefs.station===s.key));pick.append(image(s.logo,"logo",""),make("span","",s.name));pick.onclick=()=>{this._prefs.station=s.key;this._day="";const wasOpen=this._mobileFinder;this._mobileFinder=false;this._save(["station"]);this._render();if(wasOpen)this._stationToggle.focus?.();};
-        const star=make("button","star"+(f.includes(s.key)?" on":""),f.includes(s.key)?"★":"☆");star.type="button";star.title=t.star+" · "+s.name;star.setAttribute("aria-label",star.title);star.setAttribute("aria-pressed",String(f.includes(s.key)));star.onclick=()=>{this._prefs.favorites=f.includes(s.key)?f.filter(x=>x!==s.key):[...f,s.key];this._save(["favorites"]);this._renderList();};
+        const star=make("button","star"+(f.includes(s.key)?" on":""),f.includes(s.key)?"★":"☆");star.type="button";star.title=t.star+" · "+s.name;star.setAttribute("aria-label",star.title);star.setAttribute("aria-pressed",String(f.includes(s.key)));star.onclick=()=>{this._prefs.favorites=f.includes(s.key)?f.filter(x=>x!==s.key):[...f,s.key];this._save(["favorites"]);this._renderList();this._renderQuick();};
         row.append(pick);
+        if(playing===s.key){const badge=icon("mdi:volume-high");badge.classList.add("live-badge");badge.setAttribute("aria-label",t.playingBadge);badge.title=t.playingBadge;row.append(badge);}
         if(this._prefs.station===s.key){this._selectedRow=row;const check=icon("mdi:check-circle");check.classList.add("selection-check");check.setAttribute("aria-hidden","true");row.append(check);}
         row.append(star);this._list.append(row);
       }
@@ -535,8 +691,8 @@
       const imageState=this._data.covers.get(key), imagePath=a.artist&&a.title&&a.artwork_key&&a.artwork_key===c.artwork_key?safeImage(c.entity_picture):"";
       const trackArt=a.artist&&a.title?safeImage(a.album_art):"";
       const hasArt=Boolean(imagePath||trackArt);const art=(imagePath?imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state+"-"+a.artwork_key):"")||trackArt||safeImage(s?.logo)||BRAND_IMAGE;
-      const sig=JSON.stringify([s,this._prefs.station,a.artist,a.title,art,hasArt,p.programme,p.description,p.presenters,p.next_programme,p.next_presenters,this._lang,this._prefs.tracks,this._embed?.kind]);
-      if(this._heroSig!==sig){this._heroSig=sig;this._hero.replaceChildren();const info=make("div"),tag=make("div","tag");tag.append(image(s?.logo,"logo",""),make("span","",s?.name||(this._prefs.station?t.stationUnavailable:t.noStation)));info.append(tag,make("div","muted now-label",t.now),make("div","title",text(a.title)||(s?.metadata===false?t.noMetadata:t.noTrack)),make("div","artist",text(a.artist)));
+      const sig=JSON.stringify([s,this._prefs.station,a.artist,a.title,art,hasArt,p.programme,p.description,p.presenters,p.next_programme,p.next_presenters,this._lang,this._prefs.tracks,this._embed?.kind,active?.station_key===key&&player?.s.state==="playing"]);
+      if(this._heroSig!==sig){this._heroSig=sig;this._hero.replaceChildren();const info=make("div"),tag=make("div","tag");tag.append(image(s?.logo,"logo",""),make("span","",s?.name||(this._prefs.station?t.stationUnavailable:t.noStation)));if(key&&active?.station_key===key&&player?.s.state==="playing")tag.append(make("span","live-label",t.playingBadge));info.append(tag,make("div","muted now-label",t.now),make("div","title",text(a.title)||(s?.metadata===false?t.noMetadata:t.noTrack)),make("div","artist",text(a.artist)));
         if(p.programme){const pr=make("div","program",p.programme);if(p.description)pr.append(make("div","muted",text(p.description)));const presenters=distinctPresenters(p.presenters,p.programme),next=distinctPresenters(p.next_presenters,p.next_programme);if(presenters.length)pr.append(make("div","muted",presenters.join(", ")));if(p.next_programme)pr.append(make("div","muted",t.next+": "+p.next_programme+(next.length?" · "+next.join(", "):"")));info.append(pr);}
         else if(this._embed?.kind==="programme")info.append(make("div","program",t.noProgramme));
         if(a.title&&a.artist){const saved=this._prefs.tracks.some(r=>trackKey(r)===trackKey(a));const b=this._button(saved?t.removeTrack:t.saveTrack,()=>this._toggleTrack({...a,station:s?.name}),saved?"mdi:heart":"mdi:heart-outline");b.classList.add("track-save");info.append(b);}
@@ -614,7 +770,10 @@
     }
     _downloadCSV(rows,filename){
       const csv="\uFEFF"+rows.map(row=>row.map(csvCell).join(";")).join("\r\n");
-      const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+      this._downloadFile(csv,filename,"text/csv;charset=utf-8");
+    }
+    _downloadFile(data,filename,type){
+      const url=URL.createObjectURL(new Blob([data],{type}));
       const link=make("a");link.href=url;link.download=filename;this.shadowRoot.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }
     _hasSonos(){return groupPlayers(this._hass,this._data?.players||[]).length>0;}
@@ -639,8 +798,8 @@
       const t=this._t,{all,leaders,leader,members,peers,topologyPeers}=this._groupModel();
       const services=this._hass.services?.media_player||{};
       const rows=peers.map(p=>({p,group:groupOf(p,topologyPeers)})).sort((a,b)=>Number(b.p.id===leader.id)-Number(a.p.id===leader.id)||Number(members.includes(b.p.id))-Number(members.includes(a.p.id))||a.p.name.localeCompare(b.p.name));
-      const sig=JSON.stringify([this._lang,leaders.map(p=>[p.id,p.name,groupPlatform(this._hass,p)]),leader?.id,members,rows.map(({p,group})=>[p.id,p.name,group]),!!services.join,!!services.unjoin,!!this._groupBusy,!!this._groupFailed,all.length]);
-      if(this._sonosSig===sig)return;this._sonosSig=sig;
+      const sig=JSON.stringify([this._lang,leaders.map(p=>[p.id,p.name,groupPlatform(this._hass,p)]),leader?.id,members,rows.map(({p,group})=>[p.id,p.name,group,supported(p,4),Number.isFinite(p.s.attributes.volume_level)]),!!services.volume_set,!!services.join,!!services.unjoin,!!this._groupBusy,!!this._groupFailed,!!this._volumeFailed,all.length]);
+      if(this._sonosSig===sig){this._refreshSonosVolumes();return;}this._sonosSig=sig;this._sonosVolumeInputs=new Map();
       this._sonos.replaceChildren(make("h2","section-title",t.sonosTab));
       const label=make("label","muted",t.groupLeader),pick=make("select","select sonos-pick");
       pick.setAttribute("aria-label",t.groupLeader);pick.append(new Option(t.chooseLeader,""));
@@ -648,7 +807,7 @@
       pick.value=leader?.id||"";pick.disabled=!!this._groupBusy;
       pick.addEventListener("change",()=>{this._groupLeaderOverride=pick.value;this._groupFailed=false;this._renderSonos();});
       label.append(pick);this._sonos.append(label);
-      const status=make("div","muted sonos-status",this._groupBusy?t.groupBusy:this._groupFailed?t.groupFailed:leader?(members.filter(id=>peers.some(p=>p.id===id)).length-1)+" "+t.groupCount+" · "+t.groupHelp:leaders.length?"":t.groupNoLeader);
+      const status=make("div","muted sonos-status",this._groupBusy?t.groupBusy:this._groupFailed?t.groupFailed:this._volumeFailed?t.volumeFailed:leader?(members.filter(id=>peers.some(p=>p.id===id)).length-1)+" "+t.groupCount+" · "+t.groupHelp:leaders.length?"":t.groupNoLeader);
       status.setAttribute("role","status");status.hidden=!status.textContent;this._sonos.append(status);
       if(!leader)return;
       for(const {p,group} of rows){
@@ -667,8 +826,24 @@
           if(isOtherLeader)b.title=t.groupUnavailableAction;
           row.append(b);
         }
+        if(supported(p,4)&&Number.isFinite(p.s.attributes.volume_level)&&services.volume_set){
+          const box=make("label","sonos-volume"),slider=make("input"),value=make("span","muted");slider.type="range";slider.min="0";slider.max="100";slider.step="1";slider.setAttribute("aria-label",t.volume+": "+p.name);slider.addEventListener("input",()=>{value.textContent=slider.value+"%";slider._editing=true;});slider.addEventListener("change",()=>{slider._editing=false;this._setSonosVolume(p.id,Number(slider.value));});slider.addEventListener("blur",()=>{slider._editing=false;this._refreshSonosVolumes();});box.append(slider,value);row.append(box);this._sonosVolumeInputs.set(p.id,{slider,value});
+        }
         this._sonos.append(row);
       }
+      this._refreshSonosVolumes();
+    }
+    _refreshSonosVolumes(){
+      for(const [id,{slider,value}] of this._sonosVolumeInputs||[]){const p=this._data.players.find(p=>p.id===id);if(!p)continue;if(!slider._editing&&this.shadowRoot.activeElement!==slider){slider.value=Math.round(p.s.attributes.volume_level*100);value.textContent=slider.value+"%";}slider.disabled=!!this._groupBusy||!!this._volumeBusy?.has(id);}
+    }
+    async _setSonosVolume(id,percent){
+      if(this._embed||this._groupBusy||!Number.isFinite(percent)||percent<0||percent>100||!this._hass.services?.media_player?.volume_set)return;
+      const p=this._groupModel().peers.find(x=>x.id===id);
+      if(!p||!supported(p,4)||!Number.isFinite(p.s.attributes.volume_level))return;
+      this._volumeBusy??=new Set();if(this._volumeBusy.has(id))return;this._volumeBusy.add(id);this._volumeFailed=false;this._refreshSonosVolumes();
+      try{await this._hass.callService("media_player","volume_set",{entity_id:id,volume_level:percent/100});}
+      catch{this._volumeFailed=true;}
+      finally{this._volumeBusy.delete(id);this._renderSonos();}
     }
     async _changeGroup(leaderId,playerId,service){
       if(this._groupBusy||this._embed)return;
@@ -687,7 +862,7 @@
     }
     _applyAppearance(){
       if(this._embed)return; // Dashboard cards remain native to the HA theme.
-      const prefs=this._prefs.appearance,dark=prefs.mode==="night"||(prefs.mode==="system"&&(this._hass?.themes?.darkMode??this._scheme?.matches??window.matchMedia?.("(prefers-color-scheme: dark)")?.matches??true));
+      const base=this._prefs.appearance,station=this._data?.stations.find(s=>s.key===this._prefs.station),prefs=this._prefs.stationColors&&station?.color?{...base,primary:station.color}:base,dark=prefs.mode==="night"||(prefs.mode==="system"&&(this._hass?.themes?.darkMode??this._scheme?.matches??window.matchMedia?.("(prefers-color-scheme: dark)")?.matches??true));
       const sig=JSON.stringify([prefs,dark]);if(sig===this._appearanceSig)return;this._appearanceSig=sig;
       this.setAttribute("data-theme",dark?"night":"day");
       for(const [key,value] of Object.entries(palette(prefs,dark)))this.style.setProperty("--studio-"+key,value);
@@ -740,15 +915,19 @@
       section.append(colors,this._button(t.resetAppearance,()=>{this._prefs.appearance={...defaultAppearance(),mode:this._prefs.appearance.mode};this._save(["appearance"]);this._applyAppearance();this._renderSettings();},"mdi:restore"));
       return section;
     }
-    _settingsSignature(){return JSON.stringify([this._prefs.order,this._prefs.hidden,this._prefs.wide,this._prefs.appearance,this._lang,this._settingsTab,this._hasSonos(),this._syncState]);}
+    _settingsSignature(){
+      const radio=this._settingsTab==="radio"?[this._prefs.presets,this._prefs.followRadio,this._prefs.stationColors,this._prefs.favoriteOrder,this._prefs.favorites,this._prefs.station,this._prefs.player,this._data?.stations.map(s=>[s.key,s.name]),this._data?.players.map(p=>[p.id,p.name]),!!this._hass?.services?.nl_radio?.play_station,this._importMessage]:null;
+      return JSON.stringify([this._prefs.order,this._prefs.hidden,this._prefs.wide,this._prefs.appearance,this._lang,this._settingsTab,this._hasSonos(),this._syncState,radio]);
+    }
     _renderSettings(){const t=this._t;if(!t)return;const sig=this._settingsSignature();if(sig===this._layoutSig)return;this._layoutSig=sig;const heading=make("div","settings-head");heading.append(make("h2","section-title",t.settings),this._button(t.closeSettings,()=>{this._settings.hidden=true;this._applyLayout();}));const tabs=make("div","settings-tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label",t.settings);
-      for(const [key,label,ico] of [["appearance",t.appearance,"mdi:palette-outline"],["layout",t.layout,"mdi:view-dashboard-outline"]]){const button=this._button(label,()=>{this._settingsTab=key;this._renderSettings();},ico);button.setAttribute("aria-pressed",String(this._settingsTab===key));tabs.append(button);}
+      for(const [key,label,ico] of [["appearance",t.appearance,"mdi:palette-outline"],["layout",t.layout,"mdi:view-dashboard-outline"],["radio",t.radioSettings,"mdi:radio"]]){const button=this._button(label,()=>{this._settingsTab=key;this._renderSettings();},ico);button.setAttribute("aria-pressed",String(this._settingsTab===key));tabs.append(button);}
       this._settings.replaceChildren(heading,tabs);
       if(this._settingsTab==="appearance"){this._settings.append(this._appearanceSettings());if(this._hass.user?.id&&typeof this._hass.callWS==="function"){const sync=make("section","appearance");sync.append(make("h3","layout-heading",t.sync),make("p","muted",t.syncDescription));const b=this._button(this._syncState==="on"?t.syncOff:t.syncOn,()=>this._toggleSync(),"mdi:sync");b.disabled=this._syncState==="loading";sync.append(b);if(this._syncState==="error"||this._syncState==="on")sync.append(make("p","muted",this._syncState==="on"?t.syncActive:t.syncError));this._settings.append(sync);}return;}
+      if(this._settingsTab==="radio"){this._settings.append(this._radioSettings());return;}
       this._settings.append(make("h3","layout-heading",t.layout));for(const k of ["finder",...this._prefs.order.filter(k=>!detailKeys.includes(k)),...this._prefs.order.filter(k=>detailKeys.includes(k)&&(k!=="sonos"||this._hasSonos()))]){const row=make("div","settings-row");row.append(make("span","",t[sectionLabel[k]]));const vis=make("input");vis.type="checkbox";vis.checked=!this._prefs.hidden.includes(k);vis.setAttribute("aria-label",t.show+" "+t[sectionLabel[k]]);vis.onchange=()=>{this._prefs.hidden=vis.checked?this._prefs.hidden.filter(x=>x!==k):[...this._prefs.hidden,k];this._save(["hidden"]);this._applyLayout();this._renderSettings();};row.append(vis);if(k!=="finder"){const size=make("select");size.append(new Option(t.compact,"compact"),new Option(t.wide,"wide"));size.value=this._prefs.wide.includes(k)?"wide":"compact";size.setAttribute("aria-label",t[sectionLabel[k]]+" "+t.wide);size.onchange=()=>{this._prefs.wide=size.value==="wide"?[...new Set([...this._prefs.wide,k])]:this._prefs.wide.filter(x=>x!==k);this._save(["wide","layoutVersion"]);this._applyLayout();this._renderSettings();};if(!detailKeys.includes(k))row.append(size);for(const [label,step] of [[t.up,-1],[t.down,1]]){const b=this._button(label,()=>{const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k)&&(x!=="sonos"||this._hasSonos())),i=this._prefs.order.indexOf(k),other=group[group.indexOf(k)+step],j=this._prefs.order.indexOf(other);if(j<0)return;[this._prefs.order[i],this._prefs.order[j]]=[this._prefs.order[j],this._prefs.order[i]];this._save(["order"]);this._applyLayout();this._renderSettings();});const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k)&&(x!=="sonos"||this._hasSonos()));b.disabled=!group[group.indexOf(k)+step];row.append(b);}}this._settings.append(row);}this._settings.append(this._button(t.reset,()=>{this._prefs.order=[...sectionDefaults];this._prefs.hidden=[];this._prefs.wide=[...defaultWide];this._save(["order","hidden","wide","layoutVersion"]);this._applyLayout();this._renderSettings();}));}
     async _call(domain,service,data={}){
-      const p=this._selectedPlayer();if(!p||this._busy)return;this._busy=true;this._failed=false;this._renderControls();
-      try{await this._hass.callService(domain,service,{...data,[domain==="nl_radio"?"media_player":"entity_id"]:p.id});}catch{this._failed=true;}finally{this._busy=false;this._renderControls();}
+      const p=this._selectedPlayer();if(!p||this._busy)return;this._busy=true;this._failed=false;this._renderControls();this._renderQuick();
+      try{await this._hass.callService(domain,service,{...data,[domain==="nl_radio"?"media_player":"entity_id"]:p.id});}catch{this._failed=true;}finally{this._busy=false;this._renderControls();this._renderQuick();}
     }
   }
   customElements.define(PANEL_TAG,NLRadioPanel);

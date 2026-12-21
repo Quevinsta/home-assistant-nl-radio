@@ -3,12 +3,16 @@ from pathlib import Path
 
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
+from homeassistant.loader import async_get_integration
+
+from .const import DOMAIN
 
 SIDEBAR_ICON_URL = "/nl_radio/sidebar-icons.js"
 SIDEBAR_ICON = "nlradio:logo"
 CARD_URL = "/nl_radio/nl-radio-card.js"
 PANEL_PATH = "nl-radio-control"
-PANEL_URL = "/nl_radio/nl-radio-panel-v26.js"
+PANEL_URL = "/nl_radio/nl-radio-panel-v28.js"
+LEGACY_V26_PANEL_URL = "/nl_radio/nl-radio-panel-v26.js"
 LEGACY_V25_PANEL_URL = "/nl_radio/nl-radio-panel-v25.js"
 LEGACY_V24_PANEL_URL = "/nl_radio/nl-radio-panel-v24.js"
 LEGACY_V23_PANEL_URL = "/nl_radio/nl-radio-panel-v23.js"
@@ -31,6 +35,7 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
         StaticPathConfig(SIDEBAR_ICON_URL, str(path.with_name("sidebar-icons.js")), False),
         StaticPathConfig(CARD_URL, str(path), False),
         StaticPathConfig(PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
+        StaticPathConfig(LEGACY_V26_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(LEGACY_V25_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(LEGACY_V24_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(LEGACY_V23_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
@@ -49,9 +54,10 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
     ])
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.27")
-        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.27")
-        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.27")
+        version = (await async_get_integration(hass, DOMAIN)).manifest["version"]
+        add_extra_js_url(hass, f"{SIDEBAR_ICON_URL}?v={version}")
+        add_extra_js_url(hass, f"{CARD_URL}?v={version}")
+        add_extra_js_url(hass, f"{PANEL_URL}?v={version}")
     hass.data[REGISTERED] = True
 
 
@@ -68,8 +74,9 @@ async def async_sync_panel(hass, entry):
         return
     if hass.data.get("nl_radio_panel_registered"):
         return
+    version = (await async_get_integration(hass, DOMAIN)).manifest["version"]
     await panel_custom.async_register_panel(hass, frontend_url_path=PANEL_PATH,
-        webcomponent_name="nl-radio-panel-v26", sidebar_title="NL Radio", sidebar_icon=SIDEBAR_ICON,
-        module_url=f"{PANEL_URL}?v=0.1.0-beta.27", require_admin=False,
-        config={"version": "0.1.0-beta.27"})
+        webcomponent_name="nl-radio-panel-v28", sidebar_title="NL Radio", sidebar_icon=SIDEBAR_ICON,
+        module_url=f"{PANEL_URL}?v={version}", require_admin=False,
+        config={"version": version})
     hass.data["nl_radio_panel_registered"] = True

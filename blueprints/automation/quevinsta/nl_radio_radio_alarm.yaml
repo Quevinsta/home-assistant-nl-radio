@@ -1,6 +1,6 @@
 blueprint:
   name: NL Radio - Radio alarm
-  description: Starts the selected station at a chosen time on supported media players.
+  description: Starts the selected station at a chosen time. Optional gradual volume increase for one media player reporting the original direct stream URL.
   domain: automation
   input:
     alarm_time:
@@ -22,18 +22,112 @@ blueprint:
         target:
           entity:
             domain: media_player
+    gradual_volume:
+      name: Gradually increase volume
+      description: Optional. Requires one explicit media_player entity with volume control. Stops increasing if playback or volume changes.
+      default: false
+      selector:
+        boolean:
+    start_volume:
+      name: Initial volume (%)
+      default: 5
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+    end_volume:
+      name: Final volume (%)
+      default: 25
+      selector:
+        number:
+          min: 0
+          max: 100
+          step: 1
+          unit_of_measurement: "%"
+    ramp_minutes:
+      name: Volume increase duration
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 15
+          step: 1
+          unit_of_measurement: min
 mode: single
 triggers:
   - trigger: time
     at: !input alarm_time
 variables:
   source: !input stream_sensor
+  alarm_target: !input player
+  gradual: !input gradual_volume
+  initial_percent: !input start_volume
+  final_percent: !input end_volume
+  ramp_minutes_value: !input ramp_minutes
+  alarm_entity: >-
+    {% set ids = alarm_target.get('entity_id', []) %}
+    {% if ids is string %}{{ ids }}
+    {% elif ids | length == 1 %}{{ ids[0] }}
+    {% else %}{{ '' }}{% endif %}
+  stream: "{{ states(source) }}"
 conditions:
   - condition: template
-    value_template: "{{ has_value(source) and states(source) == state_attr(source, 'stream_url') and states(source).startswith('https://') }}"
+    value_template: "{{ has_value(source) and states(source) == state_attr(source, 'stream_url') and (states(source).startswith('https://') or states(source).startswith('http://')) }}"
 actions:
+  - if:
+      - condition: template
+        value_template: "{{ gradual }}"
+    then:
+      - if:
+          - condition: template
+            value_template: >-
+              {{ not (alarm_entity | string).startswith('media_player.')
+                 or not has_value(alarm_entity)
+                 or (alarm_target.get('device_id') | default([], true) | length > 0) or (alarm_target.get('area_id') | default([], true) | length > 0)
+                 or (alarm_target.get('floor_id') | default([], true) | length > 0) or (alarm_target.get('label_id') | default([], true) | length > 0)
+                 or state_attr(alarm_entity, 'volume_level') is none
+                 or not ((state_attr(alarm_entity, 'supported_features') | int(0)) | bitwise_and(4))
+                 or not (0 <= initial_percent | float(0) <= final_percent | float(0) <= 100) }}
+        then:
+          - stop: Gradual volume requires one available volume-capable media player entity and valid volume settings.
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ alarm_entity }}"
+        data:
+          volume_level: "{{ initial_percent | float / 100 }}"
   - action: media_player.play_media
     target: !input player
     data:
-      media_content_id: "{{ states(source) }}"
+      media_content_id: "{{ stream }}"
       media_content_type: music
+  - if:
+      - condition: template
+        value_template: "{{ gradual }}"
+    then:
+      - wait_template: >-
+          {{ is_state(alarm_entity, 'playing') and state_attr(alarm_entity, 'media_content_id') == stream }}
+        timeout: "00:00:15"
+        continue_on_timeout: false
+      - repeat:
+          count: 10
+          sequence:
+            - delay:
+                seconds: "{{ (ramp_minutes_value | float(2) * 6) | round(0) | int }}"
+            - if:
+                - condition: template
+                  value_template: >-
+                    {% set previous = (initial_percent | float + (final_percent | float - initial_percent | float) * (repeat.index - 1) / 10) / 100 %}
+                    {% set actual = state_attr(alarm_entity, 'volume_level') %}
+                    {{ not is_state(alarm_entity, 'playing')
+                       or state_attr(alarm_entity, 'media_content_id') != stream
+                       or actual is not number
+                       or ((actual - previous) | abs > 0.021) }}
+              then:
+                - stop: Radio playback or volume changed; leaving volume unchanged.
+            - action: media_player.volume_set
+              target:
+                entity_id: "{{ alarm_entity }}"
+              data:
+                volume_level: "{{ (initial_percent | float + (final_percent | float - initial_percent | float) * repeat.index / 10) / 100 }}"
