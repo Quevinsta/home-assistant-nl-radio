@@ -1,0 +1,113 @@
+blueprint:
+  name: NL Radio - AWTRIX Radio / Time
+  description: >-
+    Activeer de radio-app alleen bij een herkende actieve NL Radio-zender op de gekozen
+    speler; schakel anders naar de klok. Gebruik de bestaande AWTRIX-appschakelaars.
+    Optioneel worden wijzigingen jaarlijks tussen 24 december 20:00 en 1 januari 00:15
+    (Home Assistant lokale tijd) opgeschort, zodat een eigen Top 2000-automatisering
+    voorrang heeft. / Switch between radio and clock, with an optional annual Top 2000 hold.
+  domain: automation
+  input:
+    listening_sensor:
+      name: NL Radio luistertijd / Listening time
+      selector:
+        entity:
+          filter:
+            - integration: nl_radio
+              domain: sensor
+    display_player:
+      name: Mediaspeler / Media player
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+    radio_switch:
+      name: AWTRIX NL Radio schakelaar / Radio app switch
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    clock_switch:
+      name: AWTRIX Time schakelaar / Clock app switch
+      selector:
+        entity:
+          filter:
+            - domain: switch
+    top2000_hold:
+      name: Top 2000 voorrang / Top 2000 priority
+      description: >-
+        Van kerstavond 20:00 tot 1 januari 00:15 worden beide schakelaars met rust
+        gelaten. Een aparte automatisering beheert de Top 2000-weergave.
+      default: false
+      selector:
+        boolean:
+mode: single
+triggers:
+  - trigger: state
+    entity_id: !input listening_sensor
+    attribute: active_players
+  - trigger: state
+    entity_id: !input display_player
+  - trigger: homeassistant
+    event: start
+  - trigger: time_pattern
+    minutes: "/1"
+variables:
+  source: !input listening_sensor
+  player_entity: !input display_player
+  radio_app: !input radio_switch
+  clock_app: !input clock_switch
+  hold: !input top2000_hold
+conditions:
+  - condition: template
+    value_template: >-
+      {{ radio_app != clock_app
+         and has_value(source) and state_attr(source, 'nl_radio_kind') == 'listening'
+         and state_attr(source, 'active_players') is mapping
+         and has_value(player_entity)
+         and states(radio_app) in ['on', 'off'] and states(clock_app) in ['on', 'off'] }}
+  - condition: template
+    value_template: >-
+      {% set n = now() %}
+      {{ not hold or not (
+           (n.month == 12 and (n.day > 24 or (n.day == 24 and n.hour >= 20)))
+           or (n.month == 1 and n.day == 1 and n.hour == 0 and n.minute < 15)
+         ) }}
+actions:
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: >-
+              {% set row = (state_attr(source, 'active_players') or {}).get(player_entity) %}
+              {{ is_state(player_entity, 'playing') and row is mapping
+                 and row.get('station_key') is string and row.get('station_key') | length > 0 }}
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ is_state(radio_app, 'off') }}"
+            then:
+              - action: switch.turn_on
+                target:
+                  entity_id: !input radio_switch
+          - if:
+              - condition: template
+                value_template: "{{ is_state(clock_app, 'on') }}"
+            then:
+              - action: switch.turn_off
+                target:
+                  entity_id: !input clock_switch
+    default:
+      - if:
+          - condition: template
+            value_template: "{{ is_state(clock_app, 'off') }}"
+        then:
+          - action: switch.turn_on
+            target:
+              entity_id: !input clock_switch
+      - if:
+          - condition: template
+            value_template: "{{ is_state(radio_app, 'on') }}"
+        then:
+          - action: switch.turn_off
+            target:
+              entity_id: !input radio_switch

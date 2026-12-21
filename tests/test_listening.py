@@ -143,3 +143,49 @@ class MusicAssistantListeningTest(unittest.TestCase):
         p = self.player("sonos", "playing", {"media_content_id": self.joe.stream_url})
         self.m.reconcile([p],100)
         self.assertEqual(self.m.active_radio({},datetime.now(timezone.utc))["sonos"]["station"], "JOE")
+
+
+    def test_own_media_source_id_and_unselected_station(self):
+        p = self.player("a", "playing", {"media_content_id": "media-source://nl_radio/station/joe"})
+        self.assertEqual(self.m.matcher.match(p), "joe")
+        for uri in ("media-source://nl_radio/station/npo_radio2", "media-source://nl_radio/station/joe/extra",
+                    "media-source://other/station/joe", "media-source://nl_radio/station/joe?x=1"):
+            self.assertIsNone(self.m.matcher.match(self.player("a", "playing", {"media_content_id": uri})))
+
+    def test_ma_track_text_stays_separate_and_refreshes(self):
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc)
+        self.m.reconcile([self.ma("a")], 100)
+        row = self.m.active_radio({}, now)["a"]
+        self.assertIsNone(row["title"])
+        self.assertEqual(row["player_title"], "Song name")
+        self.assertTrue(self.m.reconcile([self.ma("a", media_title="Next track")], 110))
+        self.assertEqual(self.m.active_radio({}, now)["a"]["player_title"], "Next track")
+        self.assertEqual(self.m.snapshot(111)[self.veronica.id]["sessions"], 1)
+        # A station switch that still reports the last number must not reuse it.
+        switched = self.ma("a", name="JOE", uri="library://radio/56", media_title="Next track")
+        self.m.reconcile([switched], 120)
+        self.assertIsNone(self.m.active_radio({}, now)["a"]["player_title"])
+        self.m.reconcile([switched], 121)
+        self.assertIsNone(self.m.active_radio({}, now)["a"]["player_title"])
+        self.m.reconcile([self.ma("a", name="JOE", uri="library://radio/56", media_title="New track")], 122)
+        self.assertEqual(self.m.active_radio({}, now)["a"]["player_title"], "New track")
+        self.m.reconcile([self.ma("a", uri="library://track/23")], 123)
+        self.assertEqual(self.m.active_radio({}, now), {})
+
+    def test_playback_transitions_only_when_station_changes(self):
+        from nl_radio_client_test.listening import playback_changes
+        self.assertEqual(list(playback_changes({}, {"a":"joe"})), [
+            {"media_player":"a", "previous_station":None, "station":"joe", "action":"started"}])
+        self.assertEqual(list(playback_changes({"a":"joe"}, {"a":"joe"})), [])
+        self.assertEqual(list(playback_changes({"a":"joe"}, {"a":"veronica_dab01"}))[0]["action"], "changed")
+        self.assertEqual(list(playback_changes({"a":"joe"}, {}))[0]["action"], "stopped")
+
+    def test_sleep_timer_fingerprint_ignores_track_but_not_radio_or_queue(self):
+        from nl_radio_client_test.listening import playback_fingerprint
+        attrs = self.ma("a").attrs
+        first = playback_fingerprint("playing", attrs)
+        self.assertEqual(first, playback_fingerprint("paused", {**attrs, "media_title":"Another song"}))
+        self.assertNotEqual(first, playback_fingerprint("playing", {**attrs, "media_album_name":"JOE"}))
+        self.assertNotEqual(first, playback_fingerprint("playing", {**attrs, "active_queue":"q2"}))
+        self.assertIsNone(playback_fingerprint("idle", attrs))

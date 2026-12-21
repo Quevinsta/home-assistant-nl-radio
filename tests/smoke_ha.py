@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=0.1.0-beta.23" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.23" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.24" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.24" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
@@ -313,6 +313,10 @@ async def main():
                             "active_queue": "test_queue", "media_content_id": "library://radio/23",
                             "media_album_name": "Radio Veronica 80s",
                             "media_title": "Test song", "media_artist": "Test artist"}
+                transitions = []
+                async def collect_transition(event):
+                    transitions.append(dict(event.data))
+                unlisten = hass.bus.async_listen("nl_radio_playback_changed", collect_transition)
                 hass.states.async_set(ma1, "playing", ma_attrs)
                 hass.states.async_set(ma2, "playing", ma_attrs)
                 await hass.async_block_till_done()
@@ -322,9 +326,23 @@ async def main():
                 assert listening.attributes["active_players"][ma1]["station_key"] == "veronica_dab01"
                 assert listening.attributes["active_players"][ma1]["station_color"] == [0, 155, 255]
                 assert listening.attributes["active_players"][ma2]["station_key"] == "veronica_dab01"
+                assert listening.attributes["active_players"][ma1]["player_title"] == "Test song"
+                assert len([r for r in transitions if r["action"]=="started"]) == 2
                 hass.states.async_set(ma1, "playing", {**ma_attrs, "media_title": "Next song"})
                 await hass.async_block_till_done()
                 assert tracker.snapshot()["veronica_dab01"]["sessions"] == 1
+                assert len(transitions)==2
+                assert hass.states.get(listening.entity_id).attributes["active_players"][ma1]["player_title"] == "Next song"
+                with patch.object(listening_ha,"async_call_later",fake_later):
+                    await hass.services.async_call("nl_radio","sleep_timer",{"media_player":ma1,"minutes":1},blocking=True)
+                    hass.states.async_set(ma1,"playing",{**ma_attrs,"media_album_name":"JOE"})
+                    await hass.async_block_till_done()
+                    assert ma1 not in tracker.timers
+                    await expiration[-1](None)
+                    assert stopped==[{"entity_id":player}]
+                    assert transitions[-1]["action"]=="changed"
+                    hass.states.async_set(ma1,"playing",ma_attrs)
+                    await hass.async_block_till_done()
                 hass.states.async_set(ma1, "paused", ma_attrs)
                 await hass.async_block_till_done()
                 assert len(tracker.meter.active) == 1
@@ -333,6 +351,8 @@ async def main():
                 hass.states.async_set(ma2, "paused", ma_attrs)
                 await hass.async_block_till_done()
                 assert not tracker.meter.active
+                assert transitions[-1]["action"]=="stopped"
+                unlisten()
                 hass.states.async_remove(ma1)
                 hass.states.async_remove(ma2)
                 await hass.async_block_till_done()

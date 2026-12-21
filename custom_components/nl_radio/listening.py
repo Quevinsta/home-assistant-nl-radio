@@ -83,7 +83,9 @@ class PlayerObservation:
 
 class StationMatcher:
     def __init__(self, stations):
-        self.urls = {stream_identity(s.stream_url): s.id for s in stations}
+        stations = tuple(stations)
+        self.urls = {identity: s.id for s in stations if (identity := stream_identity(s.stream_url))}
+        self.media_source_ids = {f"media-source://nl_radio/station/{s.id}": s.id for s in stations}
         allowed = {s.id for s in stations}
         # Compute collisions over the complete catalogue, including unselected stations.
         names = defaultdict(set)
@@ -101,6 +103,8 @@ class StationMatcher:
         content = attrs.get("media_content_id")
         if direct := self.urls.get(stream_identity(content)):
             return direct
+        if isinstance(content, str) and (station := self.media_source_ids.get(content)):
+            return station
         # HA Music Assistant exposes its queue-item URI, not necessarily a URL.
         # Only a radio-specific URI and reliable station label identify a station.
         # A normal track/album with a similar name must never be treated as radio.
@@ -121,6 +125,19 @@ class StationMatcher:
         if not attrs.get("media_artist"):
             return self.names.get(station_name(attrs.get("media_title")))
         return None
+
+    def player_track(self, player, station):
+        """Optional MA track text only for a positively identified live radio source."""
+        if not player.is_ma or not station or self.match(player) != station:
+            return None
+        artist, title = (player.attrs.get(key) for key in ("media_artist", "media_title"))
+        if not all(isinstance(value, str) and 0 < len(value.strip()) <= 255 for value in (artist, title)):
+            return None
+        if any(station_name(value) in {"unknown", "unavailable", "onbekend", "liveradio"} for value in (artist, title)):
+            return None
+        if station_name(title) in self.names:
+            return None
+        return artist.strip(), title.strip()
 
     def playbacks(self, players, previous=None):
         """Count a shared MA queue once, while keeping independent queues separate."""
@@ -177,6 +194,8 @@ class ListeningMeter:
         self.sessions = defaultdict(int)
         self.active = {}
         self.player_stations = {}
+        self.player_tracks = {}
+        self._suppressed_tracks = {}
         if isinstance(saved, dict):
             for key, row in saved.items():
                 if not isinstance(key, str) or not isinstance(row, dict):
@@ -207,8 +226,23 @@ class ListeningMeter:
         # deduplicated statistics. A selected player must never inherit a
         # station from another independent queue or from a paused member.
         matched = {p.entity_id: station for p in players if (station := self.matcher.match(p))}
-        changed = matched != self.player_stations
+        player_tracks = {p.entity_id: track for p in players
+                         if (track := self.matcher.player_track(p, matched.get(p.entity_id)))}
+        # MA can briefly retain the previous track text on a station switch.
+        # Suppress that exact pair until the player reports different metadata.
+        for entity, track in tuple(player_tracks.items()):
+            old_station = self.player_stations.get(entity)
+            if old_station and old_station != matched[entity] and self.player_tracks.get(entity) == track:
+                player_tracks.pop(entity)
+                self._suppressed_tracks[entity] = track
+            elif self._suppressed_tracks.get(entity) == track:
+                player_tracks.pop(entity)
+            else:
+                self._suppressed_tracks.pop(entity, None)
+        self._suppressed_tracks = {p: track for p, track in self._suppressed_tracks.items() if p in matched}
+        changed = matched != self.player_stations or player_tracks != self.player_tracks
         self.player_stations = matched
+        self.player_tracks = player_tracks
         previous = {key: value[0] for key, value in self.active.items()}
         target = self.matcher.playbacks(players, previous)
         for key in previous.keys() | target.keys():
@@ -224,10 +258,13 @@ class ListeningMeter:
                 continue
             track = tracks.get(station_id) if metadata_available else None
             current = track if track and track.is_current(now) else None
+            player_track = self.player_tracks.get(player)
             result[player] = {"station_key": station_id, "station": station.name,
                               "station_color": station_color(station),
                               "artist": current.artist if current else None,
-                              "title": current.title if current else None}
+                              "title": current.title if current else None,
+                              "player_artist": player_track[0] if player_track else None,
+                              "player_title": player_track[1] if player_track else None}
         return result
 
     def snapshot(self, now):
@@ -236,3 +273,30 @@ class ListeningMeter:
             totals[station] = totals.get(station, 0) + max(0, now - start)
         return {key: {"seconds": int(totals.get(key, 0)), "sessions": self.sessions[key]}
                 for key in set(totals) | set(self.sessions)}
+
+
+def playback_changes(previous, current):
+    """Emit semantic station transitions, not every track or volume update."""
+    for player in sorted(previous.keys() | current.keys()):
+        old, new = previous.get(player), current.get(player)
+        if old != new:
+            yield {"media_player": player, "previous_station": old, "station": new,
+                   "action": "changed" if old and new else "started" if new else "stopped"}
+
+
+def playback_fingerprint(state, attrs):
+    """Guard sleep timers against queue or radio changes as well as URI changes."""
+    if state not in ("playing", "paused", "buffering"):
+        return None
+    content = attrs.get("media_content_id")
+    if not isinstance(content, str) or not content:
+        return None
+    def label(key):
+        value = attrs.get(key)
+        return value if isinstance(value, str) else None
+    radio_uri = bool(RADIO_URI.fullmatch(content))
+    radio_url = attrs.get("media_content_type") == "radio" and stream_identity(content) is not None
+    # Channel/album names for radio refer to station; ordinary tracks may change
+    # artwork/title while the same content is still playing.
+    station = (station_name(attrs.get("media_channel")) or station_name(attrs.get("media_album_name"))) if radio_uri or radio_url else ""
+    return content, label("active_queue"), station

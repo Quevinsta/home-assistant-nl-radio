@@ -7,7 +7,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers import entity_registry as er
 from homeassistant.exceptions import ServiceValidationError
 from .const import DOMAIN
-from .listening import ListeningMeter, PlayerObservation
+from .listening import ListeningMeter, PlayerObservation, playback_changes, playback_fingerprint
 
 
 def stats_store(hass, entry_id):
@@ -15,10 +15,7 @@ def stats_store(hass, entry_id):
 
 
 def fingerprint(state):
-    if state is None or state.state not in ("playing", "paused", "buffering"):
-        return None
-    content = state.attributes.get("media_content_id")
-    return content if isinstance(content, str) and content else None
+    return playback_fingerprint(state.state, state.attributes) if state is not None else None
 
 
 class ListeningTracker:
@@ -34,14 +31,14 @@ class ListeningTracker:
 
     async def start(self):
         self.meter = ListeningMeter(self.stations, await self.store.async_load())
-        self._refresh()
+        self._refresh(emit_events=False)
         self.unsub = [
             self.hass.bus.async_listen("state_changed", self._change),
             async_track_time_interval(self.hass, self._tick, timedelta(seconds=30)),
         ]
 
     @callback
-    def _refresh(self):
+    def _refresh(self, emit_events=True):
         registry = er.async_get(self.hass)
         players = []
         for state in self.hass.states.async_all("media_player"):
@@ -49,7 +46,12 @@ class ListeningTracker:
             players.append(PlayerObservation(state.entity_id, state.state, state.attributes,
                 entry.platform if entry else None, entry.config_entry_id if entry else None,
                 entry.device_id if entry else None))
-        return self.meter.reconcile(players, time.monotonic())
+        previous = self.meter.player_stations
+        changed = self.meter.reconcile(players, time.monotonic())
+        if emit_events:
+            for transition in playback_changes(previous, self.meter.player_stations):
+                self.hass.bus.async_fire("nl_radio_playback_changed", transition)
+        return changed
 
     @callback
     def _change(self, event):

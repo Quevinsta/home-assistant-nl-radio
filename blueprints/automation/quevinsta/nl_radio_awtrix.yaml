@@ -19,6 +19,12 @@ blueprint:
         entity:
           filter:
             - domain: media_player
+    use_player_metadata:
+      name: Music Assistant als nummerfallback / Music Assistant track fallback
+      description: Gebruik de artiest en titel van de herkende Music Assistant-radioplayer als de zenderbron geen actueel nummer heeft. Optioneel; de speler kan achterlopen.
+      default: false
+      selector:
+        boolean:
     mqtt_prefix:
       name: AWTRIX MQTT prefix
       description: For example awtrix_123abc (without trailing slash).
@@ -55,7 +61,7 @@ blueprint:
         color_rgb:
     station_label:
       name: Zendernaam aanpassen (optioneel) / Custom station label (optional)
-      description: Fixed station mode only. Leave blank to use the sensor station name. Use a short label for long station names so the fixed top line fits.
+      description: Fixed station mode only. Leave blank to use the sensor station name. Use a short label if desired; the heading scrolls only when it does not fit.
       default: ""
       selector:
         text:
@@ -114,6 +120,7 @@ triggers:
 variables:
   source: !input now_playing
   player: !input media_player
+  use_player_metadata: !input use_player_metadata
   prefix: !input mqtt_prefix
   firmware: !input firmware
   two_rows: !input two_rows
@@ -139,6 +146,10 @@ actions:
         {%- set row = active.get(player) if automatic and player else none -%}
         {%- set artist = row.artist if row else state_attr(source, 'artist') if not automatic else none -%}
         {%- set title = row.title if row else state_attr(source, 'title') if not automatic else none -%}
+        {%- if automatic and row and use_player_metadata and not (artist and title) -%}
+          {%- set artist = row.player_artist | default(none) -%}
+          {%- set title = row.player_title | default(none) -%}
+        {%- endif -%}
         {%- if has_value(source) and ((automatic and row and row.station) or (not automatic and artist and title)) -%}
           {%- set station = row.station if automatic else (state_attr(source, 'station') or 'NL Radio') -%}
           {%- set custom_label = '' if automatic else station_label | trim -%}
@@ -146,7 +157,7 @@ actions:
           {%- if not custom_label and heading | length > 12 and heading | lower != 'radio veronica' and heading[:6] | lower == 'radio ' -%}
             {%- set heading = heading[6:] -%}
           {%- endif -%}
-          {%- set heading_scroll = dict(mode='wrap', speed=scroll_speed | int, whenFits='static') if heading | lower == 'radio veronica' else 'static' -%}
+          {%- set heading_scroll = dict(mode='wrap', speed=scroll_speed | int, whenFits='static') -%}
           {%- set detail = artist ~ ' - ' ~ title if artist and title else 'LIVE RADIO' -%}
           {%- set heading = heading | upper if uppercase else heading -%}
           {%- set detail = detail | upper if uppercase else detail -%}

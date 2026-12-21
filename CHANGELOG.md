@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.0-beta.24
+
+- Add a Sonos tab to Control Center for live speaker grouping and ungrouping using Home Assistant media player actions. Show the tab only for recognized Sonos hardware, including Sonos devices exposed through Music Assistant. Keep the two grouping backends separate, follow the selected playback player by default, and guard against unavailable speakers, unsupported actions and moving an existing group leader. The selected radio station remains unchanged.
+
+- Rename the station picker option to All stations (Alle stations). Restore the selected station when returning to the Control Center; preserve it through incomplete HA state updates and fall back to in-memory preferences when browser storage is blocked. Recognize selected NL Radio media-source IDs in addition to direct streams and validated Music Assistant radio URIs.
+- Expose optional Music Assistant player track text separately from the broadcaster feed, refresh it with player state and suppress an unchanged track pair immediately after switching stations. AWTRIX can opt in to this fallback; feed metadata retains priority. All TC002 station headings can scroll when necessary.
+- Add `nl_radio_playback_changed` events on recognized playback start, station change and stop/pause, not on track/volume updates. Guard sleep timers against changes to the radio label or active queue even if the media URI is unchanged.
+- Add an optional AWTRIX Radio / Time blueprint to switch the existing app switches according to recognized playback, with an annual Top 2000 hold and idempotent switch actions.
+
 ## 0.1.0-beta.23
 
 - Add a brand filter and results count to the station picker; combine with accent-insensitive search and favorites. A recognized playing station on the selected media player can be viewed without restarting playback.

@@ -30,9 +30,9 @@ const path=require("node:path");
       }};
       const today=new Date(),tomorrow=new Date(today.getTime()+86400000);
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
-      window.panel=document.createElement("nl-radio-panel-v23");panel.hass=hass;document.body.append(panel);
+      window.panel=document.createElement("nl-radio-panel-v24");panel.hass=hass;document.body.append(panel);
     });
-    const panel=page.locator("nl-radio-panel-v23");
+    const panel=page.locator("nl-radio-panel-v24");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
     // Reproduce a pure-black HA theme: the full panel retains the NL Radio palette.
@@ -97,7 +97,7 @@ const path=require("node:path");
     await panel.locator(".star").first().click();
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v23");panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v24");panel.hass=hass;document.body.append(panel);});
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
     await panel.locator(".controlgrid select").selectOption("media_player.room");
@@ -138,10 +138,10 @@ const path=require("node:path");
     // Reproduce the actual Home Assistant structure: panel nested inside a shadow root.
     await page.evaluate(()=>{
       const host=document.createElement("div");host.id="ha-shadow-fixture";
-      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v23");
+      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v24");
       p.hass=hass;shadow.append(p);document.body.append(host);
     });
-    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v23");
+    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v24");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector("#ha-shadow-fixture").shadowRoot.fullscreenElement!==null);
     assert.ok(await nested.evaluate(e=>document.fullscreenElement!==e && e.getRootNode().fullscreenElement===e));
@@ -151,7 +151,7 @@ const path=require("node:path");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>!!document.fullscreenElement);
     await page.evaluate(()=>document.exitFullscreen());
-    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v23").hasAttribute("full"));
+    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v24").hasAttribute("full"));
     await page.evaluate(()=>document.querySelector("#ha-shadow-fixture").remove());
 
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback","statistics","status"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
@@ -165,13 +165,20 @@ const path=require("node:path");
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"Radio M Utrecht",exact:true}).click();
     assert.match(await page.locator("#unpinned").locator(".title").textContent(),/Geen muziekmetadata beschikbaar/);
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"JOE",exact:true}).click();
-    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v23)"))card.remove();});
+    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v24)"))card.remove();});
     await panel.getByRole("button",{name:"Alle zenders",exact:true}).click();
     await panel.locator("input[type=search]").fill("Utrecht");
     await panel.locator(".stationpick").click();
     assert.match(await panel.locator(".title").textContent(),/Geen muziekmetadata beschikbaar/);
     assert.equal(await panel.locator(".hero .cover").evaluate(e=>getComputedStyle(e).objectFit),"scale-down","station image never stretches a favicon");
     assert.equal(await panel.locator(".station").count(),1);
+    // Route navigation can create a fresh element before all HA sensors arrive.
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v24");panel.hass={...hass,states:{"sensor.stream":hass.states["sensor.stream"]}};document.body.append(panel);});
+    assert.match(await panel.locator(".hero").textContent(),/Gekozen station niet beschikbaar/);
+    assert.equal(await panel.getByRole("button",{name:"Afspelen",exact:true}).isDisabled(),true);
+    await page.evaluate(()=>{panel.hass=hass;});
+    assert.equal(await panel.getByRole("button",{name:"Radio M Utrecht",exact:true}).getAttribute("aria-pressed"),"true");
+    assert.match(await panel.locator(".hero").textContent(),/Radio M Utrecht/);
     await page.setViewportSize({width:390,height:844});
     assert.ok(await panel.evaluate(e=>e.scrollWidth<=390));
     assert.equal(await panel.locator(".finder").isVisible(),false);
@@ -186,6 +193,23 @@ const path=require("node:path");
     assert.equal(await panel.getByRole("button",{name:"Programme guide",exact:true}).count(),1);
     await panel.getByRole("button",{name:"History",exact:true}).click();
     assert.match(await panel.locator(".detail-pane:visible").textContent(),/Previous/);
+    // Mobile Sonos grouping uses live HA group membership, not the station picker.
+    await page.evaluate(()=>{
+      hass.entities={"media_player.room":{platform:"sonos"},"media_player.kitchen":{platform:"sonos"}};
+      hass.states["media_player.room"].attributes.supported_features|=524288;
+      hass.states["media_player.room"].attributes.group_members=["media_player.room"];
+      hass.states["media_player.kitchen"]={state:"idle",attributes:{friendly_name:"Kitchen",supported_features:524288,group_members:["media_player.kitchen"]}};
+      hass.services.media_player={join:{},unjoin:{}};
+      panel.hass=hass;
+    });
+    await panel.getByRole("button",{name:"Sonos",exact:true}).click();
+    await panel.getByRole("combobox",{name:"Group leader"}).selectOption("media_player.room");
+    await panel.getByRole("button",{name:"Join: Kitchen",exact:true}).click();
+    assert.deepEqual((await page.evaluate(()=>calls)).at(-1),["media_player","join",{entity_id:"media_player.room",group_members:["media_player.kitchen"]}]);
+    await page.evaluate(()=>{for(const id of ["room","kitchen"])hass.states["media_player."+id].attributes.group_members=["media_player.room","media_player.kitchen"];panel.hass=hass;});
+    await panel.getByRole("button",{name:"Unjoin: Kitchen",exact:true}).click();
+    assert.deepEqual((await page.evaluate(()=>calls)).at(-1),["media_player","unjoin",{entity_id:"media_player.kitchen"}]);
+    assert.ok(await panel.evaluate(e=>e.scrollWidth<=390));
     // Standalone cards don't inherit the tabbed layout.
     await page.evaluate(()=>{const card=document.createElement("nl-radio-history-card");card.setConfig({station:"joe"});card.hass=hass;document.body.append(card);});
     assert.equal(await page.locator("nl-radio-history-card").locator(".detail-pane:visible").count(),1);

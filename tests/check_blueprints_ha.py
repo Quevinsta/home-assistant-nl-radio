@@ -30,6 +30,12 @@ inputs = {
     "station_stream": "sensor.veronica_80s_stream_url",
     "media_player": "media_player.example",
     "favorites": "Artist – Title",
+    "use_player_metadata": False,
+    "listening_sensor": "sensor.nl_radio_listening_time",
+    "display_player": "media_player.example",
+    "radio_switch": "switch.awtrix_nl_radio",
+    "clock_switch": "switch.awtrix_time",
+    "top2000_hold": True,
 
 }
 import asyncio

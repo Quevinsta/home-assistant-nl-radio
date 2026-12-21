@@ -1,27 +1,29 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v23";
+  const PANEL_TAG="nl-radio-panel-v24";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
-    nl: {title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
-    en: {title:"NL Radio", search:"Search radio stations", all:"All stations", favorites:"Favorites", empty:"No stations found", player:"Media player", choose:"Choose a media player", now:"Now on air", noTrack:"No current track information", noMetadata:"No music metadata available", programme:"Programme", next:"Up next", schedule:"Day schedule", noSchedule:"No schedule available", history:"Recently played", noHistory:"No tracks recorded yet", play:"Play", stop:"Stop", pause:"Pause", resume:"Resume", mute:"Mute", volume:"Volume", playerStatus:"Media player status", error:"Playback failed. Check the media player.", star:"Favorite", noPlayer:"Choose a media player first", noStation:"Configure radio stations in NL Radio first", regional:"Regional", stations:"stations"}
+    nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
+    en: {stationUnavailable:"Selected station unavailable",title:"NL Radio", search:"Search radio stations", all:"All stations", favorites:"Favorites", empty:"No stations found", player:"Media player", choose:"Choose a media player", now:"Now on air", noTrack:"No current track information", noMetadata:"No music metadata available", programme:"Programme", next:"Up next", schedule:"Day schedule", noSchedule:"No schedule available", history:"Recently played", noHistory:"No tracks recorded yet", play:"Play", stop:"Stop", pause:"Pause", resume:"Resume", mute:"Mute", volume:"Volume", playerStatus:"Media player status", error:"Playback failed. Check the media player.", star:"Favorite", noPlayer:"Choose a media player first", noStation:"Configure radio stations in NL Radio first", regional:"Regional", stations:"stations"}
   };
   Object.assign(strings.nl,{settings:"Indeling",fullscreen:"Fullscreen",exit:"Sluiten",saveTrack:"Nummer bewaren",removeTrack:"Verwijder favoriet",tracks:"Favoriete nummers",noFavorites:"Nog geen favoriete nummers",statistics:"Luisterstatistieken",noStats:"Nog geen herkenbare afspeelgegevens",diagnostics:"Bronstatus",timer:"Slaaptimer",startTimer:"Timer starten",cancelTimer:"Timer annuleren",minutes:"min",timerUntil:"Stopt om",compact:"Compact",wide:"Breed",show:"Tonen",up:"Omhoog",down:"Omlaag",reset:"Standaard herstellen",noSource:"Geen actuele muziek",offline:"Bron niet beschikbaar",online:"Actuele muziek",streamOnly:"Alleen audio",noCover:"Geen albumhoes",cover:"Albumhoes",scheduleDay:"Dag",noProgramme:"Geen programma-informatie",stationList:"Zenderlijst"});
   Object.assign(strings.en,{settings:"Layout",fullscreen:"Fullscreen",exit:"Close",saveTrack:"Save track",removeTrack:"Remove favorite",tracks:"Favorite tracks",noFavorites:"No favorite tracks yet",statistics:"Listening statistics",noStats:"No recognized listening data yet",diagnostics:"Source status",timer:"Sleep timer",startTimer:"Start timer",cancelTimer:"Cancel timer",minutes:"min",timerUntil:"Stops at",compact:"Compact",wide:"Wide",show:"Show",up:"Move up",down:"Move down",reset:"Restore defaults",noSource:"No current music",offline:"Source unavailable",online:"Current music",streamOnly:"Audio only",noCover:"No album cover",cover:"Album cover",scheduleDay:"Day",noProgramme:"No programme information",stationList:"Station list"});
-  const sectionDefaults=["hero","controls","schedule","history","tracks","statistics","diagnostics"];
+  const sectionDefaults=["hero","controls","schedule","history","tracks","statistics","diagnostics","sonos"];
   Object.assign(strings.nl,{chooseStation:"Zenders",details:"Radio-informatie",recentTab:"Geschiedenis",scheduleTab:"Programmagids",trackTab:"Favoriete nummers",statsTab:"Statistieken",statusTab:"Bronstatus",closeSettings:"Sluiten",playbackTitle:"Afspeelbediening",totalTime:"Totale luistertijd",totalSessions:"Afspeelsessies",listenedStations:"Beluisterde zenders"});
   Object.assign(strings.en,{chooseStation:"Stations",details:"Radio information",recentTab:"History",scheduleTab:"Programme guide",trackTab:"Favorite tracks",statsTab:"Statistics",statusTab:"Source status",closeSettings:"Close",playbackTitle:"Playback",totalTime:"Total listening time",totalSessions:"Playback sessions",listenedStations:"Stations listened to"});
   Object.assign(strings.nl,{artworkStatus:"Albumhoes",artworkNames:{deezer:"Deezer",musicbrainz:"MusicBrainz / Cover Art Archive",talpa:"Talpa (ISRC)",broadcaster:"Zenderbron"},artworkStates:{searching:"Zoeken",retry:"Opnieuw proberen",not_found:"Geen betrouwbare match",waiting:"Wachten op verversing",no_track:"Geen actueel nummer"}});
   Object.assign(strings.en,{artworkStatus:"Album artwork",artworkNames:{deezer:"Deezer",musicbrainz:"MusicBrainz / Cover Art Archive",talpa:"Talpa (ISRC)",broadcaster:"Broadcaster"},artworkStates:{searching:"Searching",retry:"Retrying",not_found:"No reliable match",waiting:"Waiting for refresh",no_track:"No current track"}});
-  Object.assign(strings.nl,{allBrands:"Alle merken",brandFilter:"Zendermerk",listeningTo:"Speelt nu",showPlaying:"Toon spelende zender",matches:"gevonden",showTimer:"Slaaptimer",followSelection:"Volg zenderkeuze",followPlayer:"Volg mediaspelerkeuze",stationFixed:"Vaste zender",playerFixed:"Vaste mediaspeler"});
-  Object.assign(strings.en,{allBrands:"All brands",brandFilter:"Station brand",listeningTo:"Playing now",showPlaying:"Show playing station",matches:"found",showTimer:"Sleep timer",followSelection:"Follow station selection",followPlayer:"Follow player selection",stationFixed:"Fixed station",playerFixed:"Fixed media player"});
+  Object.assign(strings.nl,{allBrands:"Alle stations",brandFilter:"Stations filteren",listeningTo:"Speelt nu",showPlaying:"Toon spelende zender",matches:"gevonden",showTimer:"Slaaptimer",followSelection:"Volg zenderkeuze",followPlayer:"Volg mediaspelerkeuze",stationFixed:"Vaste zender",playerFixed:"Vaste mediaspeler"});
+  Object.assign(strings.en,{allBrands:"All stations",brandFilter:"Filter stations",listeningTo:"Playing now",showPlaying:"Show playing station",matches:"found",showTimer:"Sleep timer",followSelection:"Follow station selection",followPlayer:"Follow player selection",stationFixed:"Fixed station",playerFixed:"Fixed media player"});
+  Object.assign(strings.nl,{sonosTab:"Sonos",groupLeader:"Hoofdspeaker",chooseLeader:"Kies een hoofdspeaker",grouped:"Gekoppeld",ungrouped:"Niet gekoppeld",otherGroup:"Andere groep",joinSpeaker:"Koppelen",unjoinSpeaker:"Loskoppelen",moveSpeaker:"Verplaatsen",groupUnavailable:"Groepsstatus niet beschikbaar",groupUnavailableAction:"Groeperen niet beschikbaar",groupFailed:"De groepswijziging is niet gelukt.",groupNoLeader:"Geen beschikbare hoofdspeaker met bekende groepsstatus",groupBusy:"Groep wordt bijgewerkt…",groupCount:"gekoppelde speakers",groupHelp:"Speakers volgen het geluid van de hoofdspeaker."});
+  Object.assign(strings.en,{sonosTab:"Sonos",groupLeader:"Group leader",chooseLeader:"Choose a group leader",grouped:"Grouped",ungrouped:"Not grouped",otherGroup:"Other group",joinSpeaker:"Join",unjoinSpeaker:"Unjoin",moveSpeaker:"Move",groupUnavailable:"Group status unavailable",groupUnavailableAction:"Grouping unavailable",groupFailed:"The group change failed.",groupNoLeader:"No available group leader with known group status",groupBusy:"Updating group…",groupCount:"grouped speakers",groupHelp:"Speakers follow the audio of the group leader."});
   const searchable=value=>text(value).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase();
-  const detailKeys=["schedule","history","tracks","statistics","diagnostics"];
-  const detailLabels={schedule:"scheduleTab",history:"recentTab",tracks:"trackTab",statistics:"statsTab",diagnostics:"statusTab"};
-  const detailIcons={schedule:"mdi:calendar-clock",history:"mdi:history",tracks:"mdi:heart-outline",statistics:"mdi:chart-bar",diagnostics:"mdi:signal"};
+  const detailKeys=["schedule","history","tracks","statistics","diagnostics","sonos"];
+  const detailLabels={schedule:"scheduleTab",history:"recentTab",tracks:"trackTab",statistics:"statsTab",diagnostics:"statusTab",sonos:"sonosTab"};
+  const detailIcons={schedule:"mdi:calendar-clock",history:"mdi:history",tracks:"mdi:heart-outline",statistics:"mdi:chart-bar",diagnostics:"mdi:signal",sonos:"mdi:speaker-multiple"};
   const legacyWide=["hero","controls","statistics","diagnostics"];
   const defaultWide=[];
-  const sectionLabel={hero:"now",controls:"player",schedule:"schedule",history:"history",tracks:"tracks",statistics:"statistics",diagnostics:"diagnostics",finder:"stationList"};
+  const sectionLabel={hero:"now",controls:"player",schedule:"schedule",history:"history",tracks:"tracks",statistics:"statistics",diagnostics:"diagnostics",sonos:"sonosTab",finder:"stationList"};
   Object.assign(strings.nl,{settings:"Instellingen",appearance:"Vormgeving",layout:"Indeling",themeMode:"Weergave",dayMode:"Dag",nightMode:"Nacht",systemMode:"Volg systeem",backgroundColor:"Achtergrond",primaryAccent:"Primaire accentkleur",secondaryAccent:"Secundaire accentkleur",resetAppearance:"Herstel standaardkleuren"});
   Object.assign(strings.en,{settings:"Settings",appearance:"Appearance",layout:"Layout",themeMode:"Display mode",dayMode:"Day",nightMode:"Night",systemMode:"Follow system",backgroundColor:"Background",primaryAccent:"Primary accent",secondaryAccent:"Secondary accent",resetAppearance:"Reset default colors"});
   const defaultAppearance=()=>({mode:"system",background:"#244064",primary:"#78b3ff",secondary:"#ff8a91"});
@@ -47,7 +49,10 @@
   };
   const defaults=()=>({favorites:[],tracks:[],station:"",player:"",order:[...sectionDefaults],hidden:[],wide:[...defaultWide],layoutVersion:2,appearance:defaultAppearance()});
   const prefKey=h=>"nl-radio-panel-v1:"+text(h?.user?.id);
-  const readPrefs=key=>{try{const p=JSON.parse(localStorage.getItem(key)||"{}"),out=defaults();for(const k of ["favorites","hidden","wide"])if(Array.isArray(p[k]))out[k]=p[k].filter(v=>typeof v==="string");if(p.layoutVersion!==2&&JSON.stringify(p.wide)===JSON.stringify(legacyWide))out.wide=[...defaultWide];if(Array.isArray(p.order))out.order=[...new Set([...p.order.filter(x=>sectionDefaults.includes(x)),...sectionDefaults])];if(Array.isArray(p.tracks))out.tracks=p.tracks.filter(r=>r&&typeof r.title==="string"&&typeof r.artist==="string").slice(0,200);out.station=text(p.station);out.player=text(p.player);out.appearance=appearance(p.appearance);return out;}catch{return defaults();}};
+  const memoryPrefs=new Map(),volatilePrefs=new Set();
+  const storedPrefs=key=>{if(volatilePrefs.has(key))return memoryPrefs.get(key);try{const raw=localStorage.getItem(key);if(raw!=null)memoryPrefs.set(key,raw);return raw;}catch{return memoryPrefs.get(key);}};
+  const writePrefs=(key,prefs)=>{const raw=JSON.stringify(prefs);memoryPrefs.set(key,raw);try{localStorage.setItem(key,raw);volatilePrefs.delete(key);}catch{volatilePrefs.add(key);}};
+  const readPrefs=key=>{try{const p=JSON.parse(storedPrefs(key)||"{}"),out=defaults();for(const k of ["favorites","hidden","wide"])if(Array.isArray(p[k]))out[k]=p[k].filter(v=>typeof v==="string");if(p.layoutVersion!==2&&JSON.stringify(p.wide)===JSON.stringify(legacyWide))out.wide=[...defaultWide];if(Array.isArray(p.order))out.order=[...new Set([...p.order.filter(x=>sectionDefaults.includes(x)),...sectionDefaults])];if(Array.isArray(p.tracks))out.tracks=p.tracks.filter(r=>r&&typeof r.title==="string"&&typeof r.artist==="string").slice(0,200);out.station=text(p.station);out.player=text(p.player);out.appearance=appearance(p.appearance);return out;}catch{return defaults();}};
   const trackKey=r=>JSON.stringify([text(r.artist).trim().toLowerCase(),text(r.title).trim().toLowerCase()]);
   const dateKey=value=>{const d=new Date(value);if(!value||!Number.isFinite(d.getTime()))return "";const p=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Amsterdam",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(d);return ["year","month","day"].map(k=>p.find(x=>x.type===k).value).join("-");};
   const dayLabel=(day,lang)=>new Date(day+"T12:00:00Z").toLocaleDateString(lang,{weekday:"short",day:"numeric",month:"short",timeZone:"Europe/Amsterdam"});
@@ -95,6 +100,36 @@
   const clock=(value,lang)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";};
   const attrs=s=>available(s)?s.attributes||{}:{};
   const supported=(p,flag)=>Boolean((Number(p?.s?.attributes?.supported_features)||0)&flag);
+  const GROUPING=524288; // Home Assistant MediaPlayerEntityFeature.GROUPING
+  const groupPlatform=(hass,p)=>hass?.entities?.[p.id]?.platform;
+  const isSonosPlayer=(hass,p)=>{
+    const entry=hass?.entities?.[p.id],platform=entry?.platform;
+    if(platform==="sonos")return true;
+    if(platform!=="music_assistant"||!entry.device_id)return false;
+    const device=hass.devices?.[entry.device_id];
+    // MA can expose other brands too. Require evidence from the HA device
+    // registry, not a speaker name, group capability or currently playing app.
+    return text(device?.manufacturer).trim().toLowerCase()==="sonos"
+      ||(Array.isArray(device?.identifiers)&&device.identifiers.some(id=>Array.isArray(id)&&id[0]==="sonos"))
+      ||Object.values(hass.entities||{}).some(e=>e.platform==="sonos"&&e.device_id===entry.device_id);
+  };
+  const groupPlayers=(hass,players)=>players.filter(p=>isSonosPlayer(hass,p)&&supported(p,GROUPING)&&p.s.attributes.mass_player_type!=="group");
+  const rawGroup=p=>Array.isArray(p?.s?.attributes?.group_members)?p.s.attributes.group_members.filter(id=>typeof id==="string"&&id.startsWith("media_player.")):null;
+  // The documented group leader is first. A group may also be reported only by
+  // its leader; never infer membership from a friendly name or another backend.
+  function groupOf(p,players){
+    const own=rawGroup(p),reports=players.filter(x=>x.id!==p.id&&rawGroup(x)?.[0]===x.id&&rawGroup(x).includes(p.id));
+    if(reports.length>1)return null;
+    if(own?.length&&own[0]!==p.id){
+      if(!own.includes(p.id)||reports.some(x=>x.id!==own[0]))return null;
+      return own;
+    }
+    if(reports.length){
+      if(own?.length>1)return null;
+      return rawGroup(reports[0]);
+    }
+    return own===null?null:own.length?own:[p.id];
+  }
   class NLRadioPanel extends HTMLElement {
     constructor(){super();this.attachShadow({mode:"open"});this._prefs=defaults();this._query="";this._brand="";this._filter=false;this._busy=false;this._detail="schedule";this._mobileFinder=false;this._full=false;this._settingsTab="appearance";}
     connectedCallback(){this._scheme=window.matchMedia?.("(prefers-color-scheme: dark)");this._schemeChange=()=>this._applyAppearance();this._scheme?.addEventListener?.("change",this._schemeChange);this._onStorage=e=>{if(e.key===this._key){this._prefs.appearance=readPrefs(this._key).appearance;this._applyAppearance();if(this._settings&&!this._settings.hidden)this._renderSettings();}};window.addEventListener("storage",this._onStorage);this._onPrefs=e=>{if(e.detail?.key!==this._key||e.detail?.source===this)return;this._prefs=readPrefs(this._key);if(this._embed?.station&&this._embed.kind!=="stations")this._prefs.station=this._embed.station;if(this._embed?.media_player)this._prefs.player=this._embed.media_player;this._render();};window.addEventListener("nl-radio-prefs",this._onPrefs);this._fullscreenChange=()=>{if(this._nativeFull&&!this._nativeElement()){this._nativeFull=false;this._full=false;this._applyLayout();}};this._fullscreenEscape=e=>{if(e.key==="Escape"&&this._full&&!this._nativeElement())this._leaveFull();};document.addEventListener?.("fullscreenchange",this._fullscreenChange);document.addEventListener?.("webkitfullscreenchange",this._fullscreenChange);document.addEventListener?.("keydown",this._fullscreenEscape);this._applyAppearance();}
@@ -110,7 +145,7 @@
     set widget(config){this._embed=config;this.toggleAttribute("embedded",!!config);if(this._built)this._render();}
     set panel(value){this._panel=value;} set narrow(value){this.toggleAttribute("narrow",!!value);}
     set route(value){this._route=value;}
-    _save(fields){try{const latest=readPrefs(this._key);for(const k of fields||Object.keys(this._prefs))latest[k]=this._prefs[k];localStorage.setItem(this._key,JSON.stringify(latest));window.dispatchEvent(new CustomEvent("nl-radio-prefs",{detail:{key:this._key,source:this}}));}catch{}}
+    _save(fields){try{const latest=readPrefs(this._key);for(const k of fields||Object.keys(this._prefs))latest[k]=this._prefs[k];writePrefs(this._key,latest);window.dispatchEvent(new CustomEvent("nl-radio-prefs",{detail:{key:this._key,source:this}}));}catch{}}
     _button(label,action,ico){const b=make("button","button");b.type="button";if(ico)b.append(icon(ico));b.append(make("span","",label));b.addEventListener("click",action);return b;}
     _build(){
       this._built=true;
@@ -338,6 +373,12 @@
           :host([embedded]) .line{grid-template-columns:55px minmax(0,1fr);gap:7px}
           :host([embedded]) .stat-metrics{grid-template-columns:1fr}
         }
+        .sonos-pick{display:block;max-width:380px;margin:6px 0 8px}
+        .sonos-status{margin:8px 0 10px}
+        .sonos-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 5px;border-top:1px solid var(--studio-line,var(--divider-color))}
+        .sonos-row.grouped>ha-icon{color:var(--studio-blue,var(--primary-color))}
+        .sonos-info{display:flex;flex-direction:column;min-width:0;gap:3px;overflow-wrap:anywhere}
+        .sonos-row .button{min-height:36px;white-space:nowrap}
         /* Never stretch a tiny station favicon to album-cover size. */
         :host .hero .cover.station-art{object-fit:scale-down}
         :host(:not([embedded])) .hero .cover.station-art{object-fit:scale-down}
@@ -354,7 +395,7 @@
       const buttons=make("div","controls");this._play=this._button("",()=>this._call("nl_radio","play_station",{station:this._prefs.station}),"mdi:play");this._play.classList.add("primary");this._pause=this._button("",()=>this._call("media_player",this._selectedPlayer()?.s.state==="paused"?"media_play":"media_pause"),"mdi:pause");this._stop=this._button("",()=>this._call("media_player","media_stop"),"mdi:stop");this._mute=this._button("",()=>this._call("media_player","volume_mute",{is_volume_muted:!this._selectedPlayer()?.s.attributes.is_volume_muted}),"mdi:volume-off");buttons.append(this._play,this._pause,this._stop,this._mute);this._status=make("div","muted status-line");this._error=make("div","notice");this._error.setAttribute("role","status");this._controlTitle=make("h2","section-title");this._playingStation=this._button("",()=>{const station=this._activeStation();if(station){this._prefs.station=station.key;this._day="";this._save(["station"]);this._render();}},"mdi:radio-tower");this._playingStation.classList.add("playing-station");controls.append(this._controlTitle,cg,buttons,this._status,this._playingStation,this._error);
       this._timer=make("div","timer");this._timerLabel=make("label","muted");this._timerInput=make("input");this._timerInput.type="number";this._timerInput.min="1";this._timerInput.max="180";this._timerInput.value="30";this._timerInput.id="nlradio-timer";this._timerLabel.htmlFor=this._timerInput.id;
       this._timerStart=this._button("",()=>{const min=Number(this._timerInput.value);if(Number.isInteger(min)&&min>=1&&min<=180)this._call("nl_radio","sleep_timer",{minutes:min});});this._timerCancel=this._button("",()=>this._call("nl_radio","cancel_sleep_timer"));this._timerStatus=make("div","muted");this._timer.append(this._timerLabel,this._timerInput,this._timerStart,this._timerCancel,this._timerStatus);this._timerDetails=make("details","timer-details");this._timerSummary=make("summary","muted");this._timerDetails.append(this._timerSummary,this._timer);controls.append(this._timerDetails);
-      this._schedule=make("section","box");this._history=make("section","box");this._tracks=make("section","box");this._statistics=make("section","box");this._diagnostics=make("section","box");this._sections={hero:this._hero,controls,schedule:this._schedule,history:this._history,tracks:this._tracks,statistics:this._statistics,diagnostics:this._diagnostics};this._detailTabs=make("nav","detail-tabs");this._tabButtons={};for(const key of detailKeys){const b=this._button("",()=>{this._detail=key;this._applyLayout();},detailIcons[key]);this._tabButtons[key]=b;this._detailTabs.append(b);this._sections[key].classList.add("detail-pane");}main.append(this._hero,controls,this._detailTabs,...detailKeys.map(k=>this._sections[k]));wrap.append(finder,main);this.shadowRoot.append(style,bar,this._settings,wrap);
+      this._schedule=make("section","box");this._history=make("section","box");this._tracks=make("section","box");this._statistics=make("section","box");this._diagnostics=make("section","box");this._sonos=make("section","box sonos");this._sections={hero:this._hero,controls,schedule:this._schedule,history:this._history,tracks:this._tracks,statistics:this._statistics,diagnostics:this._diagnostics,sonos:this._sonos};this._detailTabs=make("nav","detail-tabs");this._tabButtons={};for(const key of detailKeys){const b=this._button("",()=>{this._detail=key;this._applyLayout();},detailIcons[key]);this._tabButtons[key]=b;this._detailTabs.append(b);this._sections[key].classList.add("detail-pane");}main.append(this._hero,controls,this._detailTabs,...detailKeys.map(k=>this._sections[k]));wrap.append(finder,main);this.shadowRoot.append(style,bar,this._settings,wrap);
       this.addEventListener("keydown",e=>{if(e.key==="Escape"&&this._full)this._leaveFull();else if(e.key==="Escape"&&this._mobileFinder){this._mobileFinder=false;this._applyLayout();this._stationToggle.focus?.();}});
     }
     _selectedPlayer(){return this._data?.players.find(p=>p.id===this._prefs.player);}
@@ -362,9 +403,13 @@
     _render(){
       if(!this._hass||!this._built)return;
       this._lang=(this._hass.language||"en").startsWith("nl")?"nl":"en";this._t=strings[this._lang];this._data=collect(this._hass.states);
-      if(!this._data.stations.some(s=>s.key===this._prefs.station)&&(!this._embed?.station||this._embed.kind==="stations"))this._prefs.station=this._data.stations[0]?.key||"";
+      // Do not replace a saved station when HA is still loading or its sensors are unavailable.
+      if(!this._prefs.station&&(!this._embed?.station||this._embed.kind==="stations")){
+        this._prefs.station=this._data.stations[0]?.key||"";
+        if(this._prefs.station&&!this._embed&&this._hass.user?.id)this._save(["station"]);
+      }
       this._count.textContent=this._data.stations.length+" "+this._t.stations;this._search.placeholder=this._t.search;this._search.setAttribute("aria-label",this._t.search);
-      this._renderList();this._renderDetails();this._renderControls();this._renderExtras();this._applyLayout();if(!this._settings.hidden)this._renderSettings();
+      this._renderList();this._renderDetails();this._renderControls();this._renderExtras();this._renderSonos();this._applyLayout();if(!this._settings.hidden)this._renderSettings();
     }
     _renderList(){
       const t=this._t, q=searchable(this._query.trim()), f=this._prefs.favorites;
@@ -389,8 +434,8 @@
       const imageState=this._data.covers.get(key), imagePath=a.artist&&a.title&&a.artwork_key&&a.artwork_key===c.artwork_key?safeImage(c.entity_picture):"";
       const trackArt=a.artist&&a.title?safeImage(a.album_art):"";
       const hasArt=Boolean(imagePath||trackArt);const art=(imagePath?imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state+"-"+a.artwork_key):"")||trackArt||safeImage(s?.logo)||BRAND_IMAGE;
-      const sig=JSON.stringify([s,a.artist,a.title,art,hasArt,p.programme,p.description,p.presenters,p.next_programme,p.next_presenters,this._lang,this._prefs.tracks,this._embed?.kind]);
-      if(this._heroSig!==sig){this._heroSig=sig;this._hero.replaceChildren();const info=make("div"),tag=make("div","tag");tag.append(image(s?.logo,"logo",""),make("span","",s?.name||t.noStation));info.append(tag,make("div","muted now-label",t.now),make("div","title",text(a.title)||(s?.metadata===false?t.noMetadata:t.noTrack)),make("div","artist",text(a.artist)));
+      const sig=JSON.stringify([s,this._prefs.station,a.artist,a.title,art,hasArt,p.programme,p.description,p.presenters,p.next_programme,p.next_presenters,this._lang,this._prefs.tracks,this._embed?.kind]);
+      if(this._heroSig!==sig){this._heroSig=sig;this._hero.replaceChildren();const info=make("div"),tag=make("div","tag");tag.append(image(s?.logo,"logo",""),make("span","",s?.name||(this._prefs.station?t.stationUnavailable:t.noStation)));info.append(tag,make("div","muted now-label",t.now),make("div","title",text(a.title)||(s?.metadata===false?t.noMetadata:t.noTrack)),make("div","artist",text(a.artist)));
         if(p.programme){const pr=make("div","program",p.programme);if(p.description)pr.append(make("div","muted",text(p.description)));const presenters=distinctPresenters(p.presenters,p.programme),next=distinctPresenters(p.next_presenters,p.next_programme);if(presenters.length)pr.append(make("div","muted",presenters.join(", ")));if(p.next_programme)pr.append(make("div","muted",t.next+": "+p.next_programme+(next.length?" · "+next.join(", "):"")));info.append(pr);}
         else if(this._embed?.kind==="programme")info.append(make("div","program",t.noProgramme));
         if(a.title&&a.artist){const saved=this._prefs.tracks.some(r=>trackKey(r)===trackKey(a));const b=this._button(saved?t.removeTrack:t.saveTrack,()=>this._toggleTrack({...a,station:s?.name}),saved?"mdi:heart":"mdi:heart-outline");b.classList.add("track-save");info.append(b);}
@@ -458,6 +503,69 @@
       }}
       const status=this._data.stations.map(s=>{const n=this._data.now.get(s.key), a=attrs(n), active=!!n&&n.state!=="unavailable"&&available(n);const art=active?(t.artworkNames[a.artwork_source]||t.artworkStates[a.artwork_status]||""):"";return [s.name,s.metadata===false?t.streamOnly:!n||n.state==="unavailable"?t.offline:active?t.online:t.noSource,art];});const ds=JSON.stringify(status);if(ds!==this._diagSig){this._diagSig=ds;const wasOpen=this._diagnostics.querySelector("details")?.open;this._diagnostics.replaceChildren(make("h2","section-title",t.diagnostics));const details=make("details");details.open=!!wasOpen;const counts=[t.online,t.offline,t.noSource,t.streamOnly].map(label=>label+": "+status.filter(x=>x[1]===label).length);details.append(make("summary","muted",counts.join(" · ")));this._diagnostics.append(details);for(const [name,value,art] of status){const row=make("div","diag-row");row.append(make("strong","",name),make("span","muted",value+(art?" · "+t.artworkStatus+": "+art:"")));details.append(row);}}
     }
+    _hasSonos(){return groupPlayers(this._hass,this._data?.players||[]).length>0;}
+    _groupModel(){
+      const all=groupPlayers(this._hass,this._data?.players||[]);
+      const same=p=>all.filter(x=>groupPlatform(this._hass,x)===groupPlatform(this._hass,p));
+      const leaders=all.filter(p=>groupOf(p,same(p))?.[0]===p.id);
+      const selected=all.find(p=>p.id===this._prefs.player);
+      const defaultLeader=selected?groupOf(selected,same(selected))?.[0]:"";
+      const leader=leaders.find(p=>p.id===(this._groupLeaderOverride??defaultLeader));
+      const peers=leader?same(leader):[];
+      const members=leader?groupOf(leader,peers):[];
+      return {all,leaders,leader,members,peers};
+    }
+    _renderSonos(){
+      if(this._embed)return;
+      const t=this._t,{all,leaders,leader,members,peers}=this._groupModel();
+      const services=this._hass.services?.media_player||{};
+      const rows=peers.map(p=>({p,group:groupOf(p,peers)})).sort((a,b)=>Number(b.p.id===leader.id)-Number(a.p.id===leader.id)||Number(members.includes(b.p.id))-Number(members.includes(a.p.id))||a.p.name.localeCompare(b.p.name));
+      const sig=JSON.stringify([this._lang,leaders.map(p=>[p.id,p.name,groupPlatform(this._hass,p)]),leader?.id,members,rows.map(({p,group})=>[p.id,p.name,group]),!!services.join,!!services.unjoin,!!this._groupBusy,!!this._groupFailed,all.length]);
+      if(this._sonosSig===sig)return;this._sonosSig=sig;
+      this._sonos.replaceChildren(make("h2","section-title",t.sonosTab));
+      const label=make("label","muted",t.groupLeader),pick=make("select","select sonos-pick");
+      pick.setAttribute("aria-label",t.groupLeader);pick.append(new Option(t.chooseLeader,""));
+      for(const p of leaders)pick.append(new Option(p.name+" · "+(groupPlatform(this._hass,p)==="sonos"?"Sonos":"Music Assistant"),p.id));
+      pick.value=leader?.id||"";pick.disabled=!!this._groupBusy;
+      pick.addEventListener("change",()=>{this._groupLeaderOverride=pick.value;this._groupFailed=false;this._renderSonos();});
+      label.append(pick);this._sonos.append(label);
+      const status=make("div","muted sonos-status",this._groupBusy?t.groupBusy:this._groupFailed?t.groupFailed:leader?(members.length-1)+" "+t.groupCount+" · "+t.groupHelp:leaders.length?"":t.groupNoLeader);
+      status.setAttribute("role","status");status.hidden=!status.textContent;this._sonos.append(status);
+      if(!leader)return;
+      for(const {p,group} of rows){
+        const isLeader=p.id===leader.id,linked=members.includes(p.id),sameGroup=group?.[0]===leader.id;
+        const isOtherLeader=group?.[0]===p.id&&group.length>1&&!isLeader;
+        const valid=!!group&&linked===sameGroup;
+        const other=group?.length>1&&!sameGroup;
+        const state=isLeader?t.groupLeader:!valid?t.groupUnavailable:linked?t.grouped:other?t.otherGroup:t.ungrouped;
+        const row=make("div","sonos-row"+(linked?" grouped":"")),info=make("div","sonos-info");
+        info.append(make("strong","",p.name),make("span","muted",state));row.append(icon(isLeader?"mdi:speaker-multiple":"mdi:speaker"),info);
+        if(!isLeader){
+          const action=linked?t.unjoinSpeaker:other?t.moveSpeaker:t.joinSpeaker;
+          const b=this._button(action,()=>this._changeGroup(leader.id,p.id,linked?"unjoin":"join"),linked?"mdi:link-off":"mdi:link-plus");
+          b.setAttribute("aria-label",action+": "+p.name);
+          b.disabled=!!this._groupBusy||!valid||isOtherLeader||!(linked?services.unjoin:services.join);
+          if(isOtherLeader)b.title=t.groupUnavailableAction;
+          row.append(b);
+        }
+        this._sonos.append(row);
+      }
+    }
+    async _changeGroup(leaderId,playerId,service){
+      if(this._groupBusy||this._embed)return;
+      const {leader,members,peers}=this._groupModel(),p=peers.find(x=>x.id===playerId),group=p?groupOf(p,peers):null;
+      if(!leader||leader.id!==leaderId||!p||p.id===leader.id||!group||!this._hass.services?.media_player?.[service])return;
+      const linked=members.includes(playerId);
+      if(linked!==(group[0]===leader.id))return;
+      if(service==="join"&&(linked||(group[0]===p.id&&group.length>1)))return;
+      if(service==="unjoin"&&!linked)return;
+      if(!["join","unjoin"].includes(service))return;
+      this._groupBusy=true;this._groupFailed=false;this._renderSonos();
+      try{
+        await this._hass.callService("media_player",service,service==="join"?{entity_id:leader.id,group_members:[playerId]}:{entity_id:playerId});
+      }catch{this._groupFailed=true;}
+      finally{this._groupBusy=false;this._renderSonos();}
+    }
     _applyAppearance(){
       if(this._embed)return; // Dashboard cards remain native to the HA theme.
       const prefs=this._prefs.appearance,dark=prefs.mode==="night"||(prefs.mode==="system"&&(this._hass?.themes?.darkMode??this._scheme?.matches??window.matchMedia?.("(prefers-color-scheme: dark)")?.matches??true));
@@ -480,7 +588,7 @@
       // A known guide remains available during a temporary source outage.
       // The sensor-map fallback supports HA states from older integration versions.
       const hasGuide=!!station&&(station.programme??this._data.schedule.has(station.key));
-      const visibleDetails=details.filter(k=>!this._prefs.hidden.includes(k)&&(k!=="schedule"||hasGuide));
+      const visibleDetails=details.filter(k=>!this._prefs.hidden.includes(k)&&(k!=="schedule"||hasGuide)&&(k!=="sonos"||this._hasSonos()));
       if(!visibleDetails.includes(this._detail))this._detail=visibleDetails[0]||"";
       const orderSig=this._prefs.order.join(",");if(orderSig!==this._orderSig){this._orderSig=orderSig;for(const key of top)this._main.append(this._sections[key]);this._main.append(this._detailTabs);for(const key of details){this._detailTabs.append(this._tabButtons[key]);this._main.append(this._sections[key]);}}
       this._detailTabs.hidden=embedded||this._full||!visibleDetails.length;this._detailTabs.setAttribute("aria-label",t.details);
@@ -509,12 +617,12 @@
       section.append(colors,this._button(t.resetAppearance,()=>{this._prefs.appearance={...defaultAppearance(),mode:this._prefs.appearance.mode};this._save(["appearance"]);this._applyAppearance();this._renderSettings();},"mdi:restore"));
       return section;
     }
-    _settingsSignature(){return JSON.stringify([this._prefs.order,this._prefs.hidden,this._prefs.wide,this._prefs.appearance,this._lang,this._settingsTab]);}
+    _settingsSignature(){return JSON.stringify([this._prefs.order,this._prefs.hidden,this._prefs.wide,this._prefs.appearance,this._lang,this._settingsTab,this._hasSonos()]);}
     _renderSettings(){const t=this._t;if(!t)return;const sig=this._settingsSignature();if(sig===this._layoutSig)return;this._layoutSig=sig;const heading=make("div","settings-head");heading.append(make("h2","section-title",t.settings),this._button(t.closeSettings,()=>{this._settings.hidden=true;this._applyLayout();}));const tabs=make("div","settings-tabs");tabs.setAttribute("role","group");tabs.setAttribute("aria-label",t.settings);
       for(const [key,label,ico] of [["appearance",t.appearance,"mdi:palette-outline"],["layout",t.layout,"mdi:view-dashboard-outline"]]){const button=this._button(label,()=>{this._settingsTab=key;this._renderSettings();},ico);button.setAttribute("aria-pressed",String(this._settingsTab===key));tabs.append(button);}
       this._settings.replaceChildren(heading,tabs);
       if(this._settingsTab==="appearance"){this._settings.append(this._appearanceSettings());return;}
-      this._settings.append(make("h3","layout-heading",t.layout));for(const k of ["finder",...this._prefs.order.filter(k=>!detailKeys.includes(k)),...this._prefs.order.filter(k=>detailKeys.includes(k))]){const row=make("div","settings-row");row.append(make("span","",t[sectionLabel[k]]));const vis=make("input");vis.type="checkbox";vis.checked=!this._prefs.hidden.includes(k);vis.setAttribute("aria-label",t.show+" "+t[sectionLabel[k]]);vis.onchange=()=>{this._prefs.hidden=vis.checked?this._prefs.hidden.filter(x=>x!==k):[...this._prefs.hidden,k];this._save(["hidden"]);this._applyLayout();this._renderSettings();};row.append(vis);if(k!=="finder"){const size=make("select");size.append(new Option(t.compact,"compact"),new Option(t.wide,"wide"));size.value=this._prefs.wide.includes(k)?"wide":"compact";size.setAttribute("aria-label",t[sectionLabel[k]]+" "+t.wide);size.onchange=()=>{this._prefs.wide=size.value==="wide"?[...new Set([...this._prefs.wide,k])]:this._prefs.wide.filter(x=>x!==k);this._save(["wide","layoutVersion"]);this._applyLayout();this._renderSettings();};if(!detailKeys.includes(k))row.append(size);for(const [label,step] of [[t.up,-1],[t.down,1]]){const b=this._button(label,()=>{const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k)),i=this._prefs.order.indexOf(k),other=group[group.indexOf(k)+step],j=this._prefs.order.indexOf(other);if(j<0)return;[this._prefs.order[i],this._prefs.order[j]]=[this._prefs.order[j],this._prefs.order[i]];this._save(["order"]);this._applyLayout();this._renderSettings();});const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k));b.disabled=!group[group.indexOf(k)+step];row.append(b);}}this._settings.append(row);}this._settings.append(this._button(t.reset,()=>{this._prefs.order=[...sectionDefaults];this._prefs.hidden=[];this._prefs.wide=[...defaultWide];this._save(["order","hidden","wide","layoutVersion"]);this._applyLayout();this._renderSettings();}));}
+      this._settings.append(make("h3","layout-heading",t.layout));for(const k of ["finder",...this._prefs.order.filter(k=>!detailKeys.includes(k)),...this._prefs.order.filter(k=>detailKeys.includes(k)&&(k!=="sonos"||this._hasSonos()))]){const row=make("div","settings-row");row.append(make("span","",t[sectionLabel[k]]));const vis=make("input");vis.type="checkbox";vis.checked=!this._prefs.hidden.includes(k);vis.setAttribute("aria-label",t.show+" "+t[sectionLabel[k]]);vis.onchange=()=>{this._prefs.hidden=vis.checked?this._prefs.hidden.filter(x=>x!==k):[...this._prefs.hidden,k];this._save(["hidden"]);this._applyLayout();this._renderSettings();};row.append(vis);if(k!=="finder"){const size=make("select");size.append(new Option(t.compact,"compact"),new Option(t.wide,"wide"));size.value=this._prefs.wide.includes(k)?"wide":"compact";size.setAttribute("aria-label",t[sectionLabel[k]]+" "+t.wide);size.onchange=()=>{this._prefs.wide=size.value==="wide"?[...new Set([...this._prefs.wide,k])]:this._prefs.wide.filter(x=>x!==k);this._save(["wide","layoutVersion"]);this._applyLayout();this._renderSettings();};if(!detailKeys.includes(k))row.append(size);for(const [label,step] of [[t.up,-1],[t.down,1]]){const b=this._button(label,()=>{const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k)&&(x!=="sonos"||this._hasSonos())),i=this._prefs.order.indexOf(k),other=group[group.indexOf(k)+step],j=this._prefs.order.indexOf(other);if(j<0)return;[this._prefs.order[i],this._prefs.order[j]]=[this._prefs.order[j],this._prefs.order[i]];this._save(["order"]);this._applyLayout();this._renderSettings();});const group=this._prefs.order.filter(x=>detailKeys.includes(x)===detailKeys.includes(k)&&(x!=="sonos"||this._hasSonos()));b.disabled=!group[group.indexOf(k)+step];row.append(b);}}this._settings.append(row);}this._settings.append(this._button(t.reset,()=>{this._prefs.order=[...sectionDefaults];this._prefs.hidden=[];this._prefs.wide=[...defaultWide];this._save(["order","hidden","wide","layoutVersion"]);this._applyLayout();this._renderSettings();}));}
     async _call(domain,service,data={}){
       const p=this._selectedPlayer();if(!p||this._busy)return;this._busy=true;this._failed=false;this._renderControls();
       try{await this._hass.callService(domain,service,{...data,[domain==="nl_radio"?"media_player":"entity_id"]:p.id});}catch{this._failed=true;}finally{this._busy=false;this._renderControls();}

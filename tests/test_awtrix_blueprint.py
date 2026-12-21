@@ -6,7 +6,7 @@ import yaml
 try:
     from jinja2 import Environment, StrictUndefined
 except ImportError:
-    Environment = None
+    Environment = StrictUndefined = None
 
 
 class InputLoader(yaml.SafeLoader):
@@ -26,12 +26,12 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         self.env.filters["to_json"] = lambda value: json.dumps(value, ensure_ascii=False)
 
     def render(self, firmware, attrs=None, available=True, uppercase=True, show_station=True, two_rows=True, station_label="", player="", prefix=" awtrixng-77b9d7/ ",
-               use_station_colors=True, text_color=None):
+               use_station_colors=True, text_color=None, use_player_metadata=False):
         if attrs is None:
             attrs = {"station": "Radio Veronica", "artist": "Bob Marley", "title": "One Love"}
         data = dict(source="sensor.veronica_now_playing", player=player, prefix=prefix,
                     firmware=firmware, two_rows=two_rows, station_color=[0, 155, 255],
-                    use_station_colors=use_station_colors,
+                    use_station_colors=use_station_colors, use_player_metadata=use_player_metadata,
                     station_label=station_label, track_font="matrix-chunky8x",
                     text_color=text_color if text_color is not None else [255, 255, 255], lifetime=100,
                     uppercase=uppercase, show_station=show_station, scroll_speed=80,
@@ -190,3 +190,22 @@ class AWTRIXBlueprintTests(unittest.TestCase):
             attrs["station_color"] = invalid
             _, payload = self.render("awtrix_ng", attrs)
             self.assertEqual(payload["layout"]["regions"][0]["color"], [0, 155, 255])
+
+    def test_player_track_fallback_is_opt_in_and_feed_has_priority(self):
+        player = "media_player.test"
+        row = {"station": "Radio Veronica", "artist": None, "title": None,
+               "player_artist": "Alice Cooper", "player_title": "Poison"}
+        attrs = {"nl_radio_kind": "listening", "active_players": {player: row}}
+        _, payload = self.render("awtrix_ng", attrs, player=player)
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
+        _, payload = self.render("awtrix_ng", attrs, player=player, use_player_metadata=True)
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "ALICE COOPER - POISON")
+        row.update(artist="Feed artist", title="Feed track")
+        _, payload = self.render("awtrix_ng", attrs, player=player, use_player_metadata=True)
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "FEED ARTIST - FEED TRACK")
+        _, payload = self.render("awtrix_ng", attrs, player=player, use_player_metadata=True, available=False)
+        self.assertEqual(payload, "")
+
+    def test_all_long_headings_can_scroll_when_needed(self):
+        _, payload = self.render("awtrix_ng", {"station": "538 Dance Department", "artist": "Artist", "title": "Title"})
+        self.assertEqual(payload["layout"]["regions"][0]["scroll"]["whenFits"], "static")

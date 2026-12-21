@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.23"><strong>v0.1.0-beta.23</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.24"><strong>v0.1.0-beta.24</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -50,6 +50,14 @@ Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardw
 ## Radio Control Center
 
 Open **NL Radio** using its own sidebar icon after installation and restart. The monochrome icon follows your Home Assistant theme. The compact radio dashboard brings station selection, live track information and playback together.
+
+The station picker displays **All stations**. The Control Center remembers the last viewed station per user and browser, including when navigating away or refreshing. A temporarily unavailable station remains selected, and another station is never played in its place. If browser storage is blocked, the selection is retained only for the current loaded session.
+
+### Group Sonos speakers
+
+Open the **Sonos** tab to join or unjoin speakers from a group leader. By default the leader follows the selected media player (or its current group leader). Choose another leader if desired. See which speakers are already grouped or belong to another group, then use **Join**, **Unjoin** or **Move**. This does not change the selected station or playback player or issue a new playback command.
+
+Grouping uses the existing Home Assistant Sonos integration or compatible Music Assistant players identified as Sonos hardware in the HA device registry. Without recognized Sonos speakers the tab is hidden. The integrations remain separate: when playing through Music Assistant, preferably select its group leader. Live group membership comes from Home Assistant; actions are disabled if group state or action support is missing. A speaker leading another group cannot be moved directly. The tab appears automatically when compatible players are available and can be hidden in Layout.
 
 ### Customize appearance
 
@@ -158,7 +166,7 @@ show_programme: true
 show_controls: true
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.23` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.24` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (10)</strong></summary>
@@ -178,7 +186,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Listening statistics | `custom:nl-radio-statistics-card` |
 | Source status | `custom:nl-radio-status-card` |
 
-The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v23.js?v=0.1.0-beta.23` as a JavaScript resource.
+The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v24.js?v=0.1.0-beta.24` as a JavaScript resource.
 
 </details>
 
@@ -188,7 +196,14 @@ Open **Media > NL Radio** and browse your configured stations by radio family. P
 
 ## Blueprints
 
-Copy the six YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX supports automatic station following: choose the shared NL Radio listening time sensor and the desired media player (prefer the Music Assistant entity). When playback stops, pauses or is not recognized as a selected radio station, the app is removed. If the station is known but the track is not, LIVE RADIO is shown. For a fixed station, choose its Now Playing sensor and leave the player empty. AWTRIX adds optional case, station name and scrolling speed. On the AWTRIX NG TC002 (52×16), the station name is fixed in the upper 6 pixels and artist/title scroll in the lower 10 pixels, with automatic station-inspired heading colors (e.g. Veronica blue, 100% NL orange, NPO Radio 2 red) and an independent customizable track color (white by default). Disable automatic station colors to set a manual heading color. Themed stations generally inherit their parent brand color. The track font is selectable. An optional short station label prevents clipping; long names starting with Radio drop that prefix automatically except Radio Veronica, which is shown in full and scrolls only if necessary. Disable two rows for smaller NG displays. AWTRIX 3 remains single-row. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
+**Beta 24:** the AWTRIX Now Playing blueprint offers an opt-in Music Assistant track fallback when the broadcaster feed has no current track. Broadcaster data takes priority; the option defaults to off because player metadata may lag. All long TC002 headings now scroll only if they do not fit.
+
+**New — [NL Radio – AWTRIX Radio / Time](blueprints/automation/quevinsta/nl_radio_awtrix_switch.yaml):** choose the shared listening sensor, a player and your existing radio/time app switches. The blueprint switches the display to radio on recognized playback and back to the clock when it stops, pauses or becomes other media. Unknown sensor/switch state leaves the display unchanged. Optional annual Top 2000 priority leaves both switches untouched from December 24 at 20:00 to January 1 at 00:15 (HA local time); your separate Top 2000 automation remains responsible for that display. It never changes audio playback.
+
+The `nl_radio_playback_changed` event exposes `media_player`, `previous_station`, `station` (station ID or null) and `action` (`started`, `changed`, `stopped`). Pausing counts as stopping and resuming as starting. No event for track or volume changes or initial integration load. Sleep timers now cancel on changes to the active queue or radio station label even if the content URI remains unchanged.
+
+
+Copy the seven YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX supports automatic station following: choose the shared NL Radio listening time sensor and the desired media player (prefer the Music Assistant entity). When playback stops, pauses or is not recognized as a selected radio station, the app is removed. If the station is known but the track is not, LIVE RADIO is shown. For a fixed station, choose its Now Playing sensor and leave the player empty. AWTRIX adds optional case, station name and scrolling speed. On the AWTRIX NG TC002 (52×16), the station name is displayed in the upper 6 pixels and artist/title scroll in the lower 10 pixels, with automatic station-inspired heading colors (e.g. Veronica blue, 100% NL orange, NPO Radio 2 red) and an independent customizable track color (white by default). Disable automatic station colors to set a manual heading color. Themed stations generally inherit their parent brand color. The track font is selectable. An optional short station label prevents clipping; long names starting with Radio drop that prefix automatically except Radio Veronica, which is shown in full and scrolls only if necessary. Disable two rows for smaller NG displays. AWTRIX 3 remains single-row. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
 
 <a id="entities-and-blueprints"></a>
 

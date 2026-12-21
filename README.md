@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.23"><strong>v0.1.0-beta.23</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.24"><strong>v0.1.0-beta.24</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -54,6 +54,14 @@ Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictiev
 ## NL Radio Control Center
 
 Open **NL Radio** via het eigen NL Radio-pictogram in de zijbalk na installatie en herstart. Het monochrome pictogram volgt je Home Assistant-thema. Het Control Center brengt je radiozenders, actuele muziek en afspeelbediening samen in één compacte weergave.
+
+De zenderkiezer toont **Alle stations**. Het Control Center onthoudt de laatst geopende zender per gebruiker en browser, ook als je naar een andere Home Assistant-pagina gaat of de browser vernieuwt. Bij tijdelijke uitval blijft de gekozen zender geselecteerd; er wordt geen andere zender afgespeeld. Als de browser lokale opslag blokkeert, blijft de keuze alleen binnen de huidige geladen sessie bewaard.
+
+### Sonos-speakers groeperen
+
+Open het tabblad **Sonos** om speakers aan je hoofdspeaker te koppelen of los te koppelen. Standaard volgt de hoofdspeaker de gekozen mediaspeler (of diens groepsleider). Kies desgewenst een andere hoofdspeaker in het tabblad. Je ziet welke speakers al gekoppeld zijn en welke bij een andere groep horen. Gebruik **Koppelen**, **Loskoppelen** of **Verplaatsen**. De zender en afspeelspeler blijven geselecteerd; er wordt geen nieuwe afspeelopdracht verzonden.
+
+Dit werkt via de bestaande Home Assistant Sonos-integratie en via Music Assistant-spelers die groeperen ondersteunen én in het HA-apparaatregister als Sonos herkenbaar zijn. Zonder herkende Sonos-speakers verschijnt het tabblad niet. De twee integraties worden apart gehouden: gebruik bij afspelen via Music Assistant bij voorkeur de Music Assistant-hoofdspeaker. De actuele groepsstatus komt uit Home Assistant; bij ontbrekende status of niet-ondersteunde acties is de knop uitgeschakeld. Een hoofdspeaker met een eigen groep verplaats je niet rechtstreeks. Het tabblad verschijnt automatisch bij beschikbare compatibele spelers en is via Indeling te verbergen.
 
 ### Vormgeving personaliseren
 
@@ -191,7 +199,7 @@ show_controls: true
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De visuele editor biedt ook compacte weergave en schakelaars voor albumhoes, programma en afspeelbediening. De standaardweergave blijft ongewijzigd. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.23` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.24` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (10)</strong></summary>
@@ -217,7 +225,7 @@ media_player: media_player.woonkamer
 | Luisterstatistieken | `custom:nl-radio-statistics-card` |
 | Bronstatus | `custom:nl-radio-status-card` |
 
-De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v23.js?v=0.1.0-beta.23` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v24.js?v=0.1.0-beta.24` als JavaScript-module toe.
 
 </details>
 
@@ -238,10 +246,34 @@ Pas de mediaspeler aan je eigen installatie aan. Alleen geconfigureerde zenders 
 
 ## Blueprints
 
-Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde map in je HA-configuratie. Herlaad automatiseringen en open **Instellingen → Automatiseringen & scènes → Blueprints**.
+**Bèta 24:** de AWTRIX-blueprint kan optioneel Music Assistant-nummerinformatie gebruiken als de zenderbron geen actueel nummer heeft. De zenderbron heeft voorrang; de fallback staat standaard uit omdat mediaspelers soms achterlopen. Lange zendernamen scrollen bovenaan alleen als ze niet passen.
+
+**Nieuwe blueprint — [NL Radio – AWTRIX Radio / Time](blueprints/automation/quevinsta/nl_radio_awtrix_switch.yaml).** Selecteer de sensor **NL Radio luistertijd**, je Music Assistant-mediaspeler en de bestaande AWTRIX-schakelaars voor NL Radio en Time. Bij herkende radio schakelt de blueprint de radio-app in en de klok uit; bij pauze, stop of andere muziek andersom. Bij tijdelijk onbekende sensor- of schakelaarstatus verandert er niets. Zet **Top 2000 voorrang** aan om jaarlijks van 24 december 20:00 tot 1 januari 00:15 (lokale HA-tijd) beide schakelaars met rust te laten. Je eigen Top 2000-automatisering blijft daarvoor verantwoordelijk. Deze blueprint verandert alleen appschakelaars, niet de audio.
+
+Automatiseringen kunnen ook luisteren naar het nieuwe event `nl_radio_playback_changed`. Het event bevat `media_player`, `previous_station`, `station` (station-ID of null) en `action` (`started`, `changed` of `stopped`). Pauzeren telt als stoppen; hervatten als starten. Geen event bij een nieuw nummer op dezelfde zender, en geen kunstmatige start bij laden van de integratie. Voorbeeld:
+
+```yaml
+alias: NL Radio - Zenderwisseling detecteren
+triggers:
+  - trigger: event
+    event_type: nl_radio_playback_changed
+    event_data:
+      action: changed
+      media_player: media_player.woonkamer
+actions:
+  - action: persistent_notification.create
+    data:
+      message: "{{ trigger.event.data.previous_station }} → {{ trigger.event.data.station }}"
+mode: single
+```
+
+Slaaptimers worden nu ook geannuleerd als de radiozendernaam of actieve wachtrij van Music Assistant wijzigt, zelfs wanneer de media-URI gelijk blijft.
+
+
+Kopieer de zeven bestanden uit `blueprints/automation/quevinsta/` naar dezelfde map in je HA-configuratie. Herlaad automatiseringen en open **Instellingen → Automatiseringen & scènes → Blueprints**.
 
 <details>
-<summary><strong>Alle zes blueprints en gebruiksinstructies</strong></summary>
+<summary><strong>Alle zeven blueprints en gebruiksinstructies</strong></summary>
 
 - **NL Radio – AWTRIX Now Playing**: kies voor automatische modus de gedeelde sensor **NL Radio luistertijd** en de gewenste mediaspeler (bij Music Assistant bij voorkeur de Music Assistant-entiteit). De zender en het nummer worden automatisch gevolgd; bij pauze, stop, onbekende zender of gewone muziek verdwijnt de radio-app. Als alleen de zender bekend is, blijft deze zichtbaar met LIVE RADIO. Kies voor vaste-zendermodus een Nu op de radio-sensor en laat mediaspeler leeg. Stel vervolgens MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met automatische zenderkleur bovenaan (bijvoorbeeld Veronica blauw, 100% NL oranje, NPO Radio 2 rood) en een instelbare tekstkleur onderaan (standaard wit). Schakel automatische zenderkleuren uit als je bovenaan zelf een kleur wilt kiezen. Themazenders erven doorgaans de kleur van hun hoofdmerk. Het lettertype onderaan is instelbaar. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten, behalve Radio Veronica. Die naam blijft volledig zichtbaar en scrolt alleen indien nodig. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
