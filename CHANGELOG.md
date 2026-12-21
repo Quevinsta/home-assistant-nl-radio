@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fix holiday header decorations: Christmas hat anchored to the logo; separate, clipped snowflakes, sparkling stars and confetti instead of the animated tricolor bar. Preserve the sticky header, mobile layout and motion preferences.
+
 ## 1.1.0
 
 - Stable release combining the published beta 1 and prepared beta 2. No separate beta 2 release.
