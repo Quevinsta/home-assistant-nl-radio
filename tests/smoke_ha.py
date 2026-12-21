@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=0.1.0-beta.25" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.25" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.26" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.26" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
@@ -407,6 +407,21 @@ async def main():
                     pass
                 else:
                     raise AssertionError("Removed custom radio station is still playable")
+                # Beta 26: check the real options schema and immediate state update
+                # without reloading station data, timers or listening accounting.
+                coordinator = entry.runtime_data
+                tracker = coordinator.listening
+                for selected in ([ma1], []):
+                    flow = await hass.config_entries.options.async_init(entry.entry_id)
+                    response = await hass.config_entries.options.async_configure(flow["flow_id"], {
+                        **entry.options, "visible_media_players": selected})
+                    assert response["type"] == "create_entry"
+                    await hass.async_block_till_done()
+                    assert entry.runtime_data is coordinator
+                    assert entry.runtime_data.listening is tracker
+                    listening_state = next(s for s in hass.states.async_all("sensor")
+                        if s.attributes.get("nl_radio_kind") == "listening")
+                    assert list(listening_state.attributes["visible_media_players"]) == selected
                 assert await hass.config_entries.async_unload(entry.entry_id)
                 try:
                     await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")

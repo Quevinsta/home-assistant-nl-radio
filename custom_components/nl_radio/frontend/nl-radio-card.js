@@ -16,6 +16,13 @@
   Object.assign(translations.en,{compact:"Compact layout",artwork:"Show artwork",programmeVisible:"Show programme",controlsVisible:"Show playback controls"});
   const available = s => s && !["unavailable", "unknown"].includes(s.state);
   const text = v => typeof v === "string" ? v : "";
+  function visiblePlayers(states, includeUnavailable=false) {
+    const rows=Object.entries(states||{});
+    const settings=rows.find(([id,s])=>id.startsWith("sensor.")&&s.attributes?.nl_radio_kind==="listening")?.[1]?.attributes;
+    const allowed=Array.isArray(settings?.visible_media_players)?new Set(settings.visible_media_players):new Set();
+    return rows.filter(([id,s])=>id.startsWith("media_player.")&&(includeUnavailable||available(s))&&(!allowed.size||allowed.has(id)))
+      .map(([id,s])=>({id,name:s.attributes?.friendly_name||id})).sort((a,b)=>a.name.localeCompare(b.name));
+  }
   const time = (v, lang) => {
     const d = new Date(v);
     return v && Number.isFinite(d.getTime()) ? d.toLocaleTimeString(lang, {hour: "2-digit", minute: "2-digit", timeZone:"Europe/Amsterdam"}) : "";
@@ -166,7 +173,7 @@
       const h=this._hass, lang=(h.language||"en").startsWith("nl")?"nl":"en", tr=translations[lang], data=radioData(h.states);
       if(this._autoStation && !this._station && data.streams.length)this._station=data.streams[0].id;
       const station=data.streams.find(x=>x.id===this._station);
-      const players=Object.entries(h.states||{}).filter(([id,s])=>id.startsWith("media_player.")&&available(s)).map(([id,s])=>({id,name:s.attributes?.friendly_name||id})).sort((a,b)=>a.name.localeCompare(b.name));
+      const players=visiblePlayers(h.states);
       const player=players.find(x=>x.id===this._player);
       this._heading.textContent=this._config.title??"NL Radio";
       this._heading.hidden=this._config.title==="";
@@ -220,7 +227,7 @@
       if(!this._config||!this._hass)return;
       const nl=(this._hass.language||"").startsWith("nl");
       const data=radioData(this._hass.states);
-      const players=Object.entries(this._hass.states||{}).filter(([id])=>id.startsWith("media_player.")).map(([id,s])=>({id,name:s.attributes?.friendly_name||id})).sort((a,b)=>a.name.localeCompare(b.name));
+      const players=visiblePlayers(this._hass.states,true);
       const signature=JSON.stringify([this._config,nl,data.streams,players]);
       if(this._signature===signature)return;
       this._signature=signature;
@@ -243,7 +250,7 @@
       const select=(name,caption,entries,placeholder)=>{
         const control=element("select"), first=element("option","",placeholder);first.value="";control.append(first);
         const configured=this._config[name];
-        if(configured&&!entries.some(e=>e.id===configured)){const opt=element("option","",configured);opt.value=configured;control.append(opt);}
+        if(configured&&!entries.some(e=>e.id===configured)){const opt=element("option","",configured+(name==="media_player"?(nl?" (niet beschikbaar)":" (unavailable)"):""));opt.value=configured;control.append(opt);}
         const groups=new Map();
         for(const entry of entries){let parent=control;if(entry.brand){if(!groups.has(entry.brand)){const group=element("optgroup");group.label=entry.brand;groups.set(entry.brand,group);control.append(group);}parent=groups.get(entry.brand);}const opt=element("option","",entry.name);opt.value=entry.id;parent.append(opt);}
         control.value=configured||"";field(name,caption,control);

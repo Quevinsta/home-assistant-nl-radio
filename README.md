@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.25"><strong>v0.1.0-beta.25</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.26"><strong>v0.1.0-beta.26</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -86,6 +86,10 @@ Via **Instellingen → Vormgeving** kies je **Dag**, **Nacht** of **Volg systeem
 > **Bèta 14:** vernieuwd NL-logo, gecontroleerde [zenderafbeeldingen voor alle 94 stations](docs/LOGOS.md), scherpe officiële Mediahuis-afbeeldingen, herstellen van fullscreen met Sluiten/Esc en een gecorrigeerde Nederlandse Mediahuis-programmadatum.
 
 > **Bèta 13:** stabiele hoofdkaarten en een eigen diepblauwe NL Radio-huisstijl met rood-wit-blauwe accenten, ook bij een zwart Home Assistant-thema. Losse dashboardkaarten blijven het HA-thema volgen.
+
+### Nieuw in bèta 26 — selecteer je speakers
+
+Ga naar **Instellingen → Apparaten & diensten → NL Radio → Configureren → Zichtbare mediaspelers**. Selecteer de speakers of andere mediaspelers die je wilt zien. Laat het veld leeg om alle mediaspelers te tonen. De keuze geldt voor het Control Center, de minispeler, de Sonos-tab en dashboardkaarten. Een uitgesloten speler kan niet vanuit deze NL Radio-bediening worden geselecteerd; bestaande automatiseringen, afspeelservices en luisterstatistieken blijven gewoon werken. Voeg de hoofdspeaker van een bestaande Sonos-groep toe als je de groep wilt bedienen.
 
 ### Nieuw in bèta 25 — voorbereiding v1.0.0
 
@@ -209,7 +213,7 @@ show_controls: true
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De visuele editor biedt ook compacte weergave en schakelaars voor albumhoes, programma en afspeelbediening. De standaardweergave blijft ongewijzigd. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.25` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.26` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (10)</strong></summary>
@@ -235,7 +239,7 @@ media_player: media_player.woonkamer
 | Luisterstatistieken | `custom:nl-radio-statistics-card` |
 | Bronstatus | `custom:nl-radio-status-card` |
 
-De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v25.js?v=0.1.0-beta.25` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v26.js?v=0.1.0-beta.26` als JavaScript-module toe.
 
 </details>
 

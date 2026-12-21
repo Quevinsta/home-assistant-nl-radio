@@ -299,10 +299,12 @@
         "data": {
           "show_control_center": "Show Control Center in sidebar",
           "poll_interval": "Metadata refresh (seconds)",
-          "custom_stations": "Custom stations"
+          "custom_stations": "Custom stations",
+          "visible_media_players": "Visible media players"
         },
         "data_description": {
-          "custom_stations": "One station per line: Name | https://stream.example/radio.mp3. Up to 30. Audio only; no credentials."
+          "custom_stations": "One station per line: Name | https://stream.example/radio.mp3. Up to 30. Audio only; no credentials.",
+          "visible_media_players": "Select the speakers or media players to display in NL Radio. Leave empty to show all media players. This does not change automations or listening statistics."
         }
       }
     },

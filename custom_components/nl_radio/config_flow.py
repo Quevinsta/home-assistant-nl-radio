@@ -5,10 +5,10 @@ from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import BooleanSelector, TextSelector, TextSelectorConfig, SelectSelector, SelectSelectorConfig, SelectSelectorMode
+from homeassistant.helpers.selector import BooleanSelector, EntitySelector, EntitySelectorConfig, TextSelector, TextSelectorConfig, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import MetadataError, RadioClient
-from .const import DOMAIN, CONF_STATIONS, CONF_CUSTOM_STATIONS, custom_stations, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key, CONF_POLL_INTERVAL, POLL_INTERVALS, poll_interval
+from .const import DOMAIN, CONF_STATIONS, CONF_CUSTOM_STATIONS, CONF_VISIBLE_MEDIA_PLAYERS, visible_media_players, custom_stations, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key, CONF_POLL_INTERVAL, POLL_INTERVALS, poll_interval
 
 CONF_ALL_STATIONS = "all_stations"
 
@@ -116,6 +116,8 @@ class NLRadioOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
             vol.Required(CONF_CUSTOM_STATIONS, default=values.get(CONF_CUSTOM_STATIONS, "")):
                 TextSelector(TextSelectorConfig(multiline=True)),
+            vol.Optional(CONF_VISIBLE_MEDIA_PLAYERS, default=visible_media_players(values)):
+                EntitySelector(EntitySelectorConfig(domain="media_player", multiple=True)),
             vol.Required("show_control_center", default=values.get("show_control_center", True)): BooleanSelector(),
             vol.Required(CONF_POLL_INTERVAL, default=str(poll_interval(values))):
                 SelectSelector(SelectSelectorConfig(options=[{"value": str(n), "label": f"{n} s"}

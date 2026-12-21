@@ -3,14 +3,25 @@ from dataclasses import dataclass
 from hashlib import sha256
 from urllib.parse import urlsplit
 import unicodedata
+import re
 
 DOMAIN = "nl_radio"
 CONF_STATIONS = "stations"
 CONF_CUSTOM_STATIONS = "custom_stations"
+CONF_VISIBLE_MEDIA_PLAYERS = "visible_media_players"
 API_URL = "https://api.mediahuisradio.nl/api/nowplaying/multiple"
 POLL_SECONDS = 30
 CONF_POLL_INTERVAL = "poll_interval"
 POLL_INTERVALS = (30, 45, 60)
+
+
+def visible_media_players(options):
+    """Empty selection preserves the previous all-player display behavior."""
+    values = options.get(CONF_VISIBLE_MEDIA_PLAYERS, [])
+    if not isinstance(values, (list, tuple)):
+        return []
+    return list(dict.fromkeys(value for value in values if isinstance(value, str)
+                              and re.fullmatch(r"media_player\.[a-z0-9_]+", value)))
 
 
 def poll_interval(options):

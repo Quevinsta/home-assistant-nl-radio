@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v25";
+  const PANEL_TAG="nl-radio-panel-v26";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -28,8 +28,8 @@
   const sectionLabel={hero:"now",controls:"player",schedule:"schedule",history:"history",tracks:"tracks",statistics:"statistics",diagnostics:"diagnostics",sonos:"sonosTab",finder:"stationList"};
   Object.assign(strings.nl,{settings:"Instellingen",appearance:"Vormgeving",layout:"Indeling",themeMode:"Weergave",dayMode:"Dag",nightMode:"Nacht",systemMode:"Volg systeem",backgroundColor:"Achtergrond",primaryAccent:"Primaire accentkleur",secondaryAccent:"Secundaire accentkleur",resetAppearance:"Herstel standaardkleuren"});
   Object.assign(strings.en,{settings:"Settings",appearance:"Appearance",layout:"Layout",themeMode:"Display mode",dayMode:"Day",nightMode:"Night",systemMode:"Follow system",backgroundColor:"Background",primaryAccent:"Primary accent",secondaryAccent:"Secondary accent",resetAppearance:"Reset default colors"});
-  Object.assign(strings.nl,{mini:"Minispeler",fullView:"Volledig overzicht",sync:"Voorkeuren synchroniseren",syncDescription:"Synchroniseer favorieten, indeling en kleuren via je Home Assistant-account. De mediaspeler blijft lokaal.",syncOn:"Synchronisatie inschakelen",syncOff:"Synchronisatie uitschakelen",syncError:"Synchronisatie niet beschikbaar; lokale voorkeuren blijven behouden.",syncActive:"Synchronisatie actief",periodAll:"Alle tijd",periodToday:"Vandaag",periodWeek:"Laatste 7 dagen",periodMonth:"Laatste 30 dagen",periodYear:"Laatste 365 dagen",exportStats:"CSV exporteren",sessionsHistory:"Recente luistersessies",exportSessions:"Sessies exporteren",sinceBeta:"Periodegegevens worden vanaf bèta 25 bijgehouden.",customBrand:"Eigen zenders"});
-  Object.assign(strings.en,{mini:"Mini player",fullView:"Full overview",sync:"Sync preferences",syncDescription:"Sync favorites, layout and colors through your Home Assistant account. The media player stays local.",syncOn:"Enable sync",syncOff:"Disable sync",syncError:"Sync unavailable; local preferences are retained.",syncActive:"Sync enabled",periodAll:"All time",periodToday:"Today",periodWeek:"Last 7 days",periodMonth:"Last 30 days",periodYear:"Last 365 days",exportStats:"Export CSV",sessionsHistory:"Recent listening sessions",exportSessions:"Export sessions",sinceBeta:"Period data is collected from beta 25 onward.",customBrand:"Custom stations"});
+  Object.assign(strings.nl,{noVisiblePlayers:"Geen gekozen mediaspelers beschikbaar. Controleer de NL Radio-integratie-instellingen.",mini:"Minispeler",fullView:"Volledig overzicht",sync:"Voorkeuren synchroniseren",syncDescription:"Synchroniseer favorieten, indeling en kleuren via je Home Assistant-account. De mediaspeler blijft lokaal.",syncOn:"Synchronisatie inschakelen",syncOff:"Synchronisatie uitschakelen",syncError:"Synchronisatie niet beschikbaar; lokale voorkeuren blijven behouden.",syncActive:"Synchronisatie actief",periodAll:"Alle tijd",periodToday:"Vandaag",periodWeek:"Laatste 7 dagen",periodMonth:"Laatste 30 dagen",periodYear:"Laatste 365 dagen",exportStats:"CSV exporteren",sessionsHistory:"Recente luistersessies",exportSessions:"Sessies exporteren",sinceBeta:"Periodegegevens worden vanaf bèta 25 bijgehouden.",customBrand:"Eigen zenders"});
+  Object.assign(strings.en,{noVisiblePlayers:"No selected media players are available. Check the NL Radio integration options.",mini:"Mini player",fullView:"Full overview",sync:"Sync preferences",syncDescription:"Sync favorites, layout and colors through your Home Assistant account. The media player stays local.",syncOn:"Enable sync",syncOff:"Disable sync",syncError:"Sync unavailable; local preferences are retained.",syncActive:"Sync enabled",periodAll:"All time",periodToday:"Today",periodWeek:"Last 7 days",periodMonth:"Last 30 days",periodYear:"Last 365 days",exportStats:"Export CSV",sessionsHistory:"Recent listening sessions",exportSessions:"Export sessions",sinceBeta:"Period data is collected from beta 25 onward.",customBrand:"Custom stations"});
   const syncFields=["favorites","tracks","order","hidden","wide","layoutVersion","appearance"];
   const syncStorageKey="nl_radio_preferences_v1";
   const csvCell=value=>'"'+String(value??"").replace(/^[\x00-\x20]*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
@@ -85,11 +85,11 @@
     return n;
   };
   function collect(states) {
-    const stations=[], now=new Map(), history=new Map(), schedule=new Map(), covers=new Map(), logos=new Map(), players=[];let listening={};
+    const stations=[], now=new Map(), history=new Map(), schedule=new Map(), covers=new Map(), logos=new Map(), players=[];let listening={},playerSelection=[];
     for(const [id,s] of Object.entries(states||{})){
       const a=s.attributes||{};
       if(id.startsWith("media_player.")&&available(s)) players.push({id,s,name:a.friendly_name||id});
-      if(a.nl_radio_kind==="listening"&&available(s))listening=a;
+      if(id.startsWith("sensor.")&&a.nl_radio_kind==="listening"){if(available(s))listening=a;if(Array.isArray(a.visible_media_players))playerSelection=a.visible_media_players;}
       if(!a.station_key||!a.station||(!id.startsWith("sensor.")&&!id.startsWith("image."))) continue;
       const key=a.station_key;
       if(a.nl_radio_kind==="stream"&&available(s)) stations.push({key,name:a.station,brand:a.brand_name||a.station,order:Number.isInteger(a.station_order)?a.station_order:999,logo:a.station_logo,metadata:a.metadata_supported!==false,programme:a.programme_supported});
@@ -102,7 +102,9 @@
     for(const s of stations)if(logos.has(s.key))s.logo=logos.get(s.key).attributes.entity_picture||s.logo;
     stations.sort((a,b)=>a.brand.localeCompare(b.brand)||a.order-b.order||a.name.localeCompare(b.name));
     players.sort((a,b)=>a.name.localeCompare(b.name));
-    return {stations,now,history,schedule,covers,players,listening};
+    const allowed=new Set(playerSelection);
+    return {stations,now,history,schedule,covers,players:allowed.size?players.filter(p=>allowed.has(p.id)):players,
+      allPlayers:players,restricted:allowed.size>0,listening};
   }
   const clock=(value,lang)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";};
   const attrs=s=>available(s)?s.attributes||{}:{};
@@ -557,7 +559,7 @@
       this._mute.setAttribute("aria-pressed",String(!!p?.s.attributes.is_volume_muted));
       this._timerLabel.textContent=t.minutes;this._timerStart.querySelector("span").textContent=t.startTimer;this._timerCancel.querySelector("span").textContent=t.cancelTimer;const until=this._data.listening.sleep_timers?.[p?.id];this._timerStart.disabled=this._busy||!p||p.s.state!=="playing"||!p.s.attributes.media_content_id||!this._hass.services?.nl_radio?.sleep_timer;this._timerCancel.disabled=this._busy||!until||!this._hass.services?.nl_radio?.cancel_sleep_timer;this._timerStatus.textContent=until?t.timerUntil+" "+clock(until,this._lang):"";
       this._timerSummary.textContent=until?t.showTimer+" · "+t.timerUntil+" "+clock(until,this._lang):t.showTimer;
-      const playing=this._activeStation();this._status.textContent=p?t.playerStatus+": "+p.s.state+(playing?" · "+playing.name:""):t.noPlayer;
+      const playing=this._activeStation();this._status.textContent=p?t.playerStatus+": "+p.s.state+(playing?" · "+playing.name:""):this._data.restricted&&!this._data.players.length?t.noVisiblePlayers:t.noPlayer;
       this._playingStation.hidden=!playing||playing.key===this._prefs.station||!!this._embed?.station;this._playingStation.querySelector("span").textContent=playing?t.showPlaying+": "+playing.name:t.showPlaying;this._error.textContent=this._failed?t.error:"";
     }
     _nativeElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
@@ -618,20 +620,25 @@
     _hasSonos(){return groupPlayers(this._hass,this._data?.players||[]).length>0;}
     _groupModel(){
       const all=groupPlayers(this._hass,this._data?.players||[]);
-      const same=p=>all.filter(x=>groupPlatform(this._hass,x)===groupPlatform(this._hass,p));
+      // Hidden speakers still participate in topology validation, but never in
+      // the list of selectable leaders or targets. A hidden leader is not a
+      // standalone speaker just because it was filtered out of the UI.
+      const topology=groupPlayers(this._hass,this._data?.allPlayers||[]);
+      const same=p=>topology.filter(x=>groupPlatform(this._hass,x)===groupPlatform(this._hass,p));
       const leaders=all.filter(p=>groupOf(p,same(p))?.[0]===p.id);
       const selected=all.find(p=>p.id===this._prefs.player);
       const defaultLeader=selected?groupOf(selected,same(selected))?.[0]:"";
-      const leader=leaders.find(p=>p.id===(this._groupLeaderOverride??defaultLeader));
-      const peers=leader?same(leader):[];
-      const members=leader?groupOf(leader,peers):[];
-      return {all,leaders,leader,members,peers};
+      const leader=this._groupLeaderOverride===""?undefined:leaders.find(p=>p.id===this._groupLeaderOverride)||leaders.find(p=>p.id===defaultLeader);
+      const topologyPeers=leader?same(leader):[];
+      const peers=topologyPeers.filter(p=>all.some(a=>a.id===p.id));
+      const members=leader?groupOf(leader,topologyPeers):[];
+      return {all,leaders,leader,members,peers,topologyPeers};
     }
     _renderSonos(){
       if(this._embed)return;
-      const t=this._t,{all,leaders,leader,members,peers}=this._groupModel();
+      const t=this._t,{all,leaders,leader,members,peers,topologyPeers}=this._groupModel();
       const services=this._hass.services?.media_player||{};
-      const rows=peers.map(p=>({p,group:groupOf(p,peers)})).sort((a,b)=>Number(b.p.id===leader.id)-Number(a.p.id===leader.id)||Number(members.includes(b.p.id))-Number(members.includes(a.p.id))||a.p.name.localeCompare(b.p.name));
+      const rows=peers.map(p=>({p,group:groupOf(p,topologyPeers)})).sort((a,b)=>Number(b.p.id===leader.id)-Number(a.p.id===leader.id)||Number(members.includes(b.p.id))-Number(members.includes(a.p.id))||a.p.name.localeCompare(b.p.name));
       const sig=JSON.stringify([this._lang,leaders.map(p=>[p.id,p.name,groupPlatform(this._hass,p)]),leader?.id,members,rows.map(({p,group})=>[p.id,p.name,group]),!!services.join,!!services.unjoin,!!this._groupBusy,!!this._groupFailed,all.length]);
       if(this._sonosSig===sig)return;this._sonosSig=sig;
       this._sonos.replaceChildren(make("h2","section-title",t.sonosTab));
@@ -641,7 +648,7 @@
       pick.value=leader?.id||"";pick.disabled=!!this._groupBusy;
       pick.addEventListener("change",()=>{this._groupLeaderOverride=pick.value;this._groupFailed=false;this._renderSonos();});
       label.append(pick);this._sonos.append(label);
-      const status=make("div","muted sonos-status",this._groupBusy?t.groupBusy:this._groupFailed?t.groupFailed:leader?(members.length-1)+" "+t.groupCount+" · "+t.groupHelp:leaders.length?"":t.groupNoLeader);
+      const status=make("div","muted sonos-status",this._groupBusy?t.groupBusy:this._groupFailed?t.groupFailed:leader?(members.filter(id=>peers.some(p=>p.id===id)).length-1)+" "+t.groupCount+" · "+t.groupHelp:leaders.length?"":t.groupNoLeader);
       status.setAttribute("role","status");status.hidden=!status.textContent;this._sonos.append(status);
       if(!leader)return;
       for(const {p,group} of rows){
@@ -665,7 +672,7 @@
     }
     async _changeGroup(leaderId,playerId,service){
       if(this._groupBusy||this._embed)return;
-      const {leader,members,peers}=this._groupModel(),p=peers.find(x=>x.id===playerId),group=p?groupOf(p,peers):null;
+      const {leader,members,peers,topologyPeers}=this._groupModel(),p=peers.find(x=>x.id===playerId),group=p?groupOf(p,topologyPeers):null;
       if(!leader||leader.id!==leaderId||!p||p.id===leader.id||!group||!this._hass.services?.media_player?.[service])return;
       const linked=members.includes(playerId);
       if(linked!==(group[0]===leader.id))return;
@@ -759,7 +766,7 @@
         const style=make("style");style.textContent=":host{display:grid;gap:12px;padding:4px}label{display:grid;gap:6px}select{font:inherit;color:var(--primary-text-color);background:var(--secondary-background-color);padding:10px;border:1px solid var(--divider-color);border-radius:8px;width:100%}";root.append(style);
         const field=(key,label,placeholder,items,grouped=false)=>{
           const row=make("label"),select=make("select");row.append(make("span","",label),select);select.append(new Option(placeholder,""));
-          const value=text(this._config[key]);if(value&&!items.some(x=>x.key===value))select.append(new Option(value,value));
+          const value=text(this._config[key]);if(value&&!items.some(x=>x.key===value))select.append(new Option(key==="media_player"&&data.restricted?value+" ("+(t===strings.nl?"niet beschikbaar":"unavailable")+")":value,value));
           const groups=new Map();for(const x of items){let parent=select;if(grouped){if(!groups.has(x.brand)){const group=make("optgroup");group.label=x.brand;groups.set(x.brand,group);select.append(group);}parent=groups.get(x.brand);}parent.append(new Option(x.name,x.key));}
           select.value=value;select.addEventListener("change",()=>{const next={...this._config};if(select.value)next[key]=select.value;else delete next[key];this._config=next;this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:next},bubbles:true,composed:true}));});root.append(row);
         };

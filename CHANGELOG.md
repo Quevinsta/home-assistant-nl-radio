@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-beta.26
+
+- Optional installation-wide visible media player selection via NL Radio integration options. Empty selection shows all players, preserving existing behavior.
+- The Control Center, mini player, Sonos/MA grouping and dashboard card selectors respect the selection; a previously saved but excluded player is not silently replaced or controlled. Sonos topology still accounts for hidden speakers. Playback services, automations, timers and listening statistics are unchanged.
+
 ## 0.1.0-beta.25
 
 - Keep the selected station visible above the station list, with a larger station name in the now-playing and fullscreen view. Highlight the selected row with a check mark and scroll it into view on return or station change. Locate the selection on demand even when excluded by filters, without changing playback or fighting manual scrolling during metadata updates.

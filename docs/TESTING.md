@@ -243,3 +243,9 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - 163 Python-tests geslaagd, inclusief validatie en stabiele ID's van eigen streams, radioherkenning, migratie van bestaande totalen, daggrenzen, zomer-/wintertijd, meerdere queues en begrensde geschiedenis.
 - Node-paneltest uitgebreid met minispeler (ook bij verborgen hoofdkaarten), perioden, CSV-inhoud, account-synchronisatie (opt-in, opslag, tweede browser, uitschakelen, foutafhandeling). Sidebar-iconentest, JavaScript-syntax, Python-compilatie en diff-controle geslaagd.
 - Nog te verifiëren in een echte HA-installatie: nieuwe optiesflow en herladen, eigen zenders in Media Browser/AWTRIX, HA-gebruikersopslag met twee echte browsers, responsive minispeler, CSV-download en upgrade vanaf bèta 24. Geen lokale Home Assistant Core of Chromium beschikbaar.
+
+## Voorbereiding v0.1.0-beta.26
+
+- 166 Python-tests, Node panel-/kaartstatus en sidebar-iconentests, JavaScript-syntax, Python-compilatie en diff-controle geslaagd.
+- Testuitbreiding: lege/ontbrekende selectie, deduplicatie en ongeldige entiteiten; selectie in Control Center en beide dashboardkaarten; behoud van oude voorkeur, geen automatische spelerwissel of bediening van uitgesloten spelers, herstel bij lege selectie, beschikbaarheidswissels, verborgen Sonos-groepsleider en blokkering van niet-geselecteerde groepstargets.
+- Native HA-smoke uitgebreid voor optiesflow en directe filterupdate zonder coordinatorherstart. Nog niet uitgevoerd: echte HA-installatie en Chromium-geometrie.

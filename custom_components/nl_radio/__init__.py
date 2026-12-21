@@ -73,4 +73,6 @@ async def async_update_options(hass, entry):
     if coordinator.update_interval != interval:
         coordinator.update_interval = interval
         await coordinator.async_request_refresh()
+    # Propagate UI-only options immediately, without resetting playback or statistics.
+    coordinator.async_update_listeners()
     await async_sync_panel(hass, entry)

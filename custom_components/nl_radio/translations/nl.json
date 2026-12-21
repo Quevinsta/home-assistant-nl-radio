@@ -299,10 +299,12 @@
         "data": {
           "show_control_center": "Control Center tonen in zijbalk",
           "poll_interval": "Metadata verversen (seconden)",
-          "custom_stations": "Eigen zenders"
+          "custom_stations": "Eigen zenders",
+          "visible_media_players": "Zichtbare mediaspelers"
         },
         "data_description": {
-          "custom_stations": "Eén zender per regel: Naam | https://stream.example/radio.mp3. Maximaal 30. Alleen audio; geen inloggegevens."
+          "custom_stations": "Eén zender per regel: Naam | https://stream.example/radio.mp3. Maximaal 30. Alleen audio; geen inloggegevens.",
+          "visible_media_players": "Selecteer de speakers of mediaspelers die je in NL Radio wilt zien. Laat leeg om alle mediaspelers te tonen. Dit verandert geen automatiseringen of luisterstatistieken."
         }
       }
     },

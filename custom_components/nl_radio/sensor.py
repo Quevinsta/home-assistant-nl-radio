@@ -5,7 +5,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import NLRadioEntry
 from .entity import NLRadioEntity
 from .history import HISTORY_LIMIT
-from .const import BRAND_NAMES, station_order
+from .const import BRAND_NAMES, station_order, visible_media_players
 from .station_logos import station_logo
 from .station_colors import station_color
 from .programmes import SOURCES, current_and_next
@@ -184,11 +184,12 @@ class NLRadioListeningSensor(SensorEntity):
     _attr_native_unit_of_measurement = "s"
     _attr_device_class = SensorDeviceClass.DURATION
     _attr_should_poll = False
-    _unrecorded_attributes = frozenset({"stations", "sleep_timers", "active_players", "periods", "listening_history"})
+    _unrecorded_attributes = frozenset({"stations", "sleep_timers", "active_players", "periods", "listening_history", "visible_media_players"})
 
     def __init__(self, entry):
         self.coordinator = entry.runtime_data
         self.tracker = self.coordinator.listening
+        self._entry = entry
         self._attr_unique_id = f"{entry.entry_id}_listening"
 
     async def async_added_to_hass(self):
@@ -204,6 +205,7 @@ class NLRadioListeningSensor(SensorEntity):
     @property
     def extra_state_attributes(self):
         return {"nl_radio_kind": "listening", "stations": self.tracker.snapshot(),
+                "visible_media_players": visible_media_players(self._entry.options),
                 "periods": self.tracker.calendar.periods(datetime.now(timezone.utc)),
                 "listening_history": self.tracker.calendar.recent(),
                 "active_players": self.tracker.meter.active_radio(self.coordinator.data or {},
