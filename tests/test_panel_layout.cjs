@@ -32,7 +32,8 @@ class Node {
 }
 class Option extends Node {constructor(text,value){super("option");this.textContent=text;this.value=value;}}
 const registered=new Map(),storage=new Map();
-const context={HTMLElement:Node,Option,document:{createElement:tag=>registered.has(tag)?new(registered.get(tag))():new Node(tag)},customElements:{get:name=>registered.get(name),define:(name,cls)=>registered.set(name,cls)},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},window:{customCards:[],dispatchEvent(){},addEventListener(){},removeEventListener(){}},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},URL,Intl,Date,console};
+const clockDate=iso=>class extends Date{constructor(...a){super(...(a.length?a:[iso]));}static now(){return new Date(iso).getTime();}};
+const context={HTMLElement:Node,Option,document:{createElement:tag=>registered.has(tag)?new(registered.get(tag))():new Node(tag)},customElements:{get:name=>registered.get(name),define:(name,cls)=>registered.set(name,cls)},localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},window:{customCards:[],dispatchEvent(){},addEventListener(){},removeEventListener(){}},CustomEvent:class{constructor(type,options){this.type=type;this.detail=options?.detail;}},URL,Intl,Date:clockDate("2026-12-21T12:00:00Z"),console};
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),context);
 const keys=["hero","controls","schedule","history","tracks","statistics","diagnostics"];
 const station={station_key:"joe",station:"JOE",brand_name:"JOE",programme_supported:true};
@@ -43,7 +44,7 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
 }};
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
-const panel=new(registered.get("nl-radio-panel-v28"))();
+const panel=new(registered.get("nl-radio-panel-v110b1"))();
 const installedVersion=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/manifest.json"),"utf8")).version;
 panel.panel={config:{version:installedVersion}};
 panel.hass=hass;
@@ -65,7 +66,7 @@ assert.equal(panel._prefs.player,"media_player.room");
 assert.equal(panel._detailTabs.hidden,false);
 assert.equal(panel.shadowRoot.querySelector("header").querySelector("img").src,"/nl_radio/brand-nl-v15.png","header uses the new cache-independent asset");
 // Appearance is stored separately from layout and follows effective HA dark mode.
-const stylePanel=new(registered.get("nl-radio-panel-v28"))();
+const stylePanel=new(registered.get("nl-radio-panel-v110b1"))();
 const styleHass={...hass,user:{id:"appearance"},themes:{darkMode:false}};
 const styleKey="nl-radio-panel-v1:appearance";
 stylePanel.hass=styleHass;
@@ -93,7 +94,7 @@ assert.equal(stylePanel.getAttribute("data-theme"),"night");
 stylePanel._full=true;stylePanel._applyLayout();
 assert.equal(stylePanel.getAttribute("data-theme"),"night");
 stylePanel._full=false;stylePanel._applyLayout();
-const restoredStyle=new(registered.get("nl-radio-panel-v28"))();restoredStyle.hass=styleHass;
+const restoredStyle=new(registered.get("nl-radio-panel-v110b1"))();restoredStyle.hass=styleHass;
 assert.equal(restoredStyle.getAttribute("data-theme"),"night");
 assert.equal(restoredStyle._prefs.appearance.primary,"#e05000");
 settingButton("Herstel standaardkleuren").click();
@@ -106,13 +107,13 @@ settingButton("Indeling").click();
 assert.ok(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Tonen Recent afgespeeld"));
 assert.equal(findBy(stylePanel._settings,n=>n.type==="color"),null);
 storage.set(styleKey,JSON.stringify({appearance:{mode:"bad",primary:"url(evil)",background:"#fff",secondary:"#FF00AA"}}));
-const corrupt=new(registered.get("nl-radio-panel-v28"))();corrupt.hass=styleHass;
+const corrupt=new(registered.get("nl-radio-panel-v110b1"))();corrupt.hass=styleHass;
 assert.equal(corrupt._prefs.appearance.mode,"system");
 assert.equal(corrupt._prefs.appearance.primary,"#78b3ff");
 assert.equal(corrupt._prefs.appearance.secondary,"#ff00aa");
 const media={matches:false,addEventListener(_,fn){this.listener=fn;},removeEventListener(_,fn){if(this.listener===fn)this.listener=null;}};
 context.window.matchMedia=()=>media;
-const osPanel=new(registered.get("nl-radio-panel-v28"))();
+const osPanel=new(registered.get("nl-radio-panel-v110b1"))();
 osPanel.hass={...hass,user:{id:"os"}};
 osPanel.connectedCallback();
 assert.equal(osPanel.getAttribute("data-theme"),"day");
@@ -120,7 +121,7 @@ media.matches=true;media.listener();
 assert.equal(osPanel.getAttribute("data-theme"),"night");
 osPanel.disconnectedCallback();assert.equal(media.listener,null);
 delete context.window.matchMedia;
-const embedded=new(registered.get("nl-radio-panel-v28"))();
+const embedded=new(registered.get("nl-radio-panel-v110b1"))();
 embedded.widget={kind:"now"};embedded.hass=styleHass;
 assert.equal(embedded.getAttribute("data-theme"),null);
 assert.equal(embedded.style["--studio-bg"],undefined);
@@ -225,12 +226,12 @@ assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"two vis
 assert.equal(context.window.customCards.length,10);
 // A stale earlier definition must never prevent v18 registration.
 const stale = class extends Node {};
-const oldRegistry=new Map([["nl-radio-panel",stale],["nl-radio-panel-v15",stale],["nl-radio-panel-v16",stale],["nl-radio-panel-v17",stale],["nl-radio-panel-v20",stale],["nl-radio-panel-v22",stale],["nl-radio-panel-v23",stale],["nl-radio-panel-v24",stale],["nl-radio-panel-v26",stale]]);
+const oldRegistry=new Map([["nl-radio-panel",stale],["nl-radio-panel-v15",stale],["nl-radio-panel-v16",stale],["nl-radio-panel-v17",stale],["nl-radio-panel-v20",stale],["nl-radio-panel-v22",stale],["nl-radio-panel-v23",stale],["nl-radio-panel-v24",stale],["nl-radio-panel-v26",stale],["nl-radio-panel-v28",stale]]);
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),{
   ...context,customElements:{get:name=>oldRegistry.get(name),define:(name,cls)=>oldRegistry.set(name,cls)},window:{...context.window,customCards:[]}
 });
 assert.equal(oldRegistry.get("nl-radio-panel"),stale);
-assert.notEqual(oldRegistry.get("nl-radio-panel-v28"),undefined);
+assert.notEqual(oldRegistry.get("nl-radio-panel-v110b1"),undefined);
 // Station ranking is shared by the picker, favorites, and card editor.
 const orderedRows=[
   ["radio_538","Radio 538","Radio 538",0],["radio_538_dance_department","538 Dance Department","Radio 538",1],
@@ -240,7 +241,7 @@ const orderedRows=[
   ["npo_radio5","NPO Radio 5","NPO",4],["npo_funx","NPO FunX","NPO",5],["npo_blend","NPO Blend","NPO",6]
 ];
 const orderStates=Object.fromEntries([...orderedRows].reverse().map(([id,name,brand,order])=>["sensor."+id,{state:"https://radio.example/"+id,attributes:{station_key:id,station:name,brand_name:brand,nl_radio_kind:"stream",station_order:order,stream_url:"https://radio.example/"+id}}]));
-const orderedPanel=new(registered.get("nl-radio-panel-v28"))();
+const orderedPanel=new(registered.get("nl-radio-panel-v110b1"))();
 orderedPanel.hass={...hass,user:{id:"ordering"},states:orderStates};
 const expectedOrder=["npo_radio1","npo_radio2","npo_3fm","npo_klassiek","npo_radio5","npo_funx","npo_blend","radio_538","radio_538_dance_department","radio_538_hitzone"];
 assert.deepEqual(Array.from(orderedPanel._data.stations,s=>s.key),expectedOrder);
@@ -255,7 +256,7 @@ orderedPanel._brand="Unknown";orderedPanel._renderList();assert.equal(orderedPan
 orderedPanel._filter=false;orderedPanel._query="eEN";orderedPanel._data.stations=[{key:"one",name:"Één",brand:"Test"}];orderedPanel._renderList();assert.equal(orderedPanel._list.children.filter(n=>n.className.startsWith("station")).length,1);
 // Leaving and reopening the Control Center restores the exact selected station,
  // even if HA initially supplies only a partial state snapshot.
-const newPanel=()=>new(registered.get("nl-radio-panel-v28"))();
+const newPanel=()=>new(registered.get("nl-radio-panel-v110b1"))();
 const returnHass={...hass,user:{id:"returning-user"},states:orderStates};
 const beforeLeave=newPanel();beforeLeave.hass=returnHass;
 findBy(beforeLeave._list,n=>n.className==="stationpick"&&n.textContent==="538 Hitzone").click();
@@ -303,7 +304,7 @@ context.localStorage.getItem=()=>{throw Error("Storage blocked");};
 const blockedReturn=newPanel();blockedReturn.hass=returnHass;
 assert.equal(blockedReturn._prefs.station,"radio_538");
 context.localStorage.setItem=originalSet;context.localStorage.getItem=originalGet;
-const activePanel=new(registered.get("nl-radio-panel-v28"))();
+const activePanel=new(registered.get("nl-radio-panel-v110b1"))();
 const activeHass={...hass,user:{id:"active-player"},states:{...orderStates,
   "media_player.room":{state:"playing",attributes:{friendly_name:"Room"}},
   "sensor.listening":{state:"0",attributes:{nl_radio_kind:"listening",active_players:{"media_player.room":{station_key:"radio_538"}}}}
@@ -509,7 +510,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   assert.equal(panel._hero.hidden,true);assert.equal(panel._controls.hidden,true);
 
   // Period selection uses the calendar data, not the pre-beta lifetime totals.
-  const statisticsPanel=new(registered.get("nl-radio-panel-v28"))();
+  const statisticsPanel=new(registered.get("nl-radio-panel-v110b1"))();
   const statHass={...hass,user:{id:"periods"},states:{...hass.states,
     "sensor.listening":{state:"4000",attributes:{...hass.states["sensor.listening"].attributes,
     periods:{today:{joe:{seconds:60,sessions:1}}},listening_history:[{station:"joe",seconds:60,started:"2026-12-21T11:00:00Z"}]}}}};
@@ -532,7 +533,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
     if(msg.type==="frontend/get_user_data")return {value:remote};
     if(msg.type==="frontend/set_user_data")remote=JSON.parse(JSON.stringify(msg.value));
   }};
-  const syncPanel=new(registered.get("nl-radio-panel-v28"))();
+  const syncPanel=new(registered.get("nl-radio-panel-v110b1"))();
   syncPanel.hass=syncHass;await new Promise(setImmediate);
   assert.equal(syncPanel._syncState,"off");assert.equal(remote,null);
   syncPanel._prefs.favorites=["joe"];syncPanel._save(["favorites"]);
@@ -541,13 +542,13 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   syncPanel._prefs.appearance.primary="#112233";syncPanel._save(["appearance"]);await syncPanel._syncQueue;
   assert.equal(remote.prefs.appearance.primary,"#112233");
   storage.delete("nl-radio-panel-v1:sync");
-  const secondDevice=new(registered.get("nl-radio-panel-v28"))();
+  const secondDevice=new(registered.get("nl-radio-panel-v110b1"))();
   secondDevice.hass=syncHass;await new Promise(setImmediate);
   assert.equal(secondDevice._syncState,"on");assert.equal(secondDevice._prefs.appearance.primary,"#112233");
   assert.equal(secondDevice._prefs.favorites[0],"joe");
   await secondDevice._toggleSync();assert.equal(remote.enabled,false);
   assert.equal(secondDevice._prefs.favorites[0],"joe");
-  const rejected=new(registered.get("nl-radio-panel-v28"))();
+  const rejected=new(registered.get("nl-radio-panel-v110b1"))();
   rejected.hass={...hass,user:{id:"sync-error"},callWS:async()=>{throw Error("offline");}};
   await new Promise(setImmediate);assert.equal(rejected._syncState,"error");
   // Beta 28: quick presets, follow playback, actual recent listening, colors,
@@ -620,5 +621,55 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   await volumePanel._setSonosVolume(ids.other,101);assert.equal(volumeCalls.length,0);
   volumeStates["sensor.filter"]={state:"0",attributes:{nl_radio_kind:"listening",visible_media_players:[ids.native]}};
   volumePanel.hass=volumeHass;await volumePanel._setSonosVolume(ids.other,50);assert.equal(volumeCalls.length,0);
+  // v1.1.0: independent multi-player commands, optional safe grouping and holiday dates.
+  const multi=newPanel(),multiCalls=[],a="media_player.a",b="media_player.b",c="media_player.c";
+  const mp=(name,group,features=524288+16384+4096+8+4+1)=>({state:"playing",attributes:{friendly_name:name,group_members:group,supported_features:features,volume_level:.25}});
+  const mStates={...orderStates,[a]:mp("A",[a]),[b]:mp("B",[b]),[c]:mp("C",[c])};
+  const mHass={...hass,user:{id:"multi"},states:mStates,entities:{[a]:{platform:"sonos"},[b]:{platform:"sonos"},[c]:{platform:"cast"}},services:{nl_radio:{play_station:{}},media_player:{join:{},volume_set:{}}},callService:async(...args)=>multiCalls.push(JSON.parse(JSON.stringify(args)))};
+  storage.set("nl-radio-panel-v1:multi",JSON.stringify({station:"npo_radio2",player:a,presets:[{station:"npo_radio1",player:a}]}));
+  multi.hass=mHass;
+  assert.equal(multi._speakerPicker.hidden,false);
+  const extra=findBy(multi._speakerChoices,n=>n.className==="speaker-option"&&n.textContent==="B").children[0];extra.checked=true;extra.onchange();
+  assert.deepEqual(Array.from(multi._selectionIds()),[a,b]);assert.equal(multiCalls.length,0);
+  assert.equal(multi._speakerVolumes.hidden,false);
+  await multi._call("nl_radio","play_station",{station:"npo_radio2"});
+  assert.deepEqual(multiCalls.splice(0),[["nl_radio","play_station",{station:"npo_radio2",media_player:a}],["nl_radio","play_station",{station:"npo_radio2",media_player:b}]]);
+  await multi._call("media_player","volume_set",{volume_level:.4});
+  assert.deepEqual(multiCalls.splice(0),[["media_player","volume_set",{volume_level:.4,entity_id:a}],["media_player","volume_set",{volume_level:.4,entity_id:b}]]);
+  await multi._setSelectedVolume(b,60);assert.deepEqual(multiCalls.pop(),["media_player","volume_set",{entity_id:b,volume_level:.6}]);
+  await multi._call("media_player","media_stop");assert.equal(multiCalls.splice(0).length,2);
+  multi._savePreset();multi._savePreset();
+  assert.equal(multi._prefs.presets.length,2);
+  const restoredMulti=newPanel();restoredMulti.hass=mHass;assert.deepEqual(Array.from(restoredMulti._selectionIds()),[a,b]);
+  assert.deepEqual(Array.from(restoredMulti._prefs.presets[1].extraPlayers),[b]);
+  await restoredMulti._playPreset(restoredMulti._prefs.presets[0]);
+  assert.equal(multiCalls.splice(0).length,1);assert.deepEqual(Array.from(restoredMulti._selectionIds()),[a]);
+  await restoredMulti._playPreset(restoredMulti._prefs.presets[1]);assert.equal(multiCalls.splice(0).length,2);
+  multi.hass=mHass;multi._prefs.autoGroup=true;multi._save(["autoGroup"]);multi._render();
+  await multi._call("nl_radio","play_station",{station:"npo_radio2"});
+  assert.deepEqual(multiCalls.splice(0),[["media_player","join",{entity_id:a,group_members:[b]}],["nl_radio","play_station",{station:"npo_radio2",media_player:a}]]);
+  mStates[a].attributes.group_members=[a,b];mStates[b].attributes.group_members=[a,b];multi.hass=mHass;
+  await multi._call("nl_radio","play_station",{station:"npo_radio2"});assert.deepEqual(multiCalls.splice(0),[["nl_radio","play_station",{station:"npo_radio2",media_player:a}]]);
+  mStates[a].attributes.group_members=[a,b,c];multi.hass=mHass;assert.equal(multi._play.disabled,true);
+  await multi._call("nl_radio","play_station",{station:"npo_radio2"});assert.equal(multiCalls.length,0,"never change unselected group members");
+  mStates[a].attributes.group_members=[a];mStates[b].attributes.group_members=[b];multi.hass=mHass;
+  multi._prefs.extraPlayers=[c];multi._save(["extraPlayers"]);multi._render();assert.equal(multi._play.disabled,true,"cross-platform group blocked");
+  multi._prefs.extraPlayers=[b];multi._prefs.autoGroup=false;multi._save(["extraPlayers","autoGroup"]);mStates[b].state="unavailable";multi.hass=mHass;
+  assert.equal(multi._play.disabled,true);assert.deepEqual(Array.from(multi._selectionIds()),[a,b]);await multi._call("nl_radio","play_station",{station:"npo_radio2"});assert.equal(multiCalls.length,0);
+  mStates[b].state="playing";multi.hass=mHass;multi._prefs.autoGroup=true;multi._save(["autoGroup"]);multi.hass={...mHass,callService:async(...args)=>{multiCalls.push(args);throw Error("join failed");}};
+  await multi._call("nl_radio","play_station",{station:"npo_radio2"});assert.equal(multiCalls.length,1);assert.equal(multiCalls.pop()[1],"join");assert.equal(multi._failed,true);
+  const cardOnly=newPanel();cardOnly.widget={kind:"playback",media_player:a};cardOnly.hass=mHass;assert.deepEqual(Array.from(cardOnly._selectionIds()),[a]);assert.equal(cardOnly._speakerPicker.hidden,true);
+  // Date cutovers follow Amsterdam time; reduced-motion and manual off are independent.
+  const holiday=newPanel();holiday.hass={...hass,user:{id:"holiday"},themes:{darkMode:true}};
+  const baseColor=holiday._prefs.appearance.primary,baseTone=holiday.style["--studio-blue"];
+  for(const [iso,wanted] of [["2026-12-23T22:59:59Z",null],["2026-12-23T23:00:00Z","christmas"],["2026-12-26T22:59:59Z","christmas"],["2026-12-26T23:00:00Z",null],["2026-12-30T23:00:00Z","eve"],["2026-12-31T23:00:00Z","newyear"],["2027-01-01T23:00:00Z",null]]){
+    context.Date=clockDate(iso);holiday._applyAppearance();assert.equal(holiday.getAttribute("data-holiday"),wanted);
+  }
+  assert.equal(holiday.style["--studio-blue"],baseTone);
+  context.Date=clockDate("2026-12-25T10:00:00Z");holiday._applyAppearance();assert.equal(holiday.getAttribute("data-holiday"),"christmas");assert.notEqual(holiday.style["--studio-blue"],baseTone);assert.equal(holiday._prefs.appearance.primary,baseColor);
+  holiday._prefs.appearance.holidayMotion=false;holiday._applyAppearance();assert.equal(holiday.hasAttribute("data-holiday-motion"),false);
+  holiday._prefs.appearance.mode="day";holiday._full=true;holiday._applyLayout();assert.equal(holiday.getAttribute("data-theme"),"day");assert.equal(holiday.getAttribute("data-holiday"),"christmas");
+  holiday._prefs.appearance.holidays=false;holiday._applyAppearance();assert.equal(holiday.hasAttribute("data-holiday"),false);
+  context.Date=clockDate("2026-12-21T12:00:00Z");
   console.log("Panel state tests passed: legacy prefs migration, station restore, visible selection and list scrolling, unavailable guard, Sonos/MA grouping, one active detail, HA refresh, listening totals, hidden tabs, fullscreen, stale registration, mobile picker, embedded cards, translations, miniplayer, period statistics, CSV, account synchronization and shared speaker visibility.");
 })().catch(err=>{console.error(err);process.exitCode=1;});

@@ -66,6 +66,14 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
+## Nieuw in v1.1.0-beta.1 (bèta)
+
+**Meerdere mediaspelers:** selecteer je hoofdmediaspeler en open **Extra mediaspelers** om extra zichtbare speakers te kiezen. De selectie blijft lokaal bewaard. Afspelen, pauzeren, stoppen, dempen en gezamenlijk volume werken op de geselecteerde ondersteunde spelers; onder **Volume per speaker** regel je ze afzonderlijk. Bij een mix van volumes toont de gezamenlijke slider het gemiddelde. Sla een combinatie inclusief zender op onder **Instellingen → Radio**. De bestaande presets blijven werken. De slaaptimer en automatisch volgen blijven gekoppeld aan de hoofdmediaspeler.
+
+**Automatisch groeperen bij afspelen** is optioneel. Alleen compatibele Sonos- of Music Assistant-spelers van dezelfde integratie met bekende groepsstatus worden gekoppeld. Onveilige of gemengde groepen blokkeren de automatische actie; bestaande groepen worden nooit automatisch opgeheven. Kies niet tweemaal dezelfde fysieke speaker via verschillende integraties. Losse streams kunnen onderling vertraging hebben; bestaande groepen volgen het gedrag van hun mediaspelerintegratie.
+
+**Feestdagenthema’s:** onder **Instellingen → Vormgeving** schakel je de automatische kerst-, oudjaar- en nieuwjaarweergave en animaties afzonderlijk in/uit. De thema’s gelden op 24–26 december, 31 december en 1 januari (Nederlandse tijd), ook in fullscreen en de minispeler. Ze overschrijven tijdelijk de kleuren, maar wissen je voorkeuren niet. De dag-/nachtmodus blijft actief en de systeemvoorkeur voor minder beweging wordt gerespecteerd. Dashboardkaarten blijven het HA-thema volgen.
+
 ## Nieuw in v1.0.0
 
 De eerste stabiele release bundelt 28 bètaversies en RC 1. De functionaliteit van de goed bevonden release candidate blijft ongewijzigd.

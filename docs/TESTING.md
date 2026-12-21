@@ -280,3 +280,10 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - De maker bevestigde dat RC 1 goed werkt in zijn eigen Home Assistant-installatie en gaf akkoord voor de stabiele release.
 - Geen functionele wijzigingen ten opzichte van RC 1. Alle 176 Python-tests, Node panel-/kaartstatus en sidebar-iconen, JavaScript-syntax, Python-compilatie en diff-controle opnieuw geslaagd.
 - De onafhankelijke native Core-smoke, volledige Chromium-test en apparaatmatrix zijn niet opnieuw uitgevoerd; de praktijktest betreft de installatie van de maker.
+
+## v1.1.0-beta.1
+
+- Alle 176 Python unit-/verpakkingstests (inclusief Jinja2-blueprinttests) geslaagd; Python compileall en JavaScript syntaxcontroles geslaagd.
+- Node panel-/sidebar-tests geslaagd, inclusief multi-select, bediening en individueel volume, bewaren en herstellen van oude en gecombineerde presets, blokkeren van onbeschikbare spelers, bestaande groepen, incompatibele platforms, falende join, dashboardkaart-isolatie en feestdaggrenzen in Europe/Amsterdam. Thema en animaties zijn onafhankelijk schakelbaar; persoonlijke kleuren blijven behouden.
+- Chromium-regressietest uitgebreid met mobiele multi-select, automatisch groeperen en kerstweergave. Niet lokaal uitgevoerd: het Chromium-startprogramma is aanwezig, maar het uitvoerbare Chromium-bestand ontbreekt. CI moet de echte browsertest uitvoeren.
+- Echte HA-installatie, visuele weergave en multiroom-audio op fysiek hardware zijn nog niet getest voor deze bèta. Synchroon afspelen vereist compatibele groepsondersteuning; de slaaptimer en automatisch volgen gelden voor de hoofdmediaspeler.

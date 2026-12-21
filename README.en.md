@@ -66,6 +66,14 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
+## New in v1.1.0-beta.1 (prerelease)
+
+**Multiple media players:** choose a primary player and open **Additional media players** to select additional visible speakers. Selection is saved locally. Playback, pause, stop, mute and shared volume target selected supported players; **Volume per speaker** controls them individually. Mixed volumes display their average on the shared slider. Save a station and speaker combination under **Settings → Radio**. Existing presets remain compatible. The sleep timer and automatic station following remain tied to the primary player.
+
+**Automatically group on playback** is optional. Only compatible Sonos or Music Assistant players on the same integration with known topology are joined. Unsafe or mixed groups block automatic playback; existing groups are never automatically dissolved. Avoid selecting the same physical speaker via two integrations. Independent streams may be out of sync; existing groups follow their media player integration's behavior.
+
+**Holiday themes:** under **Settings → Appearance**, toggle automatic Christmas, New Year's Eve and New Year visuals and animation separately. Themes apply December 24–26, December 31 and January 1 (Amsterdam time), including fullscreen and mini player. They temporarily override colors without erasing preferences; day/night mode and reduced-motion preferences remain respected. Dashboard cards retain the HA theme.
+
 ## New in v1.0.0
 
 The first stable release brings together 28 beta releases and RC 1. The functionality of the successfully tested release candidate is unchanged.

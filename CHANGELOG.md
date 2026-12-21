@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0-beta.1
+
+- Control Center: select a primary media player and up to 20 additional visible media players for shared transport and volume commands; independent volume per selected speaker and persistent multi-player presets. Existing single-speaker presets migrate without changes.
+- Optional automatic grouping for same-platform Sonos or Music Assistant players with reliable group membership and grouping support; incompatible or unsafe topology blocks playback in automatic-group mode. No automatic unjoin. Independent streams are not guaranteed to be synchronized. Sleep timer and automatic station following remain tied to the primary player.
+- Optional automatic Christmas (24–26 December), New Year's Eve (31 December) and New Year (1 January) themes in Amsterdam time, with reduced-motion support and separate animation toggle. Original colors, day/night/system mode and station-color preference are preserved. Dashboard cards remain HA-themed.
+
 ## 1.0.0
 
 - First stable release: promote v1.0.0-rc.1 after the maintainer confirmed it works in their installation. No functional changes from RC 1; version metadata, documentation and tests updated for the stable release.
