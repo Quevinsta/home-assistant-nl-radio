@@ -232,3 +232,14 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - De echte Home Assistant Core-smoketest en fysieke AWTRIX-/Music Assistant-test zijn niet uitgevoerd. Playwright kan de volledige browsertest lokaal niet starten omdat het Chromium-executable ontbreekt; de uitgebreide Node-fixture controleert wel de toestand en interactielogica.
 
 - Sonos-tab: Node-regressietest voor automatische groepsleiderselectie, scheiding van Sonos en Music Assistant, actuele group_members, join/unjoin-serviceparameters, uitsluiten van incompatibele/uitgevallen/virtuele groepsspelers, geen redundante of cross-integratiecommando’s, foutmelding, ontbrekende services, Engelse labels, behoud van zender/mediaspeler, herkenning via het apparaatregister (Sonos-fabrikant of identifier) en verborgen tab bij installaties zonder Sonos. De mobiele Playwright-test is uitgebreid met speakerbediening; fysieke Sonos/MA-test blijft nodig.
+
+## Voorbereiding v0.1.0-beta.25
+
+- Alle 158 Python-tests en Node-panelstatus- en sidebar-iconentests geslaagd, inclusief regressies voor zichtbaar gekozen station bij filters, herstel van de selectie, markering, interne lijstscroll zonder pagina-scroll, behoud van handmatig scrollen bij HA-updates en Nederlandse/Engelse labels.
+- De Playwright-test bevat nu een lange zenderlijst met herstelde selectie en expliciet lokaliseren van een uitgefilterde zender. Het Chromium-executable ontbreekt lokaal, dus echte browsergeometrie en HA-weergave moeten nog worden gecontroleerd. JavaScript-syntax, Python-compilatie en diff-controle geslaagd.
+
+### Uitbreiding roadmapfunctionaliteit in bèta 25
+
+- 163 Python-tests geslaagd, inclusief validatie en stabiele ID's van eigen streams, radioherkenning, migratie van bestaande totalen, daggrenzen, zomer-/wintertijd, meerdere queues en begrensde geschiedenis.
+- Node-paneltest uitgebreid met minispeler (ook bij verborgen hoofdkaarten), perioden, CSV-inhoud, account-synchronisatie (opt-in, opslag, tweede browser, uitschakelen, foutafhandeling). Sidebar-iconentest, JavaScript-syntax, Python-compilatie en diff-controle geslaagd.
+- Nog te verifiëren in een echte HA-installatie: nieuwe optiesflow en herladen, eigen zenders in Media Browser/AWTRIX, HA-gebruikersopslag met twee echte browsers, responsive minispeler, CSV-download en upgrade vanaf bèta 24. Geen lokale Home Assistant Core of Chromium beschikbaar.

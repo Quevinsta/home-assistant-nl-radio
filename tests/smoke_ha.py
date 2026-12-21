@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=0.1.0-beta.24" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.24" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.25" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.25" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
@@ -378,6 +378,35 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==0
+                # Beta 25: native options flow, stable custom station, no metadata request,
+                # real Media Browser resolution and removal without changing official IDs.
+                from custom_components.nl_radio.const import custom_stations
+                options = {"show_control_center": True, "poll_interval": "30",
+                           "custom_stations": "Fixture Radio | https://example.org/radio.mp3"}
+                options_flow = await hass.config_entries.options.async_init(entry.entry_id)
+                rejected = await hass.config_entries.options.async_configure(options_flow["flow_id"],
+                    {**options, "custom_stations": "Broken | file:///etc/passwd"})
+                assert rejected["errors"]["base"] == "invalid_custom_stations"
+                accepted = await hass.config_entries.options.async_configure(options_flow["flow_id"], options)
+                assert accepted["type"] == "create_entry"
+                await hass.async_block_till_done()
+                custom = custom_stations(options)[0]
+                assert custom in entry.runtime_data.client.stations
+                custom_item = await media_source.async_resolve_media(hass,
+                    f"media-source://nl_radio/station/{custom.id}", "media_player.test")
+                assert custom_item.url == custom.stream_url
+                await hass.services.async_call("nl_radio", "play_station",
+                    {"station": custom.id, "media_player": "media_player.test"}, blocking=True)
+                hass.config_entries.async_update_entry(entry, options={**options, "custom_stations": ""})
+                await hass.async_block_till_done()
+                assert custom not in entry.runtime_data.client.stations
+                try:
+                    await media_source.async_resolve_media(hass,
+                        f"media-source://nl_radio/station/{custom.id}", "media_player.test")
+                except media_source.Unresolvable:
+                    pass
+                else:
+                    raise AssertionError("Removed custom radio station is still playable")
                 assert await hass.config_entries.async_unload(entry.entry_id)
                 try:
                     await media_source.async_resolve_media(hass, "media-source://nl_radio/station/joe", "media_player.test")

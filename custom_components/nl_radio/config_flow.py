@@ -5,10 +5,10 @@ from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.core import callback
 from homeassistant.data_entry_flow import section
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.selector import BooleanSelector, SelectSelector, SelectSelectorConfig, SelectSelectorMode
+from homeassistant.helpers.selector import BooleanSelector, TextSelector, TextSelectorConfig, SelectSelector, SelectSelectorConfig, SelectSelectorMode
 
 from .api import MetadataError, RadioClient
-from .const import DOMAIN, CONF_STATIONS, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key, CONF_POLL_INTERVAL, POLL_INTERVALS, poll_interval
+from .const import DOMAIN, CONF_STATIONS, CONF_CUSTOM_STATIONS, custom_stations, STATIONS, DEFAULT_STATIONS, BRAND_NAMES, selected_stations, station_display_key, CONF_POLL_INTERVAL, POLL_INTERVALS, poll_interval
 
 CONF_ALL_STATIONS = "all_stations"
 
@@ -16,7 +16,7 @@ CONF_ALL_STATIONS = "all_stations"
 # Use official display names as transient section keys, so even if the
 # frontend cannot translate expandable sections it shows "100% NL", not
 # technical group IDs. The saved config entry still stores station IDs only.
-GROUPS = {label: brand for brand, label in BRAND_NAMES.items()}
+GROUPS = {label: brand for brand, label in BRAND_NAMES.items() if brand != "custom"}
 
 
 def group_stations(brand):
@@ -104,11 +104,20 @@ class NLRadioConfigFlow(ConfigFlow, domain=DOMAIN):
 
 class NLRadioOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input=None):
+        errors = {}
         if user_input is not None:
-            return self.async_create_entry(title="", data=user_input)
-        return self.async_show_form(step_id="init", data_schema=vol.Schema({
-            vol.Required("show_control_center", default=self.config_entry.options.get("show_control_center", True)): BooleanSelector(),
-            vol.Required(CONF_POLL_INTERVAL, default=str(poll_interval(self.config_entry.options))):
+            try:
+                custom_stations(user_input)
+            except ValueError:
+                errors["base"] = "invalid_custom_stations"
+            else:
+                return self.async_create_entry(title="", data=user_input)
+        values = user_input if user_input is not None else self.config_entry.options
+        return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
+            vol.Required(CONF_CUSTOM_STATIONS, default=values.get(CONF_CUSTOM_STATIONS, "")):
+                TextSelector(TextSelectorConfig(multiline=True)),
+            vol.Required("show_control_center", default=values.get("show_control_center", True)): BooleanSelector(),
+            vol.Required(CONF_POLL_INTERVAL, default=str(poll_interval(values))):
                 SelectSelector(SelectSelectorConfig(options=[{"value": str(n), "label": f"{n} s"}
                     for n in POLL_INTERVALS], mode=SelectSelectorMode.DROPDOWN)),
         }))

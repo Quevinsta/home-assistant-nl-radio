@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.0-beta.25
+
+- Keep the selected station visible above the station list, with a larger station name in the now-playing and fullscreen view. Highlight the selected row with a check mark and scroll it into view on return or station change. Locate the selection on demand even when excluded by filters, without changing playback or fighting manual scrolling during metadata updates.
+
+- Add up to 30 custom direct HTTP(S) radio streams via integration options. Stable URL-derived station IDs, validation, Media Browser, playback, listening recognition and the automatic AWTRIX blueprint work without fetching unknown metadata endpoints. Custom stations are audio-only except for recognized Music Assistant player track text.
+- Add a compact mini-player with station/title, cover and playback controls, independent of the existing layout and fullscreen view.
+- Add optional account-scoped preference synchronization via the HA frontend user store: favorites, saved tracks, colors and layout. The selected station and player remain browser-local; defaults are never uploaded automatically.
+- Add listening periods (today, 7/30/365 days), ranked stations, 100 recent sessions, and CSV export of period totals or session history. Preserve lifetime totals; collect new calendar history from this beta onward, in Amsterdam time. Keep statistics local and exclude bulky attributes from Recorder.
+- Remaining release-candidate work: real Home Assistant installation, upgrade/reconfigure, browser/mobile, Sonos/MA and AWTRIX hardware verification and regression fixes.
+
 ## 0.1.0-beta.24
 
 - Add a Sonos tab to Control Center for live speaker grouping and ungrouping using Home Assistant media player actions. Show the tab only for recognized Sonos hardware, including Sonos devices exposed through Music Assistant. Keep the two grouping backends separate, follow the selected playback player by default, and guard against unavailable speakers, unsupported actions and moving an existing group leader. The selected radio station remains unchanged.

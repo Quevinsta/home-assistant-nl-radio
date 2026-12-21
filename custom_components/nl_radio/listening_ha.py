@@ -7,6 +7,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.helpers import entity_registry as er
 from homeassistant.exceptions import ServiceValidationError
 from .const import DOMAIN
+from .listening_periods import CalendarListening
 from .listening import ListeningMeter, PlayerObservation, playback_changes, playback_fingerprint
 
 
@@ -26,11 +27,15 @@ class ListeningTracker:
         self.listeners = set()
         self.timers = {}
         self.meter = ListeningMeter(stations)
+        self.calendar = CalendarListening()
         self.unsub = []
         self.pending_save = False
 
     async def start(self):
-        self.meter = ListeningMeter(self.stations, await self.store.async_load())
+        saved = await self.store.async_load()
+        saved = saved if isinstance(saved, dict) else {}
+        self.meter = ListeningMeter(self.stations, saved.get("totals", saved))
+        self.calendar = CalendarListening(saved.get("calendar"))
         self._refresh(emit_events=False)
         self.unsub = [
             self.hass.bus.async_listen("state_changed", self._change),
@@ -47,7 +52,9 @@ class ListeningTracker:
                 entry.platform if entry else None, entry.config_entry_id if entry else None,
                 entry.device_id if entry else None))
         previous = self.meter.player_stations
-        changed = self.meter.reconcile(players, time.monotonic())
+        now = time.monotonic()
+        changed = self.meter.reconcile(players, now)
+        self.calendar.update(self.meter.active, now, datetime.now(timezone.utc))
         if emit_events:
             for transition in playback_changes(previous, self.meter.player_stations):
                 self.hass.bus.async_fire("nl_radio_playback_changed", transition)
@@ -80,7 +87,8 @@ class ListeningTracker:
     @callback
     def _save_snapshot(self):
         self.pending_save = False
-        return self.snapshot()
+        self.calendar.update(self.meter.active, time.monotonic(), datetime.now(timezone.utc))
+        return {"totals": self.snapshot(), "calendar": self.calendar.dump()}
 
     @callback
     def cancel_timer(self, player):
@@ -123,4 +131,4 @@ class ListeningTracker:
             cancel()
         for player in list(self.timers):
             self.cancel_timer(player)
-        await self.store.async_save(self.snapshot())
+        await self.store.async_save(self._save_snapshot())

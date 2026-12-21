@@ -1,8 +1,12 @@
 """Public station catalogue, verified 2026-12-15."""
 from dataclasses import dataclass
+from hashlib import sha256
+from urllib.parse import urlsplit
+import unicodedata
 
 DOMAIN = "nl_radio"
 CONF_STATIONS = "stations"
+CONF_CUSTOM_STATIONS = "custom_stations"
 API_URL = "https://api.mediahuisradio.nl/api/nowplaying/multiple"
 POLL_SECONDS = 30
 CONF_POLL_INTERVAL = "poll_interval"
@@ -21,7 +25,7 @@ class Station:
     brand: str
     key: str
     stream_url: str
-    website: str
+    website: str | None
     broadcaster: str
 
 def mediahuis(brand: str, host: str, website: str, entries: tuple[tuple[str, str], ...]):
@@ -56,7 +60,7 @@ BRAND_NAMES = {
     "100nl": "100% NL", "bnr": "BNR", "joe": "JOE", "kink": "KINK",
     "npo": "NPO", "qmusic": "Qmusic", "538": "Radio 538", "radio10": "Radio 10",
     "noordzee": "Radio Noordzee", "veronica": "Radio Veronica", "sky": "Sky Radio",
-    "slam": "SLAM!", "sublime": "Sublime", "regional": "Regionaal",
+    "slam": "SLAM!", "sublime": "Sublime", "regional": "Regionaal", "custom": "Eigen zenders",
 }
 
 STATIONS = (
@@ -249,3 +253,40 @@ def selected_stations(ids):
     selected = set(ids)
     return tuple(s for s in STATIONS if s.id in selected)
 
+
+def custom_stations(options):
+    """Admin-defined audio-only stations. Never probe arbitrary URLs from HA."""
+    raw = options.get(CONF_CUSTOM_STATIONS, "")
+    if not isinstance(raw, str) or len(raw) > 16000:
+        raise ValueError("Invalid custom stations")
+    def name_key(name):
+        return "".join(c for c in unicodedata.normalize("NFKC", name).casefold() if c.isalnum())
+    names = {name_key(s.name) for s in STATIONS}
+    def identity(url):
+        u = urlsplit(url)
+        return u.hostname, u.path, u.query, u.port
+    urls = {identity(s.stream_url) for s in STATIONS}
+    result = []
+    for line in raw.splitlines():
+        if not line.strip():
+            continue
+        name, sep, url = line.partition("|")
+        name, url = name.strip(), url.strip()
+        if not sep or not name_key(name) or len(name) > 80 or len(url) > 255 or any(ord(c) < 33 for c in url) or "\\" in url:
+            raise ValueError("Invalid custom station")
+        parsed = urlsplit(url)
+        if parsed.scheme not in ("http", "https") or not parsed.hostname or parsed.username or parsed.password or parsed.fragment:
+            raise ValueError("Invalid stream URL")
+        key = identity(url)
+        if name_key(name) in names or key in urls or len(result) >= 30:
+            raise ValueError("Duplicate or too many custom stations")
+        names.add(name_key(name))
+        urls.add(key)
+        station_id = "custom_" + sha256(repr(key).encode()).hexdigest()[:20]
+        result.append(Station(station_id, name, "stream_only", "custom", station_id,
+                              url, None, "NL Radio"))
+    return tuple(result)
+
+
+def configured_stations(data, options):
+    return (*selected_stations(data[CONF_STATIONS]), *custom_stations(options))

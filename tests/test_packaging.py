@@ -16,7 +16,7 @@ class Packaging(unittest.TestCase):
     def test_manifest(self):
         m = json.loads((COMP/"manifest.json").read_text())
         self.assertEqual(m["domain"], COMP.name)
-        self.assertEqual(m["version"], "0.1.0-beta.24")
+        self.assertEqual(m["version"], "0.1.0-beta.25")
         self.assertTrue(m["config_flow"])
         self.assertEqual(json.loads((ROOT/"hacs.json").read_text())["name"], m["name"])
     def test_brand_images(self):
@@ -42,8 +42,8 @@ class Packaging(unittest.TestCase):
                 sections = tr["config"]["step"][step]["sections"]
                 from test_api import STATIONS
                 from nl_radio_client_test.const import BRAND_NAMES
-                self.assertEqual(set(sections), set(BRAND_NAMES.values()))
-                self.assertEqual({s.brand for s in STATIONS}, set(BRAND_NAMES))
+                self.assertEqual(set(sections), {label for brand, label in BRAND_NAMES.items() if brand != "custom"})
+                self.assertEqual({s.brand for s in STATIONS}, set(BRAND_NAMES) - {"custom"})
                 for group in sections.values():
                     self.assertTrue(group["name"])
                     self.assertEqual(set(group["data"]), {"stations"})

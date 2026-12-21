@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.24"><strong>v0.1.0-beta.24</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.25"><strong>v0.1.0-beta.25</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -52,6 +52,8 @@ Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardw
 Open **NL Radio** using its own sidebar icon after installation and restart. The monochrome icon follows your Home Assistant theme. The compact radio dashboard brings station selection, live track information and playback together.
 
 The station picker displays **All stations**. The Control Center remembers the last viewed station per user and browser, including when navigating away or refreshing. A temporarily unavailable station remains selected, and another station is never played in its place. If browser storage is blocked, the selection is retained only for the current loaded session.
+
+The **selected station** stays visible above the station list with its logo and name, regardless of search filters. Click it to locate the highlighted station in the list; filters are cleared only when necessary. On return, the station list scrolls to the saved selection without moving the page or changing playback.
 
 ### Group Sonos speakers
 
@@ -166,7 +168,7 @@ show_programme: true
 show_controls: true
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.24` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.25` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (10)</strong></summary>
@@ -186,7 +188,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Listening statistics | `custom:nl-radio-statistics-card` |
 | Source status | `custom:nl-radio-status-card` |
 
-The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v24.js?v=0.1.0-beta.24` as a JavaScript resource.
+The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v25.js?v=0.1.0-beta.25` as a JavaScript resource.
 
 </details>
 
@@ -241,9 +243,17 @@ Since beta 20, opaque cover URLs from all 25 Mediahuis stations (Radio Veronica,
 
 </details>
 
+## Beta 25 — preparing v1.0.0
+
+- The selected station is pinned above the list and clearly marked. Click it to reveal it even when filters exclude it.
+- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
+- The **Mini player** shows the station, track and playback controls while preserving the original layout.
+- Enable preference sync in **Settings → Appearance** to share favorites, saved tracks, colors and layout through your personal Home Assistant account when opening the panel in another browser. Station/player selection remains local; local preferences remain available when sync fails.
+- **Listening statistics** offers today, last 7/30/365 days, all time, rankings, up to 100 recent listening sessions and CSV exports. Existing lifetime totals are retained; period and session records start with beta 25. Days use Dutch local time; independent queues add together and a shared MA queue counts once.
+
 ## Roadmap and limitations
 
-More providers, additional programme sources and additional cards are planned. Source links and stream responses were verified on 2026-12-15. Actual playback, notifications and physical AWTRIX still need device tests. Public endpoints are not documented third-party APIs; observe the source providers’ terms. No official station logos, cover artwork or audio files are distributed. See [sources](docs/SOURCES.md) and [testing](docs/TESTING.md).
+Before v1.0.0, verify the release candidate on actual Home Assistant installations, mobile and desktop browsers, Sonos, Music Assistant and physical AWTRIX devices. Additional providers and programme sources remain possible after source validation. Source links and stream responses were verified on 2026-12-15. Actual playback, notifications and physical AWTRIX still need device tests. Public endpoints are not documented third-party APIs; observe the source providers’ terms. No official station logos, cover artwork or audio files are distributed. See [sources](docs/SOURCES.md) and [testing](docs/TESTING.md).
 
 This independent community project is not affiliated with any radio station or broadcaster.
 

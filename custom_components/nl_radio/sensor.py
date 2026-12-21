@@ -184,7 +184,7 @@ class NLRadioListeningSensor(SensorEntity):
     _attr_native_unit_of_measurement = "s"
     _attr_device_class = SensorDeviceClass.DURATION
     _attr_should_poll = False
-    _unrecorded_attributes = frozenset({"stations", "sleep_timers", "active_players"})
+    _unrecorded_attributes = frozenset({"stations", "sleep_timers", "active_players", "periods", "listening_history"})
 
     def __init__(self, entry):
         self.coordinator = entry.runtime_data
@@ -204,6 +204,8 @@ class NLRadioListeningSensor(SensorEntity):
     @property
     def extra_state_attributes(self):
         return {"nl_radio_kind": "listening", "stations": self.tracker.snapshot(),
+                "periods": self.tracker.calendar.periods(datetime.now(timezone.utc)),
+                "listening_history": self.tracker.calendar.recent(),
                 "active_players": self.tracker.meter.active_radio(self.coordinator.data or {},
                     datetime.now(timezone.utc), self.coordinator.last_update_success),
                 "sleep_timers": {p: t[0].isoformat() for p, t in self.tracker.timers.items()}}

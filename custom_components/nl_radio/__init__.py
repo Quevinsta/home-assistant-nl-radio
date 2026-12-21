@@ -7,7 +7,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from .api import RadioClient
 from .coordinator import NLRadioCoordinator, NLRadioProgrammeCoordinator
 from .programmes import ProgrammeClient
-from .const import CONF_STATIONS, selected_stations, poll_interval
+from .const import configured_stations, poll_interval
 from datetime import timedelta
 from .artwork_store import PersistentArtwork, artwork_store
 from .playback import async_register_playback
@@ -30,7 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
     await artwork_storage.async_load()
     session = async_get_clientsession(hass)
     coordinator = NLRadioCoordinator(hass, RadioClient(session,
-        selected_stations(entry.data[CONF_STATIONS])), history, entry, artwork_storage)
+        configured_stations(entry.data, entry.options)), history, entry, artwork_storage)
     programme_client = ProgrammeClient(session, coordinator.client.stations)
     coordinator.programmes = NLRadioProgrammeCoordinator(hass, programme_client, entry) if programme_client.stations else None
     await coordinator.async_config_entry_first_refresh()
@@ -66,6 +66,9 @@ async def async_remove_entry(hass: HomeAssistant, entry: NLRadioEntry) -> None:
 
 async def async_update_options(hass, entry):
     coordinator = entry.runtime_data
+    if coordinator.client.stations != configured_stations(entry.data, entry.options):
+        await hass.config_entries.async_reload(entry.entry_id)
+        return
     interval = timedelta(seconds=poll_interval(entry.options))
     if coordinator.update_interval != interval:
         coordinator.update_interval = interval

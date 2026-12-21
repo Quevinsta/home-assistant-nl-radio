@@ -298,9 +298,16 @@
         "title": "NL Radio",
         "data": {
           "show_control_center": "Show Control Center in sidebar",
-          "poll_interval": "Metadata refresh (seconds)"
+          "poll_interval": "Metadata refresh (seconds)",
+          "custom_stations": "Custom stations"
+        },
+        "data_description": {
+          "custom_stations": "One station per line: Name | https://stream.example/radio.mp3. Up to 30. Audio only; no credentials."
         }
       }
+    },
+    "error": {
+      "invalid_custom_stations": "Check names and stream URLs. Use unique names and direct HTTP(S) streams without credentials."
     }
   }
 }

@@ -6,12 +6,12 @@ from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv
 
-from .const import DOMAIN, CONF_STATIONS, STATION_BY_ID, STATIONS
+from .const import DOMAIN
 
 SERVICE_PLAY_STATION = "play_station"
 
 PLAY_SCHEMA = vol.Schema({
-    vol.Required("station"): vol.In(tuple(STATION_BY_ID)),
+    vol.Required("station"): cv.string,
     vol.Required("media_player"): cv.entity_id,
 })
 
@@ -19,13 +19,10 @@ PLAY_SCHEMA = vol.Schema({
 @callback
 def active_stations(hass: HomeAssistant):
     """Use only the currently configured, loaded selection, even after reload."""
-    selected = {
-        station_id
+    return tuple(station
         for entry in hass.config_entries.async_entries(DOMAIN)
         if entry.state is ConfigEntryState.LOADED
-        for station_id in entry.data.get(CONF_STATIONS, ())
-    }
-    return tuple(s for s in STATIONS if s.id in selected)
+        for station in entry.runtime_data.client.stations)
 
 
 @callback

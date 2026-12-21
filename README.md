@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.24"><strong>v0.1.0-beta.24</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.25"><strong>v0.1.0-beta.25</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -57,6 +57,8 @@ Open **NL Radio** via het eigen NL Radio-pictogram in de zijbalk na installatie 
 
 De zenderkiezer toont **Alle stations**. Het Control Center onthoudt de laatst geopende zender per gebruiker en browser, ook als je naar een andere Home Assistant-pagina gaat of de browser vernieuwt. Bij tijdelijke uitval blijft de gekozen zender geselecteerd; er wordt geen andere zender afgespeeld. Als de browser lokale opslag blokkeert, blijft de keuze alleen binnen de huidige geladen sessie bewaard.
 
+Boven de zenderlijst staat de **geselecteerde zender** met logo en naam, onafhankelijk van zoekfilters. Klik erop om de gemarkeerde zender in de lijst terug te vinden; alleen indien nodig worden filters gewist. De zenderlijst scrollt bij terugkeer naar de geselecteerde zender zonder de pagina of het afspelen te wijzigen.
+
 ### Sonos-speakers groeperen
 
 Open het tabblad **Sonos** om speakers aan je hoofdspeaker te koppelen of los te koppelen. Standaard volgt de hoofdspeaker de gekozen mediaspeler (of diens groepsleider). Kies desgewenst een andere hoofdspeaker in het tabblad. Je ziet welke speakers al gekoppeld zijn en welke bij een andere groep horen. Gebruik **Koppelen**, **Loskoppelen** of **Verplaatsen**. De zender en afspeelspeler blijven geselecteerd; er wordt geen nieuwe afspeelopdracht verzonden.
@@ -84,6 +86,14 @@ Via **Instellingen → Vormgeving** kies je **Dag**, **Nacht** of **Volg systeem
 > **Bèta 14:** vernieuwd NL-logo, gecontroleerde [zenderafbeeldingen voor alle 94 stations](docs/LOGOS.md), scherpe officiële Mediahuis-afbeeldingen, herstellen van fullscreen met Sluiten/Esc en een gecorrigeerde Nederlandse Mediahuis-programmadatum.
 
 > **Bèta 13:** stabiele hoofdkaarten en een eigen diepblauwe NL Radio-huisstijl met rood-wit-blauwe accenten, ook bij een zwart Home Assistant-thema. Losse dashboardkaarten blijven het HA-thema volgen.
+
+### Nieuw in bèta 25 — voorbereiding v1.0.0
+
+- De gekozen zender blijft bovenaan de zenderlijst herkenbaar, ook met zoekfilters; klik erop om hem in de lijst te vinden.
+- Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** voeg je maximaal 30 eigen streams toe. Gebruik één regel per zender, bijvoorbeeld `Mijn radio | https://example.org/radio.mp3`. Verwijder een regel om die zender uit de configuratie te halen. Gebruik directe audiostreams zonder wachtwoorden, tokens of andere geheimen; URL's zijn zichtbaar in HA. Eigen zenders verschijnen onder **Eigen zenders** en werken met afspeelbediening, Media Browser, herkenning van radio en AWTRIX. Er is geen externe metadata- of programmagidsbron ingebouwd; herkende Music Assistant-tracktekst kan wel worden weergegeven.
+- Met **Minispeler** toon je alleen de actuele zender, het nummer en de belangrijkste afspeelbediening. Je bestaande indeling blijft behouden.
+- Via **Instellingen → Vormgeving → Voorkeuren synchroniseren** kun je favorieten, opgeslagen nummers, kleuren en indeling optioneel opslaan in je eigen HA-account. Andere browsers laden deze voorkeuren bij het openen. Bij uitval blijven lokale voorkeuren behouden; zender- en mediaspelerkeuze blijven lokaal.
+- **Statistieken** ondersteunt vandaag, de laatste 7, 30 of 365 dagen en alle tijd, een ranglijst, maximaal 100 recente luistersessies en CSV-export. De bestaande totale luisterduur blijft behouden; periodes en sessiegeschiedenis beginnen vanaf bèta 25. Dagen volgen Nederlandse tijd; onafhankelijke spelers tellen samen, een gedeelde MA-wachtrij één keer.
 
 ### Nieuw in bèta 12 — vormgeving
 
@@ -199,7 +209,7 @@ show_controls: true
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De visuele editor biedt ook compacte weergave en schakelaars voor albumhoes, programma en afspeelbediening. De standaardweergave blijft ongewijzigd. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.24` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.25` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (10)</strong></summary>
@@ -225,7 +235,7 @@ media_player: media_player.woonkamer
 | Luisterstatistieken | `custom:nl-radio-statistics-card` |
 | Bronstatus | `custom:nl-radio-status-card` |
 
-De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v24.js?v=0.1.0-beta.24` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v25.js?v=0.1.0-beta.25` als JavaScript-module toe.
 
 </details>
 
@@ -363,8 +373,8 @@ Onafhankelijk communityproject, niet verbonden aan de radiozenders of hun omroep
 
 Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt vier merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. De Triton-adapter verwerkt XML voor Radio 538, Radio 10, Sky Radio, KINK, Radio Noordzee en BNR; de DPG-adapter verwerkt de JSON-playlists van Qmusic en JOE. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
 
-- Volgende bèta's: overige landelijke radio; alleen na validatie van databronnen.
-- Later: meer betrouwbare programmabronnen, aanvullende regionale metadata en optionele verdere dashboardpersonalisatie.
+- Voor v1.0.0: releasecandidate met regressietests, echte HA-installatie/update/herconfiguratie, mobiele/browserweergave en apparaatproeven (Sonos, Music Assistant en AWTRIX).
+- Later: uitbreiding zenderaanbod en verdere metadata alleen na bronvalidatie.
 
 Top 2000 blijft een zelfstandige integratie.
 

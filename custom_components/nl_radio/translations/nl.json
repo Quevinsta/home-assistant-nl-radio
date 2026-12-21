@@ -298,9 +298,16 @@
         "title": "NL Radio",
         "data": {
           "show_control_center": "Control Center tonen in zijbalk",
-          "poll_interval": "Metadata verversen (seconden)"
+          "poll_interval": "Metadata verversen (seconden)",
+          "custom_stations": "Eigen zenders"
+        },
+        "data_description": {
+          "custom_stations": "Eén zender per regel: Naam | https://stream.example/radio.mp3. Maximaal 30. Alleen audio; geen inloggegevens."
         }
       }
+    },
+    "error": {
+      "invalid_custom_stations": "Controleer de namen en stream-URL’s. Gebruik unieke namen en directe HTTP(S)-streams zonder inloggegevens."
     }
   }
 }

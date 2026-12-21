@@ -7,7 +7,7 @@ from nl_radio_client_test.const import BRAND_NAMES, MAIN_STATION_BY_BRAND, stati
 class StationOrderTests(unittest.TestCase):
     def test_flagship_first(self):
         for brand in BRAND_NAMES:
-            if brand in ("npo", "regional"):
+            if brand in ("npo", "regional", "custom"):
                 continue
             with self.subTest(brand=brand):
                 stations = sorted((s for s in reversed(STATIONS) if s.brand == brand), key=station_display_key)
