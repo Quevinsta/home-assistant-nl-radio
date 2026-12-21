@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-beta.19 — 2026-12-21
+
+- Replace the generic radio sidebar icon with the NL Radio monogram and broadcast waves using Home Assistant’s native, theme-aware custom icon API. Keep the full-colour logo in the Control Center and Marketplace.
+
 ## 0.1.0-beta.18 — 2026-12-21
 
 - Restore native album artwork immediately for all 25 Mediahuis stations; independent lookup is only used for missing, inaccessible, known mismatched or suspicious reused artwork. A bounded cache detects the same Mediahuis cover across different artists, while allowing songs by the same artist to share artwork.

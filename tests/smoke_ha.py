@@ -127,8 +127,10 @@ async def main():
                 await hass.async_block_till_done()
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
-                from custom_components.nl_radio.dashboard import CARD_URL
-                assert f"{CARD_URL}?v=0.1.0-beta.18" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
+                assert f"{CARD_URL}?v=0.1.0-beta.19" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.19" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
                            if hass.states.get(i).attributes.get("nl_radio_kind")]
@@ -166,12 +168,14 @@ async def main():
                     served=await async_get_image(hass,logos[0])
                     assert served.content_type=="image/x-icon" and served.content==ico
                 assert async_panel_exists(hass,"nl-radio-control")
+                assert hass.data[DATA_PANELS]["nl-radio-control"].sidebar_icon == SIDEBAR_ICON
                 hass.config_entries.async_update_entry(entry, options={"show_control_center":False})
                 await hass.async_block_till_done()
                 assert not async_panel_exists(hass,"nl-radio-control")
                 hass.config_entries.async_update_entry(entry, options={"show_control_center":True})
                 await hass.async_block_till_done()
                 assert async_panel_exists(hass,"nl-radio-control")
+                assert hass.data[DATA_PANELS]["nl-radio-control"].sidebar_icon == SIDEBAR_ICON
                 assert sum(hass.states.get(i).state=="Test programme" for i in initial)==1
                 assert sum(hass.states.get(i).state=="Test DJ" for i in initial)==1
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5

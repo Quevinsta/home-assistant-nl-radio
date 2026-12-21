@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.18"><strong>v0.1.0-beta.18</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.19"><strong>v0.1.0-beta.19</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -49,7 +49,7 @@ Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardw
 
 ## Radio Control Center
 
-Open **NL Radio** in the sidebar after installation and restart. The compact radio dashboard brings station selection, live track information and playback together.
+Open **NL Radio** using its own sidebar icon after installation and restart. The monochrome icon follows your Home Assistant theme. The compact radio dashboard brings station selection, live track information and playback together.
 
 | Live & playback | Programmes & music |
 |---|---|
@@ -145,7 +145,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.18` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.19` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (8)</strong></summary>
@@ -163,7 +163,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Favorite tracks | `custom:nl-radio-favorites-card` |
 | Playback controls | `custom:nl-radio-playback-card` |
 
-Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v18.js?v=0.1.0-beta.18` as a JavaScript resource.
+Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v19.js?v=0.1.0-beta.19` as a JavaScript resource.
 
 </details>
 

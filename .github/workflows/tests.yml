@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node tests/test_sidebar_icons.cjs
       - run: node --check custom_components/nl_radio/frontend/nl-radio-card.js
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
