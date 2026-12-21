@@ -2,6 +2,7 @@ name: Tests
 on:
   push:
   pull_request:
+  workflow_call:
 jobs:
   unit:
     runs-on: ubuntu-latest
@@ -25,3 +26,5 @@ jobs:
       - run: node tests/test_dashboard.cjs
       - run: node --check custom_components/nl_radio/frontend/nl-radio-panel.js
       - run: node tests/test_panel.cjs
+      - name: Verify release ZIP
+        run: python3 .github/scripts/package-integration.py nl_radio

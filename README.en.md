@@ -10,6 +10,7 @@
 
 [![Stable release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integration&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
+[![Integration ZIP downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Integration%20ZIP%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
 [New in v1.0.0](#new-in-v100) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
@@ -361,3 +362,8 @@ Questions or issues? Use [GitHub Issues](https://github.com/Quevinsta/home-assis
 - [Migration and compatibility](docs/MIGRATION.md)
 - [Testing](docs/TESTING.md)
 - [Changelog](CHANGELOG.md)
+
+## Download statistics
+
+The GitHub badge counts release-asset downloads, not unique or active installations. New HACS releases use `nl_radio.zip`; older releases without the ZIP cannot be measured. Repeat downloads and updates count. The integration does not use a separate server app. The [Download statistics workflow](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml) records daily totals and per-version counts, distinguishes stable and prerelease versions, and shows 1-, 7- and 30-day changes when snapshots exist. JSON snapshots are retained for 90 days. No tracking is added to Home Assistant.
+Maintainers: publish future versions with the **Publish release with HACS ZIP** workflow on main after updating the manifest; supply the release notes in its input.

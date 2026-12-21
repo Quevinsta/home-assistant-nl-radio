@@ -10,6 +10,7 @@
 
 [![Stabiele release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integratie&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
+[![Integratie-ZIP-downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Integratie-ZIP-downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
 [Nieuw in v1.0.0](#nieuw-in-v100) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
 
@@ -494,3 +495,8 @@ Vragen of problemen? Gebruik [GitHub Issues](https://github.com/Quevinsta/home-a
 - [Migratie en compatibiliteit](docs/MIGRATION.md)
 - [Testverslag](docs/TESTING.md)
 - [Wijzigingsoverzicht](CHANGELOG.md)
+
+## Downloadstatistieken
+
+De GitHub-badge telt downloads van releasebestanden, niet unieke of actieve installaties. Nieuwe HACS-releases gebruiken `nl_radio.zip`; oudere releases zonder ZIP zijn niet meetbaar. Ook updates en herhaalde downloads tellen mee. De integratie heeft geen aparte server-app. De [Download statistics-workflow](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml) registreert dagelijkse totalen en aantallen per versie, maakt onderscheid tussen stabiel en bèta en toont verschillen over 1, 7 en 30 dagen zodra eerdere snapshots beschikbaar zijn. JSON-snapshots blijven 90 dagen beschikbaar. Er wordt geen tracking toegevoegd aan Home Assistant.
+Voor beheerders: publiceer volgende versies via de workflow **Publish release with HACS ZIP** op main nadat het manifest is bijgewerkt; vul de release notes in.
