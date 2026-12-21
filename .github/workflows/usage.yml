@@ -1,0 +1,17 @@
+name: Usage statistics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * *"
+permissions:
+  contents: read
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch public aggregate counts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/usage_stats.py >> "$GITHUB_STEP_SUMMARY"

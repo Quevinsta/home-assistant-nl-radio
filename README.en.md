@@ -10,16 +10,23 @@
 
 [![Stable release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integration&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
+[![Reported installations](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nl_radio.total&label=Reported+installations&logo=home-assistant&color=41BDF5&cacheSeconds=21600)](https://analytics.home-assistant.io/custom_integrations.json)
 
-[New in v1.0.0](#new-in-v100) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
+[New in v1.1.0](#new-in-v110) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.0.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0). Runs entirely inside Home Assistant without a separate server app, account or API key. The maintainer confirmed RC 1 worked in practice; not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.1.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.0). Runs entirely inside Home Assistant without a separate server app, account or API key. The maintainer confirmed RC 1 worked in practice; not every hardware combination has been individually tested.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
 | **94** | **13** | **29** | **10** |
+
+## Usage statistics
+
+The badge above shows reported installations from voluntary Home Assistant Analytics. Only participating installations are counted; missing data does not mean zero. NL Radio does not collect or transmit its own telemetry.
+
+The [daily GitHub report by version](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/usage.yml) lists these figures alongside available release-asset downloads. Updates and repeated downloads count; automatic source archive downloads are not available through the release API. The existing HACS installation method remains unchanged.
 
 ## Screenshots
 
@@ -66,13 +73,15 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## New in v1.1.0-beta.1 (prerelease)
+## New in v1.1.0
+
+In **Settings → Appearance → Holiday theme**, choose Automatic, Normal appearance, Christmas, New Year's Eve or New Year. Preview any theme instantly regardless of the date. The selection persists until changed; select Automatic to follow the calendar again. Personal colors, day/night mode and animation settings are preserved.
 
 **Multiple media players:** choose a primary player and open **Additional media players** to select additional visible speakers. Selection is saved locally. Playback, pause, stop, mute and shared volume target selected supported players; **Volume per speaker** controls them individually. Mixed volumes display their average on the shared slider. Save a station and speaker combination under **Settings → Radio**. Existing presets remain compatible. The sleep timer and automatic station following remain tied to the primary player.
 
 **Automatically group on playback** is optional. Only compatible Sonos or Music Assistant players on the same integration with known topology are joined. Unsafe or mixed groups block automatic playback; existing groups are never automatically dissolved. Avoid selecting the same physical speaker via two integrations. Independent streams may be out of sync; existing groups follow their media player integration's behavior.
 
-**Holiday themes:** under **Settings → Appearance**, toggle automatic Christmas, New Year's Eve and New Year visuals and animation separately. Themes apply December 24–26, December 31 and January 1 (Amsterdam time), including fullscreen and mini player. They temporarily override colors without erasing preferences; day/night mode and reduced-motion preferences remain respected. Dashboard cards retain the HA theme.
+**Holiday themes:** under **Settings → Appearance**, choose Automatic to follow the calendar, or choose a manual Christmas, New Year's Eve or New Year theme; animation has a separate toggle. Themes apply December 24–26, December 31 and January 1 (Amsterdam time), including fullscreen and mini player. They temporarily override colors without erasing preferences; day/night mode and reduced-motion preferences remain respected. Dashboard cards retain the HA theme.
 
 ## New in v1.0.0
 
@@ -89,7 +98,7 @@ The first stable release brings together 28 beta releases and RC 1. The function
 - Export/import versioned personal-preferences JSON via **Settings → Radio**. The backup includes presets and their speaker entity IDs, favorites, colors and layout, but not credentials, stream URLs or listening history. Apply the validated import explicitly; current player/station and integration configuration remain intact. Presets and following are browser-local; favorite order and station colors may sync.
 - The radio alarm blueprint optionally raises volume gradually from a chosen start to end percentage over 1–15 minutes (off by default). For the ramp, select one explicit volume-capable media-player entity that reports the original stream URL as its media_content_id. Otherwise the ramp stops at the initial volume. Pausing, changing the stream or manually adjusting the volume by more than about two percentage points also stops the ramp. Re-import the blueprint and reload automations to refresh an existing installation. Wrapped is deferred.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.0) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
