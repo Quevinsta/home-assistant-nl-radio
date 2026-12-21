@@ -1,26 +1,54 @@
 <div align="center">
 
-<img src="custom_components/nl_radio/brand/logo@2x.png" width="300" alt="NL Radio — Home Assistant">
+**Nederlands** | [English](README.en.md)
 
-<h1>NL Radio voor Home Assistant</h1>
+<img src="custom_components/nl_radio/brand/icon@2x.png" width="120" alt="NL Radio">
 
-<p><strong>Heel Nederland op de radio. Gewoon in Home Assistant.</strong></p>
+# NL Radio voor Home Assistant
 
-<p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
+**Heel Nederland op de radio. Gewoon in Home Assistant.**
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28"><strong>v0.1.0-beta.28</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+[![Bètaversie](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?include_prereleases&label=beta&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 
-<p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
+[Nieuw in bèta 28](#nieuw-in-bèta-28) · [Installatie](#installatie) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
 
 </div>
 
----
+> Onafhankelijk communityproject van Quevinsta. Huidige bètaversie: [**v0.1.0-beta.28**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. De praktijktest van deze bèta met Home Assistant en fysieke apparatuur volgt nog.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
 | **94** | **13** | **29** | **10** |
 
-Een onafhankelijke integratie van Quevinsta. Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel.
+## Functies
+
+**Live radio en programmagids**
+- 94 landelijke, digitale en regionale stations in 14 radiofamilies; voeg maximaal 30 eigen streams toe.
+- Actuele artiest en titel, albumhoes als native afbeeldingsentiteit, programmagids, dj indien bekend en recent afgespeelde nummers.
+- Direct radio afspelen via compatibele Home Assistant-mediaspelers en de Media Browser.
+
+**Persoonlijk Control Center**
+- Compacte desktop- en mobiele indeling, fullscreen en minispeler, dag-/nacht-/systeemmodus en eigen kleuren.
+- Favoriete zenders en nummers, presets, recent beluisterde stations en optioneel automatisch volgen van de spelende zender.
+- Tien losse dashboardkaarten, instelbare zichtbare speakers en Sonos-groeps- en volumebediening indien ondersteund.
+
+**Automatiseringen en statistieken**
+- Zeven blueprints, waaronder AWTRIX 3/NG, meldingen, NFC en radiowekker met optionele geleidelijke volumeopbouw.
+- Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
+- Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
+
+## Nieuw in bèta 28
+
+- **Snelkeuze:** open de compacte sectie in de zenderlijst. Bewaar via **Instellingen → Radio** maximaal 30 combinaties van een zender en een afspeelspeler. Klik op een preset om direct af te spelen; verborgen of niet-beschikbare spelers/zenders worden geblokkeerd.
+- **Recent beluisterd** en **Ook iets voor jou** gebruiken de lokale, herkende luistergegevens van de HA-installatie. Suggesties komen uit radiofamilies waar je al naar luistert; nooit automatisch afspelen.
+- De spelende zender op de gekozen speaker krijgt een live-indicator. Zet **Volg spelende radiozender** optioneel aan om de weergave mee te laten schakelen bij herkenbare radio via Music Assistant of directe streams. Handmatige zenderkeuze blijft staan tot een volgende wijziging in playback; er wordt geen afspeelopdracht verzonden.
+- Kies een eigen volgorde van favorieten via **Instellingen → Radio**. **Gebruik zenderkleuren** past het primaire accent aan bij de gekozen zender en behoudt je oorspronkelijke kleuren wanneer je dit uitschakelt.
+- In het Sonos-tabblad regel je per zichtbare, ondersteunde speaker het volume, onafhankelijk van groepsacties.
+- **JSON exporteren/importeren** onder **Instellingen → Radio** bewaart of herstelt persoonlijke voorkeuren, presets, favorieten, kleuren en indeling. Controleer het bestand en klik op Import toepassen. Het bevat speaker-entiteit-ID’s voor presets, maar geen stream-URL’s, inloggegevens of luistergeschiedenis. De actuele speler/zender en integratieconfiguratie blijven behouden. Presets en automatisch volgen blijven browser-lokaal; eigen favorietenvolgorde en zenderkleuren kunnen optioneel synchroniseren.
+- De radiowekker kan optioneel het volume geleidelijk verhogen (zie Blueprints). Wrapped volgt later.
+
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 
@@ -47,7 +75,7 @@ Minimale beoogde HA-versie: 2025.12.5. Het eigen integratielogo is beschikbaar v
 5. Selecteer de gewenste stations en bevestig.
 6. Controleer de sensoren en het logboek.
 
-Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictieve gegevens; HA OS en fysieke mediaspelers nog testen.
+Minimale beoogde HA-versie: 2025.12.5. Eerdere Core-smoketests met fictieve gegevens zijn geslaagd; de huidige bèta moet nog in een echte HA-installatie en met fysieke mediaspelers worden getest.
 
 </details>
 
@@ -77,6 +105,21 @@ Via **Instellingen → Vormgeving** kies je **Dag**, **Nacht** of **Volg systeem
 | **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
 
 
+### Kies je speakers
+
+Ga naar **Instellingen → Apparaten & diensten → NL Radio → Configureren → Zichtbare mediaspelers**. Selecteer de speakers of andere mediaspelers die je wilt zien. Laat het veld leeg om alle mediaspelers te tonen. De keuze geldt voor het Control Center, de minispeler, de Sonos-tab en dashboardkaarten. Een uitgesloten speler kan niet vanuit deze NL Radio-bediening worden geselecteerd; bestaande automatiseringen, afspeelservices en luisterstatistieken blijven gewoon werken. Voeg de hoofdspeaker van een bestaande Sonos-groep toe als je de groep wilt bedienen.
+
+### Eigen zenders, minispeler en voorkeuren
+
+- De gekozen zender blijft bovenaan de zenderlijst herkenbaar, ook met zoekfilters; klik erop om hem in de lijst te vinden.
+- Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** voeg je maximaal 30 eigen streams toe. Gebruik één regel per zender, bijvoorbeeld `Mijn radio | https://example.org/radio.mp3`. Verwijder een regel om die zender uit de configuratie te halen. Laat het veld helemaal leeg als je geen eigen zenders wilt. Gebruik directe audiostreams zonder wachtwoorden, tokens of andere geheimen; URL's zijn zichtbaar in HA. Eigen zenders verschijnen onder **Eigen zenders** en werken met afspeelbediening, Media Browser, herkenning van radio en AWTRIX. Er is geen externe metadata- of programmagidsbron ingebouwd; herkende Music Assistant-tracktekst kan wel worden weergegeven.
+- Met **Minispeler** toon je alleen de actuele zender, het nummer en de belangrijkste afspeelbediening. Je bestaande indeling blijft behouden.
+- Via **Instellingen → Vormgeving → Voorkeuren synchroniseren** kun je favorieten, opgeslagen nummers, kleuren en indeling optioneel opslaan in je eigen HA-account. Andere browsers laden deze voorkeuren bij het openen. Bij uitval blijven lokale voorkeuren behouden; zender- en mediaspelerkeuze blijven lokaal.
+- **Statistieken** ondersteunt vandaag, de laatste 7, 30 of 365 dagen en alle tijd, een ranglijst, maximaal 100 recente luistersessies en CSV-export. De bestaande totale luisterduur blijft behouden; periodes en sessiegeschiedenis beginnen vanaf bèta 25. Dagen volgen Nederlandse tijd; onafhankelijke spelers tellen samen, een gedeelde MA-wachtrij één keer.
+
+<details>
+<summary><strong>Eerdere Control Center-verbeteringen (bèta 12–17)</strong></summary>
+
 > **Bèta 17:** albumhoezen van Mediahuis worden onafhankelijk gematcht op artiest én titel. Zonder betrouwbare match toont het Control Center het zenderlogo; een oude native afbeelding mag niet bij een nieuw nummer verschijnen.
 
 > **Bèta 16:** één AWTRIX-automatisering volgt een gekozen Music Assistant- of directe radiomediaspeler automatisch. De zenderlijsten zetten hoofdzenders boven hun themakanalen en gebruiken de logische NPO-volgorde.
@@ -87,29 +130,7 @@ Via **Instellingen → Vormgeving** kies je **Dag**, **Nacht** of **Volg systeem
 
 > **Bèta 13:** stabiele hoofdkaarten en een eigen diepblauwe NL Radio-huisstijl met rood-wit-blauwe accenten, ook bij een zwart Home Assistant-thema. Losse dashboardkaarten blijven het HA-thema volgen.
 
-### Nieuw in bèta 28 — dagelijkse bediening
-
-- **Snelkeuze:** open de compacte sectie in de zenderlijst. Bewaar via **Instellingen → Radio** maximaal 30 combinaties van een zender en een afspeelspeler. Klik op een preset om direct af te spelen; verborgen of niet-beschikbare spelers/zenders worden geblokkeerd.
-- **Recent beluisterd** en **Ook iets voor jou** gebruiken de lokale, herkende luistergegevens van de HA-installatie. Suggesties komen uit radiofamilies waar je al naar luistert; nooit automatisch afspelen.
-- De spelende zender op de gekozen speaker krijgt een live-indicator. Zet **Volg spelende radiozender** optioneel aan om de weergave mee te laten schakelen bij herkenbare radio via Music Assistant of directe streams. Handmatige zenderkeuze blijft staan tot een volgende wijziging in playback; er wordt geen afspeelopdracht verzonden.
-- Kies een eigen volgorde van favorieten via **Instellingen → Radio**. **Gebruik zenderkleuren** past het primaire accent aan bij de gekozen zender en behoudt je oorspronkelijke kleuren wanneer je dit uitschakelt.
-- In het Sonos-tabblad regel je per zichtbare, ondersteunde speaker het volume, onafhankelijk van groepsacties.
-- **JSON exporteren/importeren** onder **Instellingen → Radio** bewaart of herstelt persoonlijke voorkeuren, presets, favorieten, kleuren en indeling. Controleer het bestand en klik op Import toepassen. Het bevat speaker-entiteit-ID’s voor presets, maar geen stream-URL’s, inloggegevens of luistergeschiedenis. De actuele speler/zender en integratieconfiguratie blijven behouden. Presets en automatisch volgen blijven browser-lokaal; eigen favorietenvolgorde en zenderkleuren kunnen optioneel synchroniseren.
-- De radiowekker kan optioneel het volume geleidelijk verhogen (zie Blueprints). Wrapped volgt later.
-
-### Nieuw in bèta 26 — selecteer je speakers
-
-Ga naar **Instellingen → Apparaten & diensten → NL Radio → Configureren → Zichtbare mediaspelers**. Selecteer de speakers of andere mediaspelers die je wilt zien. Laat het veld leeg om alle mediaspelers te tonen. De keuze geldt voor het Control Center, de minispeler, de Sonos-tab en dashboardkaarten. Een uitgesloten speler kan niet vanuit deze NL Radio-bediening worden geselecteerd; bestaande automatiseringen, afspeelservices en luisterstatistieken blijven gewoon werken. Voeg de hoofdspeaker van een bestaande Sonos-groep toe als je de groep wilt bedienen.
-
-### Nieuw in bèta 25 — voorbereiding v1.0.0
-
-- De gekozen zender blijft bovenaan de zenderlijst herkenbaar, ook met zoekfilters; klik erop om hem in de lijst te vinden.
-- Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** voeg je maximaal 30 eigen streams toe. Gebruik één regel per zender, bijvoorbeeld `Mijn radio | https://example.org/radio.mp3`. Verwijder een regel om die zender uit de configuratie te halen. Laat het veld helemaal leeg als je geen eigen zenders wilt. Gebruik directe audiostreams zonder wachtwoorden, tokens of andere geheimen; URL's zijn zichtbaar in HA. Eigen zenders verschijnen onder **Eigen zenders** en werken met afspeelbediening, Media Browser, herkenning van radio en AWTRIX. Er is geen externe metadata- of programmagidsbron ingebouwd; herkende Music Assistant-tracktekst kan wel worden weergegeven.
-- Met **Minispeler** toon je alleen de actuele zender, het nummer en de belangrijkste afspeelbediening. Je bestaande indeling blijft behouden.
-- Via **Instellingen → Vormgeving → Voorkeuren synchroniseren** kun je favorieten, opgeslagen nummers, kleuren en indeling optioneel opslaan in je eigen HA-account. Andere browsers laden deze voorkeuren bij het openen. Bij uitval blijven lokale voorkeuren behouden; zender- en mediaspelerkeuze blijven lokaal.
-- **Statistieken** ondersteunt vandaag, de laatste 7, 30 of 365 dagen en alle tijd, een ranglijst, maximaal 100 recente luistersessies en CSV-export. De bestaande totale luisterduur blijft behouden; periodes en sessiegeschiedenis beginnen vanaf bèta 25. Dagen volgen Nederlandse tijd; onafhankelijke spelers tellen samen, een gedeelde MA-wachtrij één keer.
-
-### Nieuw in bèta 12 — vormgeving
+**Vernieuwde vormgeving**
 
 - Een nieuw rood-wit-blauw NL-monogram met radiosignaal voor HACS, de integratie en het Control Center; herstart Home Assistant en vernieuw de browser als het oude logo nog in de cache staat.
 - Een compact Control Center met een eigen scrollbare zenderkolom, een kleinere actuele-nummertile en afspeelbediening. Op ruime schermen staan de twee hoofdkaarten naast elkaar.
@@ -117,6 +138,8 @@ Ga naar **Instellingen → Apparaten & diensten → NL Radio → Configureren �
 - Op mobiel klap je de zenderkiezer open met de radioknop in de bovenbalk. Na een zenderkeuze sluit de lijst automatisch.
 - Luisterstatistieken tonen ook de totale luistertijd, afspeelsessies, het aantal herkende beluisterde zenders en relatieve balkjes per station. Bestaande statistieken, favorieten en zender-/spelerselectie blijven behouden.
 - Bestaande standaardindelingen worden automatisch compacter; eigen ingestelde breedte van de hoofdkaarten blijft behouden. Via **Indeling** kun je de hoofdkaarten en informatietabs afzonderlijk ordenen/verbergen. De losse dashboardkaarten en fullscreenweergave blijven beschikbaar.
+
+</details>
 
 <details>
 <summary><strong>Bediening, personalisatie en compatibiliteit</strong></summary>
@@ -133,7 +156,7 @@ Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY
 <summary><strong>Meer functies: slaaptimer, statistieken, favorieten en diagnostiek</strong></summary>
 
 - **Indeling:** klik op Indeling in het Control Center om secties te tonen/verbergen en te ordenen; de hoofdkaarten kun je compact of breed instellen. Herstel de standaardindeling met één knop. Fullscreen toont een grote albumhoes, titel, artiest, zender en programma.
-- **Favoriete nummers:** bewaar een nummer via het hartje bij de actuele track of de afspeelgeschiedenis. Maximaal 200 nummers, lokaal per gebruiker/browser, niet automatisch gesynchroniseerd met andere apparaten of de blueprint-invoerlijsten.
+- **Favoriete nummers:** bewaar een nummer via het hartje bij de actuele track of de afspeelgeschiedenis. Maximaal 200 nummers, standaard lokaal per gebruiker/browser. Optionele accountsynchronisatie is beschikbaar; blueprint-invoerlijsten staan hier los van.
 - **Programmagids:** kies de beschikbare dag voor de gekozen zender. Qmusic en JOE vragen maximaal zeven dagen op; andere bronnen kunnen alleen vandaag of een korter bereik aanbieden. Niet-aangeleverde tijdsloten worden niet verzonnen.
 - **Luisterstatistieken:** Home Assistant telt afgespeelde tijd en herkende afspeelsessies per station vanaf bèta 10. Bèta 11 herkent naast directe stream-URL’s ook radio-URI’s van Music Assistant met een herkenbare zendernaam. Bèta 17 herkent ook de actuele en historische namen van Veronica 80s, waaronder Radio Veronica De Beste 80s, en expliciete radio-URL’s en kanaalnamen van Music Assistant. Een gedeelde Music Assistant-wachtrij telt één keer; afzonderlijke wachtrijen en onafhankelijke spelers worden opgeteld. Herkenbare dubbele entiteiten van hetzelfde apparaat of dezelfde groep worden bij dezelfde zender samengevoegd. Gepauzeerde of onherkenbare bronnen tellen niet mee. De telling is lokaal gedeeld, geen persoonsmeting en geen historische import uit Music Assistant.
 - **Slaaptimer:** kies een actieve mediaspeler met een herkenbare media-content-ID en 1–180 minuten. De timer loopt server-side, ook met de browser gesloten. Bij bronwissel, stoppen of offline gaan wordt hij geannuleerd. Herstart/herlaad van HA annuleert timers; timers worden niet persistent hersteld.
@@ -376,6 +399,20 @@ Vanaf bèta 20 worden de ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zen
 
 </details>
 
+## Veelgestelde vragen
+
+**Heb ik een aparte server-app of Music Assistant nodig?** Nee. NL Radio draait binnen Home Assistant. Music Assistant en Sonos zijn optioneel.
+
+**Waarom zie ik geen albumhoes?** Sommige bronnen leveren geen betrouwbare afbeelding. Als er geen geverifieerde hoes wordt gevonden, verschijnt het zenderlogo in plaats van een verkeerde hoes.
+
+**Waarom ontbreekt de programmagids of dj?** Alleen zenders met een ondersteunde programmabron hebben een gids. Een presentator wordt alleen getoond als deze betrouwbaar bekend is.
+
+**Hoe verberg ik ongewenste speakers?** Kies bij de integratieopties Zichtbare mediaspelers. Laat dit veld leeg om alle compatibele spelers te tonen.
+
+**Hoe werk ik de integratie bij?** Maak een back-up, download de nieuwe bèta via Marketplace/HACS, herstart HA en vernieuw je browser. Verwijder de bestaande integratie of entiteiten niet. Importeer gewijzigde blueprints afzonderlijk opnieuw.
+
+**Waarom geven sommige zenders geen actuele nummers?** Metadata verschilt per zender en programma; de directe stream kan nog steeds via een compatibele speler worden afgespeeld.
+
 ## Bronnen, privacy en beperkingen
 
 Zie [onderzoek](docs/SOURCES.md) en [testverslag](docs/TESTING.md). Alleen openbare leesaanvragen naar de radiobron; geen account, telemetrie of loggegevens naar Quevinsta. Bij afspelen maakt je mediaspeler zelf verbinding met de streamingdienst. De publiek toegankelijke metadata-interface is geen gedocumenteerde API voor derden. Er is geen garantie of expliciete toestemming voor hergebruik vastgesteld; gebruik blijft afhankelijk van de voorwaarden van de provider. Geen officiële zenderlogo's, albumhoezen of audio worden meegeleverd.
@@ -403,3 +440,14 @@ Sinds bèta 10 worden volledig in hoofdletters aangeleverde songtitels van de Ra
 `python -m unittest discover -s tests -v` (Python 3.12+, aiohttp, PyYAML). Zie het testverslag voor Core-smoketest en blueprintvalidatie.
 
 </details>
+
+Vragen of problemen? Gebruik [GitHub Issues](https://github.com/Quevinsta/home-assistant-nl-radio/issues).
+
+## Documentatie
+
+- [Databronnen en metadata](docs/SOURCES.md)
+- [Programmagidsen](docs/PROGRAMMES.md)
+- [Zenderlogo’s](docs/LOGOS.md)
+- [Migratie en compatibiliteit](docs/MIGRATION.md)
+- [Testverslag](docs/TESTING.md)
+- [Wijzigingsoverzicht](CHANGELOG.md)

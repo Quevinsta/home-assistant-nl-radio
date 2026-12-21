@@ -1,26 +1,52 @@
 <div align="center">
 
-<img src="custom_components/nl_radio/brand/logo@2x.png" width="300" alt="NL Radio — Home Assistant">
+[Nederlands](README.md) | **English**
 
-<h1>NL Radio for Home Assistant</h1>
+<img src="custom_components/nl_radio/brand/icon@2x.png" width="120" alt="NL Radio">
 
-<p><strong>Your favorite Dutch radio stations, all in one place.</strong></p>
+# NL Radio for Home Assistant
 
-<p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
+**Your favorite Dutch radio stations, all in one place.**
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28"><strong>v0.1.0-beta.28</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+[![Beta release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?include_prereleases&label=beta&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 
-<p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
+[New in beta 28](#new-in-beta-28) · [Installation](#installation) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
 </div>
 
----
+> Independent community project by Quevinsta. Current beta: [**v0.1.0-beta.28**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28). Runs entirely inside Home Assistant without a separate server app, account or API key. Real Home Assistant and hardware validation of this beta is still pending.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
 | **94** | **13** | **29** | **10** |
 
-An independent integration by Quevinsta. Runs entirely inside Home Assistant, without a separate server, account or API key.
+## Features
+
+**Live radio and programme guides**
+- 94 national, digital and regional stations across 14 radio families; add up to 30 custom streams.
+- Live artist/title, album artwork as native image entities, programme guides and presenters where provided, and recent tracks.
+- Direct radio playback through compatible Home Assistant players and Media Browser.
+
+**Personal Control Center**
+- Compact desktop and mobile layouts, fullscreen and mini player, day/night/system themes and customizable colors.
+- Favorite stations and tracks, one-click presets, recently listened stations and optional automatic station following.
+- Ten standalone dashboard cards; configurable visible speakers and Sonos grouping and volume controls when supported.
+
+**Automation and statistics**
+- Seven blueprints, including AWTRIX 3/NG, notifications, NFC and a radio alarm with optional volume ramp.
+- Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
+- Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
+
+## New in beta 28
+
+- Open **Quick selection** in the station list for recent recognized radio stations, suggestions from listened-to radio families and up to 30 one-click station/player presets. Save presets under **Settings → Radio**; unavailable or excluded targets are blocked.
+- A live indicator distinguishes the selected player's recognized station. Optional **Follow playing radio station** changes the view without playback commands; manual browsing stays until the next playback change.
+- Reorder favorites, optionally use station-inspired accent colors (your saved colors are retained), and independently adjust supported visible Sonos speakers in the Sonos tab.
+- Export/import versioned personal-preferences JSON via **Settings → Radio**. The backup includes presets and their speaker entity IDs, favorites, colors and layout, but not credentials, stream URLs or listening history. Apply the validated import explicitly; current player/station and integration configuration remain intact. Presets and following are browser-local; favorite order and station colors may sync.
+- The radio alarm blueprint optionally raises volume gradually from a chosen start to end percentage over 1–15 minutes (off by default). For the ramp, select one explicit volume-capable media-player entity that reports the original stream URL as its media_content_id. Otherwise the ramp stops at the initial volume. Pausing, changing the stream or manually adjusting the volume by more than about two percentage points also stops the ramp. Re-import the blueprint and reload automations to refresh an existing installation. Wrapped is deferred.
+
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
@@ -35,7 +61,7 @@ Use the button to add NL Radio to Marketplace as an integration. If you use HACS
 3. Open **Settings > Devices & services > Add integration** and search for **NL Radio**.
 4. Choose your favorite stations or select them all at once.
 
-Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardware testing is pending. Local branding requires HA 2026.3 or later; Marketplace visibility may depend on its version and catalog status.
+Target HA Core 2025.12.5 or later. Previous synthetic-data smoke tests passed; the current beta still needs real Home Assistant and hardware validation. Local branding requires HA 2026.3 or later; Marketplace visibility may depend on its version and catalog status.
 
 <details>
 <summary><strong>Manual installation</strong></summary>
@@ -49,7 +75,7 @@ Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardw
 
 ## Radio Control Center
 
-Open **NL Radio** using its own sidebar icon after installation and restart. The monochrome icon follows your Home Assistant theme. The compact radio dashboard brings station selection, live track information and playback together.
+Open **NL Radio** using its own sidebar icon after installation and restart. The monochrome icon follows your Home Assistant theme. The compact radio dashboard brings station selection, live track information and playback together. The installed version appears subtly next to the title (below it on narrow screens).
 
 The station picker displays **All stations**. The Control Center remembers the last viewed station per user and browser, including when navigating away or refreshing. A temporarily unavailable station remains selected, and another station is never played in its place. If browser storage is blocked, the selection is retained only for the current loaded session.
 
@@ -61,9 +87,21 @@ Open the **Sonos** tab to join or unjoin speakers from a group leader. By defaul
 
 Grouping uses the existing Home Assistant Sonos integration or compatible Music Assistant players identified as Sonos hardware in the HA device registry. Without recognized Sonos speakers the tab is hidden. The integrations remain separate: when playing through Music Assistant, preferably select its group leader. Live group membership comes from Home Assistant; actions are disabled if group state or action support is missing. A speaker leading another group cannot be moved directly. The tab appears automatically when compatible players are available and can be hidden in Layout.
 
+### Choose your speakers
+
+Open **Settings → Devices & services → NL Radio → Configure → Visible media players**. Select the speakers or other players to display; leave empty to display all players. The filter applies to Control Center, mini player, Sonos grouping and dashboard cards. Existing automations, playback services and listening statistics are unaffected. Include the leader of an existing Sonos group if you want to control that group.
+
+### Custom stations, mini player and preferences
+
+- The selected station is pinned above the list and clearly marked. Click it to reveal it even when filters exclude it.
+- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration. Leave the field empty if you do not want custom stations. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
+- The **Mini player** shows the station, track and playback controls while preserving the original layout.
+- Enable preference sync in **Settings → Appearance** to share favorites, saved tracks, colors and layout through your personal Home Assistant account when opening the panel in another browser. Station/player selection remains local; local preferences remain available when sync fails.
+- **Listening statistics** offers today, last 7/30/365 days, all time, rankings, up to 100 recent listening sessions and CSV exports. Existing lifetime totals are retained; period and session records start with beta 25. Days use Dutch local time; independent queues add together and a shared MA queue counts once.
+
 ### Customize appearance
 
-In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (the active Home Assistant light/dark mode, falling back to the device preference). Choose a background tint and two accent colors. The Control Center derives legible colors for the selected mode and applies them in fullscreen too. Preferences are saved per user and browser, not synchronized across devices. **Reset default colors** restores the palette without changing the mode or layout. The separate **Layout** tab retains the existing controls; standalone dashboard cards continue to use the HA theme.
+In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (the active Home Assistant light/dark mode, falling back to the device preference). Choose a background tint and two accent colors. The Control Center derives legible colors for the selected mode and applies them in fullscreen too. Preferences are saved per user and browser by default; optional account synchronization is available. **Reset default colors** restores the palette without changing the mode or layout. The separate **Layout** tab retains the existing controls; standalone dashboard cards continue to use the HA theme.
 
 | Live & playback | Programmes & music |
 |---|---|
@@ -72,6 +110,9 @@ In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (
 | **Playback controls** — select your player, play, pause or stop | **Favorite tracks** — save the songs you love |
 | **Layout & fullscreen** — customize the view | **Statistics & source status** — listening time, sessions and availability |
 
+
+<details>
+<summary><strong>Earlier Control Center improvements (beta 12–17)</strong></summary>
 
 > **Beta 17:** Mediahuis artwork is independently matched by artist and title. The station logo is used when no reliable match is found; a stale native image cannot be displayed for a new track.
 
@@ -83,12 +124,14 @@ In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (
 
 > **Beta 13:** stable primary cards and a distinct deep-blue NL Radio studio palette with Dutch tricolor accents, even under a pure-black Home Assistant theme. Standalone dashboard cards remain theme-native.
 
-### New in beta 12 — visual redesign
+**Visual redesign**
 
 - Original Dutch-flag NL monogram with a radio signal for HACS and the Control Center; refresh the browser after updating if the previous logo is cached.
 - Compact player and now-playing tiles, side by side on wider screens; independently scrollable station list and one secondary information tab at a time (programme guide, history, favorite tracks, statistics and source status).
 - The mobile station picker opens from the header and closes after selection. Fullscreen and all existing standalone cards remain available.
 - Listening totals, recognized stations and session counts with per-station relative bars. Existing statistics, favorites and chosen station/player are retained. The old default layout migrates to the compact layout; custom primary-card widths remain available in Layout settings.
+
+</details>
 
 <details>
 <summary><strong>Playback, personalization and compatibility</strong></summary>
@@ -100,7 +143,7 @@ Open NL Radio in the sidebar after restarting Home Assistant. Search grouped sta
 <details>
 <summary><strong>More features: sleep timer, statistics, favorites and diagnostics</strong></summary>
 
-- Layout settings let you hide, reorder and resize sections (compact/wide); restore defaults or enter fullscreen. Preferences and saved tracks (up to 200) are browser-local per user, not cross-device synchronized.
+- Layout settings let you hide, reorder and resize sections (compact/wide); restore defaults or enter fullscreen. Preferences and saved tracks (up to 200) are browser-local by default; optional account synchronization is available.
 - The guide selects any available day for the chosen station (up to seven days; Qmusic/JOE request seven days, other sources may offer less). Unknown slots are not invented.
 - Station-logo `image.*` entities use broadcaster icons or a generic NL Radio fallback. Failed native album artwork is temporarily rejected and a verified fallback is attempted.
 - Local listening statistics count actual time for recognized direct streams and, from beta 11, Music Assistant radio URIs with a recognizable station name. Beta 17 also recognizes current and historical names for Veronica 80s, including Radio Veronica De Beste 80s, and explicit Music Assistant radio URLs and channel names. A shared Music Assistant queue counts once; independent queues and players are added together. Identifiable mirrors on the same device or group playing the same station are deduplicated. Paused and unrecognized sources are excluded. Listening data begins at installation and is aggregate, not a measure of an individual listener. Existing Music Assistant history is not imported.
@@ -243,26 +286,19 @@ Since beta 20, opaque cover URLs from all 25 Mediahuis stations (Radio Veronica,
 
 </details>
 
-## Beta 26 — visible speakers
+## Frequently asked questions
 
-Open **Settings → Devices & services → NL Radio → Configure → Visible media players**. Select the speakers or other players to display; leave empty to display all players. The filter applies to Control Center, mini player, Sonos grouping and dashboard cards. Existing automations, playback services and listening statistics are unaffected. Include the leader of an existing Sonos group if you want to control that group.
+**Do I need a separate server or Music Assistant?** No. NL Radio runs within Home Assistant. Music Assistant and Sonos are optional playback integrations.
 
-### Beta 28 — everyday controls
+**Why is an album cover missing?** Some sources do not provide reliable artwork. When a verified cover is unavailable, the station logo is used rather than an incorrect image.
 
-- Open **Quick selection** in the station list for recent recognized radio stations, suggestions from listened-to radio families and up to 30 one-click station/player presets. Save presets under **Settings → Radio**; unavailable or excluded targets are blocked.
-- A live indicator distinguishes the selected player's recognized station. Optional **Follow playing radio station** changes the view without playback commands; manual browsing stays until the next playback change.
-- Reorder favorites, optionally use station-inspired accent colors (your saved colors are retained), and independently adjust supported visible Sonos speakers in the Sonos tab.
-- Export/import versioned personal-preferences JSON via **Settings → Radio**. The backup includes presets and their speaker entity IDs, favorites, colors and layout, but not credentials, stream URLs or listening history. Apply the validated import explicitly; current player/station and integration configuration remain intact. Presets and following are browser-local; favorite order and station colors may sync.
-- The radio alarm blueprint optionally raises volume gradually from a chosen start to end percentage over 1–15 minutes (off by default). For the ramp, select one explicit volume-capable media-player entity that reports the original stream URL as its media_content_id. Otherwise the ramp stops at the initial volume. Pausing, changing the stream or manually adjusting the volume by more than about two percentage points also stops the ramp. Re-import the blueprint and reload automations to refresh an existing installation. Wrapped is deferred.
+**Why is the programme guide or DJ missing?** The guide is shown only for stations with a supported programme source; a scheduled presenter is shown only when reliably known.
 
+**How do I hide unwanted speakers?** In integration options, select Visible media players. Leave the field empty to show all compatible players.
 
-## Beta 25 — preparing v1.0.0
+**How do I update?** Back up Home Assistant, download the new beta through Marketplace/HACS, restart HA and refresh your browser. Do not remove your existing integration or entities. Re-import changed blueprints separately.
 
-- The selected station is pinned above the list and clearly marked. Click it to reveal it even when filters exclude it.
-- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration. Leave the field empty if you do not want custom stations. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
-- The **Mini player** shows the station, track and playback controls while preserving the original layout.
-- Enable preference sync in **Settings → Appearance** to share favorites, saved tracks, colors and layout through your personal Home Assistant account when opening the panel in another browser. Station/player selection remains local; local preferences remain available when sync fails.
-- **Listening statistics** offers today, last 7/30/365 days, all time, rankings, up to 100 recent listening sessions and CSV exports. Existing lifetime totals are retained; period and session records start with beta 25. Days use Dutch local time; independent queues add together and a shared MA queue counts once.
+**Why don't all stations show current tracks?** Metadata availability varies by station and programme; a compatible player can still play the direct stream.
 
 ## Roadmap and limitations
 
@@ -271,3 +307,14 @@ Before v1.0.0, verify the release candidate on actual Home Assistant installatio
 This independent community project is not affiliated with any radio station or broadcaster.
 
 Since beta 10, all-uppercase song titles from the Radio 538 family are formatted for readability; mixed-case titles and artist names remain unchanged.
+
+Questions or issues? Use [GitHub Issues](https://github.com/Quevinsta/home-assistant-nl-radio/issues).
+
+## Documentation
+
+- [Sources and metadata](docs/SOURCES.md)
+- [Programme guides](docs/PROGRAMMES.md)
+- [Station logos](docs/LOGOS.md)
+- [Migration and compatibility](docs/MIGRATION.md)
+- [Testing](docs/TESTING.md)
+- [Changelog](CHANGELOG.md)
