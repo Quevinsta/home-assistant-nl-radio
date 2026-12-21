@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=1.1.0-beta.1" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=1.1.0-beta.1" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=1.1.0" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=1.1.0" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
@@ -169,7 +169,7 @@ async def main():
                     assert served.content_type=="image/x-icon" and served.content==ico
                 assert async_panel_exists(hass,"nl-radio-control")
                 assert hass.data[DATA_PANELS]["nl-radio-control"].sidebar_icon == SIDEBAR_ICON
-                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "1.1.0-beta.1"
+                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "1.1.0"
                 hass.config_entries.async_update_entry(entry, options={"show_control_center":False, "poll_interval":"60"})
                 await hass.async_block_till_done()
                 assert entry.runtime_data.update_interval.total_seconds() == 60
@@ -179,7 +179,7 @@ async def main():
                 assert entry.runtime_data.update_interval.total_seconds() == 30
                 assert async_panel_exists(hass,"nl-radio-control")
                 assert hass.data[DATA_PANELS]["nl-radio-control"].sidebar_icon == SIDEBAR_ICON
-                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "1.1.0-beta.1"
+                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "1.1.0"
                 assert sum(hass.states.get(i).state=="Test programme" for i in initial)==1
                 assert sum(hass.states.get(i).state=="Test DJ" for i in initial)==1
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5

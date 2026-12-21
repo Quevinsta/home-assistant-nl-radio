@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- Stable release combining the published beta 1 and prepared beta 2. No separate beta 2 release.
+
+- Public opt-in Home Assistant Analytics installation badge and daily read-only GitHub usage report with per-version installation and release-asset download counts. No integration telemetry or changes to HACS installation packaging.
+
+- Preview Christmas, New Year's Eve or New Year on any date via the new Appearance theme selector. Automatic and Normal appearance are also available. The choice persists and works in all Control Center layouts. Legacy holiday on/off preferences migrate automatically; animation, own colors, day/night mode, sync and backups remain supported.
+
+
+- Includes multi-speaker playback, shared and individual volume, presets and optional safe grouping from beta 1.
+
 ## 1.1.0-beta.1
 
 - Control Center: select a primary media player and up to 20 additional visible media players for shared transport and volume commands; independent volume per selected speaker and persistent multi-player presets. Existing single-speaker presets migrate without changes.

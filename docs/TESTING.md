@@ -287,3 +287,21 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Node panel-/sidebar-tests geslaagd, inclusief multi-select, bediening en individueel volume, bewaren en herstellen van oude en gecombineerde presets, blokkeren van onbeschikbare spelers, bestaande groepen, incompatibele platforms, falende join, dashboardkaart-isolatie en feestdaggrenzen in Europe/Amsterdam. Thema en animaties zijn onafhankelijk schakelbaar; persoonlijke kleuren blijven behouden.
 - Chromium-regressietest uitgebreid met mobiele multi-select, automatisch groeperen en kerstweergave. Niet lokaal uitgevoerd: het Chromium-startprogramma is aanwezig, maar het uitvoerbare Chromium-bestand ontbreekt. CI moet de echte browsertest uitvoeren.
 - Echte HA-installatie, visuele weergave en multiroom-audio op fysiek hardware zijn nog niet getest voor deze bèta. Synchroon afspelen vereist compatibele groepsondersteuning; de slaaptimer en automatisch volgen gelden voor de hoofdmediaspeler.
+
+## v1.1.0-beta.2 (opgenomen in v1.1.0; niet afzonderlijk gepubliceerd)
+
+- Alle 176 Python-tests en Node panel-/sidebar-tests geslaagd; Python-compilatie, JavaScript-syntax en diff-controle geslaagd.
+- Nieuwe regressies controleren de vijf themakeuzes buiten de feestdagen, terugschakelen naar automatisch op een feestdag, normale weergave tijdens feestdagen, fullscreen/minispeler, behoud van kleuren en animatievoorkeur, herstel na heropenen, migratie van beta 1, sync en JSON-back-up.
+- De mobiele Chromium-test is uitgebreid met de themakeuze, maar kan lokaal niet starten doordat het Chromium-binair bestand ontbreekt. Visuele controle in een echte browser en Home Assistant blijft openstaan.
+
+### Gebruiksstatistieken in beta 2
+
+- Vijf extra tests voor openbare analytics, ontbrekende waarden versus nul, normalisatie van versies, release-assets en paginering. Alle 181 Python-tests en Node panel-/sidebar-tests geslaagd.
+- De rapportagescript is ook live uitgevoerd: de GitHub API retourneert de bestaande releases, maar geen meetbare asset-downloads; Home Assistant Analytics retourneert op dit moment geen totaal voor nl_radio. Het rapport toont onbekende cijfers als een streepje. De GitHub Actions-run zelf en de README-badge zijn nog niet op GitHub gecontroleerd.
+- Geen runtime-telemetrie, geen wijzigingen aan hacs.json of bestaande installatie- en updateprocedure. De workflow leest uitsluitend publieke geaggregeerde data en maakt een samenvatting (dagelijks of handmatig), zonder repository te wijzigen.
+
+## Release v1.1.0
+
+- De maker gaf opdracht de voorbereide beta 2 inclusief gebruiksstatistieken direct als stabiele v1.1.0 uit te brengen.
+- Alle 181 Python-tests, Node panel-/sidebar-tests, JavaScript-syntax, Python-compilatie en diff-controle opnieuw geslaagd. Versie, cache-onafhankelijk paneelpad en documentatie bijgewerkt.
+- Volledige Chromium-/native HA-test en fysieke multiroom-praktijktest niet lokaal uitgevoerd; de nieuwe workflow wordt na publicatie voor het eerst op GitHub gecontroleerd. De release bevat geen extra telemetrie.
