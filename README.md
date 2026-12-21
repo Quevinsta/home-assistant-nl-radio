@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.18"><strong>v0.1.0-beta.18</strong></a> · HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.18"><strong>v0.1.0-beta.18</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -24,9 +24,13 @@ Een onafhankelijke integratie van Quevinsta. Draait volledig binnen Home Assista
 
 ## Installatie
 
-### HACS — aanbevolen
+### Marketplace / HACS — aanbevolen
 
-1. Open HACS en voeg de repository [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) toe als aangepaste repository, categorie **Integratie**.
+[![Voeg toe aan Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Quevinsta&repository=home-assistant-nl-radio&category=integration)
+
+Klik op de knop om NL Radio als integratie toe te voegen aan Marketplace. Gebruik je HACS? Voeg de repository dan handmatig toe.
+
+1. Open Marketplace (of HACS) en voeg indien nodig de repository [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) toe als aangepaste repository, categorie **Integratie**.
 2. Download de nieuwste gepubliceerde bètaversie (schakel zo nodig prereleases in) en herstart Home Assistant.
 3. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek **NL Radio**.
 4. Vink je favoriete zenders aan of selecteer alles in één keer.
