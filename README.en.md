@@ -11,7 +11,7 @@
 [![Stable release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integration&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 
-[New in v1.0.0](#new-in-v100) · [Installation](#installation) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
+[New in v1.0.0](#new-in-v100) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
 </div>
 
@@ -20,6 +20,34 @@
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
 | **94** | **13** | **29** | **10** |
+
+## Screenshots
+
+Open any image to view it at full resolution. These screenshots were captured with NL Radio v1.0.0.
+
+<p align="center">
+  <a href="docs/screenshots/control-center-dark.webp"><img src="docs/screenshots/control-center-dark.webp" alt="Control Center – dark mode" width="100%"></a>
+  <br><strong>Control Center – dark mode</strong>
+</p>
+
+| Light mode | Fullscreen |
+| :---: | :---: |
+| <a href="docs/screenshots/control-center-light.webp"><img src="docs/screenshots/control-center-light.webp" alt="Light mode" width="100%"></a> | <a href="docs/screenshots/fullscreen.webp"><img src="docs/screenshots/fullscreen.webp" alt="Fullscreen" width="100%"></a> |
+
+<details>
+<summary><strong>Mobile view &amp; Listening statistics</strong></summary>
+
+<p align="center">
+  <a href="docs/screenshots/mobile.webp"><img src="docs/screenshots/mobile.webp" alt="Mobile view" width="300"></a>
+  <br><strong>Mobile view</strong>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/statistics.webp"><img src="docs/screenshots/statistics.webp" alt="Listening statistics" width="100%"></a>
+  <br><strong>Listening statistics</strong>
+</p>
+
+</details>
 
 ## Features
 

@@ -11,7 +11,7 @@
 [![Stabiele release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integratie&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 
-[Nieuw in v1.0.0](#nieuw-in-v100) · [Installatie](#installatie) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
+[Nieuw in v1.0.0](#nieuw-in-v100) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
 
 </div>
 
@@ -20,6 +20,34 @@
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
 | **94** | **13** | **29** | **10** |
+
+## Screenshots
+
+Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met NL Radio v1.0.0.
+
+<p align="center">
+  <a href="docs/screenshots/control-center-dark.webp"><img src="docs/screenshots/control-center-dark.webp" alt="Control Center – nachtmodus" width="100%"></a>
+  <br><strong>Control Center – nachtmodus</strong>
+</p>
+
+| Dagmodus | Fullscreen |
+| :---: | :---: |
+| <a href="docs/screenshots/control-center-light.webp"><img src="docs/screenshots/control-center-light.webp" alt="Dagmodus" width="100%"></a> | <a href="docs/screenshots/fullscreen.webp"><img src="docs/screenshots/fullscreen.webp" alt="Fullscreen" width="100%"></a> |
+
+<details>
+<summary><strong>Mobiele weergave &amp; Luisterstatistieken</strong></summary>
+
+<p align="center">
+  <a href="docs/screenshots/mobile.webp"><img src="docs/screenshots/mobile.webp" alt="Mobiele weergave" width="300"></a>
+  <br><strong>Mobiele weergave</strong>
+</p>
+
+<p align="center">
+  <a href="docs/screenshots/statistics.webp"><img src="docs/screenshots/statistics.webp" alt="Luisterstatistieken" width="100%"></a>
+  <br><strong>Luisterstatistieken</strong>
+</p>
+
+</details>
 
 ## Functies
 
