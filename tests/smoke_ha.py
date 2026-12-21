@@ -11,7 +11,7 @@ from unittest.mock import patch
 from homeassistant import bootstrap, loader
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=0.1.0-beta.28" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.28" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=1.0.0-rc.1" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=1.0.0-rc.1" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
@@ -169,7 +169,7 @@ async def main():
                     assert served.content_type=="image/x-icon" and served.content==ico
                 assert async_panel_exists(hass,"nl-radio-control")
                 assert hass.data[DATA_PANELS]["nl-radio-control"].sidebar_icon == SIDEBAR_ICON
-                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "0.1.0-beta.28"
+                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "1.0.0-rc.1"
                 hass.config_entries.async_update_entry(entry, options={"show_control_center":False, "poll_interval":"60"})
                 await hass.async_block_till_done()
                 assert entry.runtime_data.update_interval.total_seconds() == 60
@@ -179,7 +179,7 @@ async def main():
                 assert entry.runtime_data.update_interval.total_seconds() == 30
                 assert async_panel_exists(hass,"nl-radio-control")
                 assert hass.data[DATA_PANELS]["nl-radio-control"].sidebar_icon == SIDEBAR_ICON
-                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "0.1.0-beta.28"
+                assert hass.data[DATA_PANELS]["nl-radio-control"].config["version"] == "1.0.0-rc.1"
                 assert sum(hass.states.get(i).state=="Test programme" for i in initial)==1
                 assert sum(hass.states.get(i).state=="Test DJ" for i in initial)==1
                 assert sum(hass.states.get(i).state=="on" for i in initial)==5
@@ -394,6 +394,24 @@ async def main():
                 await hass.async_block_till_done()
                 custom = custom_stations(options)[0]
                 assert custom in entry.runtime_data.client.stations
+                device_registry = dr.async_get(hass)
+                entity_registry = er.async_get(hass)
+                custom_device = device_registry.async_get_device(identifiers={("nl_radio", custom.id)})
+                assert custom_device is not None
+                custom_entities = er.async_entries_for_device(entity_registry, custom_device.id,
+                    include_disabled_entities=True)
+                assert {e.unique_id for e in custom_entities} == {
+                    f"{custom.id}_stream_url", f"{custom.id}_station_logo"}
+                # Simulate records left by beta 28, including a disabled entity.
+                stale = custom_stations({"custom_stations":
+                    "Previously removed | https://example.org/stale.mp3"})[0]
+                stale_device = device_registry.async_get_or_create(
+                    config_entry_id=entry.entry_id, identifiers={("nl_radio", stale.id)},
+                    name=stale.name)
+                stale_entity = entity_registry.async_get_or_create(
+                    "sensor", "nl_radio", f"{stale.id}_stream_url",
+                    config_entry=entry, device_id=stale_device.id,
+                    disabled_by=er.RegistryEntryDisabler.USER)
                 custom_item = await media_source.async_resolve_media(hass,
                     f"media-source://nl_radio/station/{custom.id}", "media_player.test")
                 assert custom_item.url == custom.stream_url
@@ -418,6 +436,11 @@ async def main():
                 await hass.async_block_till_done()
                 assert not custom_stations(entry.options)
                 assert custom not in entry.runtime_data.client.stations
+                assert device_registry.async_get(custom_device.id) is None
+                assert device_registry.async_get(stale_device.id) is None
+                assert all(entity_registry.async_get(e.entity_id) is None for e in custom_entities)
+                assert entity_registry.async_get(stale_entity.entity_id) is None
+                assert set(ids(entry)) == set(all_ids)
                 try:
                     await media_source.async_resolve_media(hass,
                         f"media-source://nl_radio/station/{custom.id}", "media_player.test")

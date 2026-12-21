@@ -267,3 +267,10 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - 171 Python-tests, Node panel-/kaartstatus en sidebar-iconentests, JavaScript-syntax, Python-compilatie en diff-controle geslaagd.
 - Nieuwe regressies controleren presets en toegestane spelers, volgen zonder afspeelcommando, recente en voorgestelde zenders, favorietenvolgorde, stationkleuren, gevalideerde voorkeurenimport/export en individuele Sonos-volumes. Drie aanvullende blueprinttests controleren de geleidelijke volumeregeling en veilige doel- en afspeelvoorwaarden.
 - Nog nodig voor v1.0.0: praktijktest met Home Assistant Core, echte desktop-/mobiele browser, Sonos/Music Assistant en bestaande automatiseringen. De wekkeropbouw werkt alleen als de gekozen speler de originele stream-URL rapporteert. Wrapped uitgesteld.
+
+## Voorbereiding v1.0.0-rc.1
+
+- Vijf nieuwe regressies voor opruimen eigen zenders: stream/logo en apparaat, losgekoppelde entiteit of leeg apparaat, gedeelde apparaten en vreemde entiteiten, exacte identiteit en eigenaarschap, en naamswijziging met behoud van stream-ID.
+- Native HA-smoke uitgebreid met verwijdering na optiesflow, achtergebleven apparaat en uitgeschakelde entiteit, behoud van alle vaste entiteiten. HA Core lokaal niet beschikbaar; native smoke niet uitgevoerd.
+
+- Release candidate: 176 Python-tests, Node panel-/kaartstatus en sidebar-iconen, JavaScript-syntax, Python-compilatie en diff-controle geslaagd. Werkelijke HA- en browsertest blijven open.

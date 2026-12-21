@@ -303,7 +303,7 @@
           "visible_media_players": "Zichtbare mediaspelers"
         },
         "data_description": {
-          "custom_stations": "Optioneel; laat leeg als je geen eigen zenders gebruikt. Eén zender per regel: Naam | https://stream.example/radio.mp3. Maximaal 30. Alleen audio; geen inloggegevens.",
+          "custom_stations": "Optioneel; laat leeg als je geen eigen zenders gebruikt. Eén zender per regel: Naam | https://stream.example/radio.mp3. Maximaal 30. Verwijder een regel om de zender en zijn apparaten en entiteiten op te ruimen. Alleen audio; geen inloggegevens.",
           "visible_media_players": "Selecteer de speakers of mediaspelers die je in NL Radio wilt zien. Laat leeg om alle mediaspelers te tonen. Dit verandert geen automatiseringen of luisterstatistieken."
         }
       }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0-rc.1
+
+- First release candidate for v1.0.0, incorporating the features and fixes through beta 28 and the prepared custom-station cleanup. No separate beta 29 release. Wrapped remains deferred. Automated checks passed; real HA, browser and hardware verification remains pending before stable v1.0.0.
+
+- Automatically remove obsolete custom-station stream and logo entity registrations and unshared station devices after a successful integration setup or reload, including records left by previous versions. Selected custom stations, built-in stations, shared devices and unrelated entities are preserved. Listening history and recorder history are not explicitly deleted.
+
 ## 0.1.0-beta.28
 
 - Show the installed integration version beside the Control Center title, using the Home Assistant integration manifest. On compact screens the label sits on a second line; it follows the chosen theme.

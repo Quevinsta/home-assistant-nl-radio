@@ -8,14 +8,14 @@
 
 **Your favorite Dutch radio stations, all in one place.**
 
-[![Beta release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?include_prereleases&label=beta&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[![Release candidate](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?include_prereleases&label=release%20candidate&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 
-[New in beta 28](#new-in-beta-28) · [Installation](#installation) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
+[New in v1.0.0 RC 1](#new-in-v100-rc-1) · [Installation](#installation) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
 </div>
 
-> Independent community project by Quevinsta. Current beta: [**v0.1.0-beta.28**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28). Runs entirely inside Home Assistant without a separate server app, account or API key. Real Home Assistant and hardware validation of this beta is still pending.
+> Independent community project by Quevinsta. Current release candidate: [**v1.0.0-rc.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0-rc.1). Runs entirely inside Home Assistant without a separate server app, account or API key. Real Home Assistant and hardware validation of this release candidate is still pending.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
@@ -38,7 +38,11 @@
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## New in beta 28
+## New in v1.0.0 RC 1
+
+- Removing a line from Custom stations now also removes obsolete Home Assistant stream and logo entities and the unshared station device after setup/reload. Previously removed custom stations are cleaned up automatically. Built-in stations and other devices are unaffected.
+
+### New in beta 28
 
 - Open **Quick selection** in the station list for recent recognized radio stations, suggestions from listened-to radio families and up to 30 one-click station/player presets. Save presets under **Settings → Radio**; unavailable or excluded targets are blocked.
 - A live indicator distinguishes the selected player's recognized station. Optional **Follow playing radio station** changes the view without playback commands; manual browsing stays until the next playback change.
@@ -46,7 +50,7 @@
 - Export/import versioned personal-preferences JSON via **Settings → Radio**. The backup includes presets and their speaker entity IDs, favorites, colors and layout, but not credentials, stream URLs or listening history. Apply the validated import explicitly; current player/station and integration configuration remain intact. Presets and following are browser-local; favorite order and station colors may sync.
 - The radio alarm blueprint optionally raises volume gradually from a chosen start to end percentage over 1–15 minutes (off by default). For the ramp, select one explicit volume-capable media-player entity that reports the original stream URL as its media_content_id. Otherwise the ramp stops at the initial volume. Pausing, changing the stream or manually adjusting the volume by more than about two percentage points also stops the ramp. Re-import the blueprint and reload automations to refresh an existing installation. Wrapped is deferred.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.28) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0-rc.1) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
@@ -57,7 +61,7 @@
 Use the button to add NL Radio to Marketplace as an integration. If you use HACS, add the repository manually instead.
 
 1. Open Marketplace (or HACS) and, if needed, add [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) as a custom repository, category **Integration**.
-2. Download the latest published beta (enable prereleases if needed) and restart Home Assistant.
+2. Download the latest published prerelease (enable prereleases if needed) and restart Home Assistant.
 3. Open **Settings > Devices & services > Add integration** and search for **NL Radio**.
 4. Choose your favorite stations or select them all at once.
 
@@ -94,7 +98,7 @@ Open **Settings → Devices & services → NL Radio → Configure → Visible me
 ### Custom stations, mini player and preferences
 
 - The selected station is pinned above the list and clearly marked. Click it to reveal it even when filters exclude it.
-- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration. Leave the field empty if you do not want custom stations. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
+- Add up to 30 custom direct audio streams from the integration options: one line per station, e.g. `My radio | https://example.org/radio.mp3`. Delete a line to remove a station from the configuration and its obsolete entity and device registrations after a successful reload. Check any automations that refer to the removed station. Leave the field empty if you do not want custom stations. Do not include passwords, tokens or secrets; stream URLs are visible in HA. Custom stations work with playback, Media Browser, recognition and AWTRIX. They have no built-in provider metadata or schedule, but recognized Music Assistant track text can be displayed.
 - The **Mini player** shows the station, track and playback controls while preserving the original layout.
 - Enable preference sync in **Settings → Appearance** to share favorites, saved tracks, colors and layout through your personal Home Assistant account when opening the panel in another browser. Station/player selection remains local; local preferences remain available when sync fails.
 - **Listening statistics** offers today, last 7/30/365 days, all time, rankings, up to 100 recent listening sessions and CSV exports. Existing lifetime totals are retained; period and session records start with beta 25. Days use Dutch local time; independent queues add together and a shared MA queue counts once.
@@ -211,7 +215,7 @@ show_programme: true
 show_controls: true
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.28` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=1.0.0-rc.1` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (10)</strong></summary>
@@ -231,7 +235,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Listening statistics | `custom:nl-radio-statistics-card` |
 | Source status | `custom:nl-radio-status-card` |
 
-The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v28.js?v=0.1.0-beta.28` as a JavaScript resource.
+The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v28.js?v=1.0.0-rc.1` as a JavaScript resource.
 
 </details>
 
@@ -296,7 +300,7 @@ Since beta 20, opaque cover URLs from all 25 Mediahuis stations (Radio Veronica,
 
 **How do I hide unwanted speakers?** In integration options, select Visible media players. Leave the field empty to show all compatible players.
 
-**How do I update?** Back up Home Assistant, download the new beta through Marketplace/HACS, restart HA and refresh your browser. Do not remove your existing integration or entities. Re-import changed blueprints separately.
+**How do I update?** Back up Home Assistant, download the new prerelease through Marketplace/HACS, restart HA and refresh your browser. Do not remove your existing integration or entities. Re-import changed blueprints separately.
 
 **Why don't all stations show current tracks?** Metadata availability varies by station and programme; a compatible player can still play the direct stream.
 
