@@ -274,3 +274,9 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 - Native HA-smoke uitgebreid met verwijdering na optiesflow, achtergebleven apparaat en uitgeschakelde entiteit, behoud van alle vaste entiteiten. HA Core lokaal niet beschikbaar; native smoke niet uitgevoerd.
 
 - Release candidate: 176 Python-tests, Node panel-/kaartstatus en sidebar-iconen, JavaScript-syntax, Python-compilatie en diff-controle geslaagd. Werkelijke HA- en browsertest blijven open.
+
+## Release v1.0.0
+
+- De maker bevestigde dat RC 1 goed werkt in zijn eigen Home Assistant-installatie en gaf akkoord voor de stabiele release.
+- Geen functionele wijzigingen ten opzichte van RC 1. Alle 176 Python-tests, Node panel-/kaartstatus en sidebar-iconen, JavaScript-syntax, Python-compilatie en diff-controle opnieuw geslaagd.
+- De onafhankelijke native Core-smoke, volledige Chromium-test en apparaatmatrix zijn niet opnieuw uitgevoerd; de praktijktest betreft de installatie van de maker.

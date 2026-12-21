@@ -8,14 +8,14 @@
 
 **Heel Nederland op de radio. Gewoon in Home Assistant.**
 
-[![Release candidate](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?include_prereleases&label=release%20candidate&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[![Stabiele release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integratie&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 
-[Nieuw in v1.0.0 RC 1](#nieuw-in-v100-rc-1) · [Installatie](#installatie) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
+[Nieuw in v1.0.0](#nieuw-in-v100) · [Installatie](#installatie) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
 
 </div>
 
-> Onafhankelijk communityproject van Quevinsta. Huidige release candidate: [**v1.0.0-rc.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0-rc.1). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. De praktijktest van deze release candidate met Home Assistant en fysieke apparatuur volgt nog.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.0.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. RC 1 is in de praktijk goed bevonden door de maker; niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
@@ -38,7 +38,10 @@
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
-## Nieuw in v1.0.0 RC 1
+## Nieuw in v1.0.0
+
+De eerste stabiele release bundelt 28 bètaversies en RC 1. De functionaliteit van de goed bevonden release candidate blijft ongewijzigd.
+
 
 - Verwijder een regel uit Eigen zenders om ook het bijbehorende apparaat en de twee entiteiten automatisch op te ruimen na succesvol herladen. Eerder verwijderde eigen zenders worden eveneens opgeruimd. De vaste zenders en andere apparaten blijven ongemoeid.
 
@@ -52,7 +55,7 @@
 - **JSON exporteren/importeren** onder **Instellingen → Radio** bewaart of herstelt persoonlijke voorkeuren, presets, favorieten, kleuren en indeling. Controleer het bestand en klik op Import toepassen. Het bevat speaker-entiteit-ID’s voor presets, maar geen stream-URL’s, inloggegevens of luistergeschiedenis. De actuele speler/zender en integratieconfiguratie blijven behouden. Presets en automatisch volgen blijven browser-lokaal; eigen favorietenvolgorde en zenderkleuren kunnen optioneel synchroniseren.
 - De radiowekker kan optioneel het volume geleidelijk verhogen (zie Blueprints). Wrapped volgt later.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0-rc.1) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.0.0) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 
@@ -63,7 +66,7 @@
 Klik op de knop om NL Radio als integratie toe te voegen aan Marketplace. Gebruik je HACS? Voeg de repository dan handmatig toe.
 
 1. Open Marketplace (of HACS) en voeg indien nodig de repository [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) toe als aangepaste repository, categorie **Integratie**.
-2. Download de nieuwste gepubliceerde prerelease (schakel zo nodig prereleases in) en herstart Home Assistant.
+2. Download de nieuwste stabiele versie en herstart Home Assistant.
 3. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek **NL Radio**.
 4. Vink je favoriete zenders aan of selecteer alles in één keer.
 
@@ -79,7 +82,7 @@ Minimale beoogde HA-versie: 2025.12.5. Het eigen integratielogo is beschikbaar v
 5. Selecteer de gewenste stations en bevestig.
 6. Controleer de sensoren en het logboek.
 
-Minimale beoogde HA-versie: 2025.12.5. Eerdere Core-smoketests met fictieve gegevens zijn geslaagd; de huidige bèta moet nog in een echte HA-installatie en met fysieke mediaspelers worden getest.
+Minimale beoogde HA-versie: 2025.12.5. Eerdere Core-smoketests met fictieve gegevens zijn geslaagd; RC 1 is in de praktijk goed bevonden door de maker; afzonderlijke apparaatcombinaties zijn niet volledig getest.
 
 </details>
 
@@ -250,7 +253,7 @@ show_controls: true
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De visuele editor biedt ook compacte weergave en schakelaars voor albumhoes, programma en afspeelbediening. De standaardweergave blijft ongewijzigd. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=1.0.0-rc.1` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=1.0.0` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (10)</strong></summary>
@@ -276,7 +279,7 @@ media_player: media_player.woonkamer
 | Luisterstatistieken | `custom:nl-radio-statistics-card` |
 | Bronstatus | `custom:nl-radio-status-card` |
 
-De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v28.js?v=1.0.0-rc.1` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v28.js?v=1.0.0` als JavaScript-module toe.
 
 </details>
 
@@ -413,7 +416,7 @@ Vanaf bèta 20 worden de ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zen
 
 **Hoe verberg ik ongewenste speakers?** Kies bij de integratieopties Zichtbare mediaspelers. Laat dit veld leeg om alle compatibele spelers te tonen.
 
-**Hoe werk ik de integratie bij?** Maak een back-up, download de nieuwe prerelease via Marketplace/HACS, herstart HA en vernieuw je browser. Verwijder de bestaande integratie of entiteiten niet. Importeer gewijzigde blueprints afzonderlijk opnieuw.
+**Hoe werk ik de integratie bij?** Maak een back-up, download de nieuwe stabiele versie via Marketplace/HACS, herstart HA en vernieuw je browser. Verwijder de bestaande integratie of entiteiten niet. Importeer gewijzigde blueprints afzonderlijk opnieuw.
 
 **Waarom geven sommige zenders geen actuele nummers?** Metadata verschilt per zender en programma; de directe stream kan nog steeds via een compatibele speler worden afgespeeld.
 
@@ -428,7 +431,7 @@ Onafhankelijk communityproject, niet verbonden aan de radiozenders of hun omroep
 
 Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home Assistant-entiteiten. De Mediahuis-adapter verwerkt vier merken; de NPO-adapter verwerkt de openbare playlists en converteert lokale Nederlandse tijden naar UTC. De Triton-adapter verwerkt XML voor Radio 538, Radio 10, Sky Radio, KINK, Radio Noordzee en BNR; de DPG-adapter verwerkt de JSON-playlists van Qmusic en JOE. Een volgende provider kan apart worden toegevoegd met eigen URL-, metadata- en foutafhandeling.
 
-- Voor de stabiele v1.0.0: regressietests en praktijktests van de release candidate, echte HA-installatie/update/herconfiguratie, mobiele/browserweergave en apparaatproeven (Sonos, Music Assistant en AWTRIX).
+- Na v1.0.0: verdere compatibiliteits- en apparaatproeven, regressiecontrole en stabiliteitsverbeteringen. Wrapped volgt later.
 - Later: uitbreiding zenderaanbod en verdere metadata alleen na bronvalidatie.
 
 Top 2000 blijft een zelfstandige integratie.

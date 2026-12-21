@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.0
+
+- First stable release: promote v1.0.0-rc.1 after the maintainer confirmed it works in their installation. No functional changes from RC 1; version metadata, documentation and tests updated for the stable release.
+- Includes all previously released radio, Control Center, playback, automation, artwork, programme, statistics and personalization features and the custom-station cleanup. Wrapped remains deferred.
+
 ## 1.0.0-rc.1
 
 - First release candidate for v1.0.0, incorporating the features and fixes through beta 28 and the prepared custom-station cleanup. No separate beta 29 release. Wrapped remains deferred. Automated checks passed; real HA, browser and hardware verification remains pending before stable v1.0.0.

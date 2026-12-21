@@ -30,12 +30,12 @@ const path=require("node:path");
       }};
       const today=new Date(),tomorrow=new Date(today.getTime()+86400000);
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
-      window.panel=document.createElement("nl-radio-panel-v28");panel.panel={config:{version:"1.0.0-rc.1"}};panel.hass=hass;document.body.append(panel);
+      window.panel=document.createElement("nl-radio-panel-v28");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
     const panel=page.locator("nl-radio-panel-v28");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
-    assert.equal(await panel.locator(".version").textContent(),"v1.0.0-rc.1");
+    assert.equal(await panel.locator(".version").textContent(),"v1.0.0");
     const placement=await panel.evaluate(e=>{const title=e.shadowRoot.querySelector("h1 span"),version=e.shadowRoot.querySelector(".version");return {title:title.getBoundingClientRect().right,version:version.getBoundingClientRect().left,size:parseFloat(getComputedStyle(version).fontSize),titleSize:parseFloat(getComputedStyle(title).fontSize)};});
     assert.ok(placement.version>=placement.title&&placement.size<placement.titleSize);
     // Reproduce a pure-black HA theme: the full panel retains the NL Radio palette.
@@ -100,7 +100,7 @@ const path=require("node:path");
     await panel.locator(".star").first().click();
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v28");panel.panel={config:{version:"1.0.0-rc.1"}};panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v28");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
     await panel.locator(".controlgrid select").selectOption("media_player.room");
@@ -186,7 +186,7 @@ const path=require("node:path");
     // Populate enough earlier stations to force an actual scroll on return.
     await page.evaluate(()=>{
       for(let i=0;i<24;i++)hass.states["sensor.extra_"+i]={state:"stream",attributes:{station_key:"extra_"+i,station:"Extra "+i,brand_name:"AAA",nl_radio_kind:"stream"}};
-      panel.remove();window.panel=document.createElement("nl-radio-panel-v28");panel.panel={config:{version:"1.0.0-rc.1"}};panel.hass=hass;document.body.append(panel);
+      panel.remove();window.panel=document.createElement("nl-radio-panel-v28");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
     const selectionVisible=()=>panel.evaluate(e=>{const list=e.shadowRoot.querySelector(".station-list"),row=e.shadowRoot.querySelector(".station.selected"),a=list.getBoundingClientRect(),b=row.getBoundingClientRect();return b.top>=a.top-1&&b.bottom<=a.bottom+1;});
     assert.ok(await selectionVisible(),"restored station scrolled into the station list viewport");
