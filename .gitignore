@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 .pytest_cache/
 .coverage
+/nl_radio.zip
+/download-stats.json

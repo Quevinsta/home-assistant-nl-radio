@@ -1,0 +1,3 @@
+# Release procedure
+
+Every stable release and prerelease must use the **Publish release with HACS ZIP** workflow on `main`. Update the manifest, README (NL/EN), changelog and tests first. The workflow tests the integration, validates a ZIP containing only tracked integration files, and publishes it as `nl_radio.zip`. Never replace an existing release or tag. It then starts the download-statistics workflow. Daily snapshots are retained for 90 days; the Home Assistant Analytics report remains separate and opt-in. Downloads include repeat downloads and updates, not unique installations. Source-only releases predating v1.1.1 cannot be measured. Verify installation/update and downgrade on actual HACS, especially older releases without the asset. Do not edit historical tags.

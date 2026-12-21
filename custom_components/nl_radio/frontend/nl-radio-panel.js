@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v110";
+  const PANEL_TAG="nl-radio-panel-v111";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -522,21 +522,42 @@
         .speaker-volumes[hidden],.speaker-picker[hidden]{display:none}
         .speaker-volume{display:grid;grid-template-columns:minmax(65px,1fr) minmax(65px,2fr) 40px;gap:6px;align-items:center;font-size:12px}
         .speaker-volume input{width:100%;min-width:0}
-        :host([data-holiday]) .bar{position:relative}
-        :host([data-holiday="christmas"]) .bar:before{content:"";position:absolute;z-index:2;pointer-events:none;left:17px;top:50%;width:27px;height:20px;background:linear-gradient(to bottom,#e5414c 0 70%,#fff 70%);clip-path:polygon(5% 90%,16% 44%,65% 3%,92% 17%,82% 45%,96% 90%);transform:translateY(-30px) rotate(-18deg);filter:drop-shadow(0 1px 2px #0006)}
-        :host([data-holiday="christmas"]) .bar:after{content:"❄   ·   ❄   ·   ❄";position:absolute;left:50%;top:5px;color:var(--studio-blue);opacity:.55;font-size:13px;pointer-events:none;letter-spacing:10px}
-        :host([data-holiday="eve"]) .bar:after,:host([data-holiday="newyear"]) .bar:after{content:"✦  ·  ✧  ·  ✦";position:absolute;left:50%;top:5px;color:var(--studio-blue);opacity:.65;font-size:13px;pointer-events:none;letter-spacing:10px}
-        :host([data-holiday="newyear"]) .bar:after{content:"◆  ·  ✧  ·  ■  ·  ✦";color:var(--studio-red);text-shadow:9px 9px var(--studio-blue)}
+        /* Keep the tricolor ::after and sticky header independent of holiday decorations. */
+        .bar-brand{position:relative;display:inline-flex;flex:none;align-items:center}
+        .bar-brand img{display:block}
+        .holiday-hat{display:none;position:absolute;pointer-events:none;z-index:1;left:2%;top:-12%;width:72%;height:44%;transform:rotate(-17deg);transform-origin:50% 80%;filter:drop-shadow(0 1px 1px #0005)}
+        :host([data-holiday="christmas"]) .holiday-hat{display:block}
+        .holiday-hat>span{position:absolute;inset:0 8% 17%;background:linear-gradient(115deg,#ff6470,#b91d36);clip-path:polygon(0 100%,18% 45%,64% 0,87% 14%,72% 45%,100% 100%)}
+        .holiday-hat::before{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;border-radius:8px;background:#fff;z-index:1}
+        .holiday-hat::after{content:"";position:absolute;top:-2%;right:4%;width:23%;aspect-ratio:1;border-radius:50%;background:#fff}
+        .holiday-particles{display:none;position:absolute;inset:0 0 3px;overflow:hidden;pointer-events:none;z-index:0}
+        :host([data-holiday]) .holiday-particles{display:block}
+        :host([data-holiday]) .bar>:not(.holiday-particles){position:relative;z-index:1}
+        .holiday-particle{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);line-height:1;opacity:.36;color:var(--studio-text);pointer-events:none}
+        :host([data-holiday="christmas"]) .holiday-particle::before{content:"❄"}
+        :host([data-holiday="christmas"]) .holiday-particle:nth-child(3n)::before{content:"•"}
+        :host([data-holiday="eve"]) .holiday-particle::before{content:"✦";color:var(--studio-blue)}
+        :host([data-holiday="eve"]) .holiday-particle:nth-child(2n)::before{content:"✧";color:var(--studio-red)}
+        :host([data-holiday="newyear"]) .holiday-particle::before{content:"";display:block;width:.45em;height:.8em;border-radius:1px;background:var(--studio-blue);transform:rotate(25deg)}
+        :host([data-holiday="newyear"]) .holiday-particle:nth-child(3n)::before{background:var(--studio-red);transform:rotate(-35deg)}
+        :host([data-holiday="newyear"]) .holiday-particle:nth-child(3n + 1)::before{background:var(--studio-text)}
+        :host([data-holiday="christmas"][data-holiday-motion]) .holiday-particle{top:0;animation:nl-holiday-snow var(--duration) linear var(--delay) infinite}
+        :host([data-holiday="eve"][data-holiday-motion]) .holiday-particle{animation:nl-holiday-spark var(--duration) ease-out var(--delay) infinite}
+        :host([data-holiday="newyear"][data-holiday-motion]) .holiday-particle{top:0;animation:nl-holiday-confetti var(--duration) linear var(--delay) infinite}
+        @keyframes nl-holiday-snow{0%{opacity:0;transform:translate(0,-14px)}20%{opacity:.52}80%{opacity:.4}100%{opacity:0;transform:translate(var(--drift),85px)}}
+        @keyframes nl-holiday-spark{0%,100%{opacity:0;transform:scale(.3)}24%{opacity:.7;transform:scale(1.3)}60%{opacity:.25;transform:scale(.8)}}
+        @keyframes nl-holiday-confetti{0%{opacity:0;transform:translate(0,-14px) rotate(0)}18%{opacity:.65}82%{opacity:.4}100%{opacity:0;transform:translate(var(--drift),85px) rotate(300deg)}}
         .holiday-greeting{font-size:11px;font-weight:650;color:var(--studio-blue);white-space:nowrap;line-height:1.2}
         .holiday-greeting[hidden]{display:none}
-        :host([data-holiday-motion]) .bar:after{animation:nl-holiday-shimmer 5s ease-in-out infinite}
-        @keyframes nl-holiday-shimmer{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:.65;transform:translateY(4px)}}
-        @media(prefers-reduced-motion:reduce){:host([data-holiday-motion]) .bar:after{animation:none}}
-        @media(max-width:850px){:host([data-holiday]) .bar:after{display:none}.holiday-greeting{font-size:10px}}
-        @media(max-width:580px){.holiday-greeting{font-size:9px;white-space:normal}:host([data-holiday="christmas"]) .bar:before{left:10px;width:23px;height:16px;transform:translateY(-24px) rotate(-18deg)}}
+        @media(prefers-reduced-motion:reduce){:host([data-holiday-motion]) .holiday-particle{animation:none!important;top:var(--y)!important}}
+        @media(max-width:850px){.holiday-particle:nth-child(even){display:none}.holiday-greeting{font-size:10px}}
+        @media(max-width:580px){.holiday-greeting{font-size:9px;white-space:normal}}
       `;
       const bar=make("header","bar"),heading=make("h1");this._versionLabel=make("span","version");
-      heading.append(make("span","","NL Radio"),this._versionLabel);this._renderVersion();this._holidayGreeting=make("span","holiday-greeting");this._holidayGreeting.hidden=true;heading.append(this._holidayGreeting);bar.append(image(BRAND_IMAGE,"", ""),heading);this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;if(this._mobileFinder)this._revealPending=true;this._applyLayout();if(this._mobileFinder)this._search.focus?.();},"mdi:radio");this._stationToggle.classList.add("station-toggle");this._miniButton=this._button("",()=>{this._mini=!this._mini;this._settings.hidden=true;this._applyLayout();},"mdi:picture-in-picture-bottom-right");bar.append(this._count,this._stationToggle,this._settingsButton,this._miniButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
+      heading.append(make("span","","NL Radio"),this._versionLabel);this._renderVersion();this._holidayGreeting=make("span","holiday-greeting");this._holidayGreeting.hidden=true;heading.append(this._holidayGreeting);const brand=make("span","bar-brand"),hat=make("span","holiday-hat");hat.setAttribute("aria-hidden","true");hat.append(make("span"));brand.append(image(BRAND_IMAGE,"",""),hat);
+      const particles=make("span","holiday-particles");particles.setAttribute("aria-hidden","true");
+      for(let i=0;i<16;i++){const p=make("span","holiday-particle");const duration=4.8+(i%5)*.8;p.style.setProperty("--x",`${3+i*6.1+(i%3)*.65}%`);p.style.setProperty("--y",`${12+(i*29)%65}%`);p.style.setProperty("--size",`${8+(i*5)%7}px`);p.style.setProperty("--duration",`${duration}s`);p.style.setProperty("--delay",`-${(i*.83)%duration}s`);p.style.setProperty("--drift",`${(i%2?1:-1)*(8+i%4*5)}px`);particles.append(p);}
+      bar.append(particles,brand,heading);this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;if(this._mobileFinder)this._revealPending=true;this._applyLayout();if(this._mobileFinder)this._search.focus?.();},"mdi:radio");this._stationToggle.classList.add("station-toggle");this._miniButton=this._button("",()=>{this._mini=!this._mini;this._settings.hidden=true;this._applyLayout();},"mdi:picture-in-picture-bottom-right");bar.append(this._count,this._stationToggle,this._settingsButton,this._miniButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
       const wrap=this._wrap=make("div","wrap"),finder=this._finder=make("aside","box finder"), filters=make("div","filters");
       this._search=make("input","search");this._search.type="search";this._search.addEventListener("input",()=>{this._query=this._search.value;this._renderList();});
       this._all=this._button("",()=>{this._filter=false;this._renderList();});this._favorites=this._button("",()=>{this._filter=true;this._renderList();},"mdi:star");
@@ -1037,6 +1058,7 @@
     }
   }
   customElements.define(PANEL_TAG,NLRadioPanel);
+  if(!customElements.get("nl-radio-panel-v110"))customElements.define("nl-radio-panel-v110",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110b2"))customElements.define("nl-radio-panel-v110b2",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110b1"))customElements.define("nl-radio-panel-v110b1",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel"))customElements.define("nl-radio-panel",class extends NLRadioPanel {});

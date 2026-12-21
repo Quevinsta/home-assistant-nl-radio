@@ -30,9 +30,9 @@ const path=require("node:path");
       }};
       const today=new Date(),tomorrow=new Date(today.getTime()+86400000);
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
-      window.panel=document.createElement("nl-radio-panel-v110");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
+      window.panel=document.createElement("nl-radio-panel-v111");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
-    const panel=page.locator("nl-radio-panel-v110");
+    const panel=page.locator("nl-radio-panel-v111");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
     assert.equal(await panel.locator(".version").textContent(),"v1.0.0");
@@ -100,7 +100,7 @@ const path=require("node:path");
     await panel.locator(".star").first().click();
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v110");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v111");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
     await panel.locator(".controlgrid select").selectOption("media_player.room");
@@ -141,10 +141,10 @@ const path=require("node:path");
     // Reproduce the actual Home Assistant structure: panel nested inside a shadow root.
     await page.evaluate(()=>{
       const host=document.createElement("div");host.id="ha-shadow-fixture";
-      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v110");
+      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v111");
       p.hass=hass;shadow.append(p);document.body.append(host);
     });
-    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v110");
+    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v111");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector("#ha-shadow-fixture").shadowRoot.fullscreenElement!==null);
     assert.ok(await nested.evaluate(e=>document.fullscreenElement!==e && e.getRootNode().fullscreenElement===e));
@@ -154,7 +154,7 @@ const path=require("node:path");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>!!document.fullscreenElement);
     await page.evaluate(()=>document.exitFullscreen());
-    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v110").hasAttribute("full"));
+    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v111").hasAttribute("full"));
     await page.evaluate(()=>document.querySelector("#ha-shadow-fixture").remove());
 
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback","statistics","status"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
@@ -168,7 +168,7 @@ const path=require("node:path");
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"Radio M Utrecht",exact:true}).click();
     assert.match(await page.locator("#unpinned").locator(".title").textContent(),/Geen muziekmetadata beschikbaar/);
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"JOE",exact:true}).click();
-    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v110)"))card.remove();});
+    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v111)"))card.remove();});
     await panel.getByRole("button",{name:"Alle zenders",exact:true}).click();
     await panel.locator("input[type=search]").fill("Utrecht");
     await panel.locator(".stationpick").click();
@@ -176,7 +176,7 @@ const path=require("node:path");
     assert.equal(await panel.locator(".hero .cover").evaluate(e=>getComputedStyle(e).objectFit),"scale-down","station image never stretches a favicon");
     assert.equal(await panel.locator(".station").count(),1);
     // Route navigation can create a fresh element before all HA sensors arrive.
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v110");panel.hass={...hass,states:{"sensor.stream":hass.states["sensor.stream"]}};document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v111");panel.hass={...hass,states:{"sensor.stream":hass.states["sensor.stream"]}};document.body.append(panel);});
     assert.match(await panel.locator(".hero").textContent(),/Gekozen station niet beschikbaar/);
     assert.equal(await panel.getByRole("button",{name:"Afspelen",exact:true}).isDisabled(),true);
     await page.evaluate(()=>{panel.hass=hass;});
@@ -186,7 +186,7 @@ const path=require("node:path");
     // Populate enough earlier stations to force an actual scroll on return.
     await page.evaluate(()=>{
       for(let i=0;i<24;i++)hass.states["sensor.extra_"+i]={state:"stream",attributes:{station_key:"extra_"+i,station:"Extra "+i,brand_name:"AAA",nl_radio_kind:"stream"}};
-      panel.remove();window.panel=document.createElement("nl-radio-panel-v110");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
+      panel.remove();window.panel=document.createElement("nl-radio-panel-v111");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
     const selectionVisible=()=>panel.evaluate(e=>{const list=e.shadowRoot.querySelector(".station-list"),row=e.shadowRoot.querySelector(".station.selected"),a=list.getBoundingClientRect(),b=row.getBoundingClientRect();return b.top>=a.top-1&&b.bottom<=a.bottom+1;});
     assert.ok(await selectionVisible(),"restored station scrolled into the station list viewport");
@@ -249,8 +249,38 @@ const path=require("node:path");
     assert.equal(await panel.getAttribute("data-holiday"),null);
     await page.clock.setFixedTime(new Date("2026-07-01T10:00:00Z"));
     for(const choice of ["christmas","eve","newyear"]){await holidaySelect.selectOption(choice);assert.equal(await panel.getAttribute("data-holiday"),choice);assert.ok(await panel.evaluate(e=>e.scrollWidth<=390));}
-    await holidaySelect.selectOption("auto");
+    // Holiday effects must never reuse the tricolor pseudo-element or detach the hat.
+    await page.evaluate(()=>{panel._settings.hidden=true;panel._prefs.appearance.holidayMotion=true;});
+    for(const width of [390,1200,1920]){
+      await page.setViewportSize({width,height:900});
+      for(const layout of ["standard","mini","full"]){
+        await page.evaluate(layout=>{panel._mini=layout==="mini";panel._full=layout==="full";panel._applyLayout();},layout);
+        for(const [choice,animation] of [["christmas","nl-holiday-snow"],["eve","nl-holiday-spark"],["newyear","nl-holiday-confetti"]]){
+          // Set each theme directly to exercise layout without repeatedly opening settings.
+          await page.evaluate(choice=>{panel._prefs.appearance.holidayMode=choice;panel._applyAppearance();},choice);
+          const effect=await panel.evaluate(e=>{
+            const root=e.shadowRoot,header=root.querySelector(".bar"),logo=root.querySelector(".bar-brand img"),hat=root.querySelector(".holiday-hat"),layer=root.querySelector(".holiday-particles"),parts=[...layer.children];
+            const h=header.getBoundingClientRect(),l=logo.getBoundingClientRect(),t=hat.getBoundingClientRect(),stripe=getComputedStyle(header,"::after");
+            return {position:getComputedStyle(header).position,stripe:{content:stripe.content,height:stripe.height,left:stripe.left,right:stripe.right,bottom:stripe.bottom,animation:stripe.animationName},clip:getComputedStyle(layer).overflow,pointer:getComputedStyle(layer).pointerEvents,hatVisible:getComputedStyle(hat).display!=="none",hatAnchored:t.top>=h.top-1&&t.bottom>l.top&&t.top<l.top&&t.left<l.right&&t.right>l.left,animations:parts.map(p=>getComputedStyle(p).animationName),delays:new Set(parts.map(p=>getComputedStyle(p).animationDelay)).size,overflow:e.scrollWidth>e.clientWidth+1};
+          });
+          assert.equal(effect.position,"sticky");
+          assert.deepEqual(effect.stripe,{content:'""',height:"3px",left:"0px",right:"0px",bottom:"0px",animation:"none"});
+          assert.equal(effect.clip,"hidden");assert.equal(effect.pointer,"none");
+          assert.equal(effect.hatVisible,choice==="christmas");
+          if(choice==="christmas")assert.ok(effect.hatAnchored,`hat overlaps logo within header on ${width}px/${layout}`);
+          assert.ok(effect.animations.every(a=>a===animation));assert.ok(effect.delays>5);assert.ok(!effect.overflow);
+        }
+      }
+    }
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await panel.locator(".holiday-particle").first().evaluate(e=>getComputedStyle(e).animationName),"none");
+    await page.emulateMedia({reducedMotion:"no-preference"});
+    await page.evaluate(()=>{panel._prefs.appearance.holidayMotion=false;panel._applyAppearance();});
+    assert.equal(await panel.locator(".holiday-particle").first().evaluate(e=>getComputedStyle(e).animationName),"none");
+    await page.evaluate(()=>{panel._prefs.appearance.holidayMode="auto";panel._full=false;panel._mini=false;panel._applyLayout();panel._applyAppearance();});
     assert.equal(await panel.getAttribute("data-holiday"),null);
+    assert.equal(await panel.locator(".holiday-particles").isVisible(),false);
+    await page.setViewportSize({width:390,height:900});
     // Standalone cards don't inherit the tabbed layout.
     await page.evaluate(()=>{const card=document.createElement("nl-radio-history-card");card.setConfig({station:"joe"});card.hass=hass;document.body.append(card);});
     assert.equal(await page.locator("nl-radio-history-card").locator(".detail-pane:visible").count(),1);

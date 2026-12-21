@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+- Fix holiday header decorations: Christmas hat anchored to the logo; separate, clipped snowflakes, sparkling stars and confetti instead of the animated tricolor bar. Preserve the sticky header, mobile layout and motion preferences.
+
+- Publish all future releases with a verified `nl_radio.zip` HACS asset and automatic per-version download counts, stable/prerelease totals and 1/7/30-day changes when snapshots exist. Retain the separate Home Assistant Analytics report; no integration telemetry. Older source-only releases remain unmeasured.
+
 ## 1.1.0
 
 - Stable release combining the published beta 1 and prepared beta 2. No separate beta 2 release.

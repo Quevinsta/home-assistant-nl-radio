@@ -11,12 +11,13 @@
 [![Stabiele release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integratie&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Gemelde installaties](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nl_radio.total&label=Gemelde+installaties&logo=home-assistant&color=41BDF5&cacheSeconds=21600)](https://analytics.home-assistant.io/custom_integrations.json)
+[![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[Nieuw in v1.1.0](#nieuw-in-v110) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
+[Nieuw in v1.1.1](#nieuw-in-v111) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
 
 </div>
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.0). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. RC 1 is in de praktijk goed bevonden door de maker; niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. RC 1 is in de praktijk goed bevonden door de maker; niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
@@ -26,7 +27,9 @@
 
 De teller bovenaan toont gemelde installaties via de vrijwillige Home Assistant Analytics. Alleen deelnemende installaties worden geteld; ontbrekende cijfers betekenen niet nul. NL Radio verzamelt of verstuurt zelf geen telemetrie.
 
-Het [dagelijkse GitHub-rapport per versie](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/usage.yml) toont deze cijfers naast beschikbare downloads van releasebestanden. Updates en herhaalde downloads tellen mee; downloads van automatische broncode-archieven zijn niet beschikbaar via de release-API. De bestaande HACS-installatiemethode blijft ongewijzigd.
+Het [dagelijkse GitHub-rapport per versie](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/usage.yml) toont deze cijfers naast beschikbare downloads van releasebestanden. Updates en herhaalde downloads tellen mee; downloads van automatische broncode-archieven zijn niet beschikbaar via de release-API. Vanaf v1.1.1 gebruiken HACS-releases `nl_radio.zip`, zodat GitHub downloads van dat bestand afzonderlijk telt. Oudere versies zonder ZIP zijn niet meetbaar. De downloadbadge telt alle GitHub-releasebestanden, niet uitsluitend HACS-downloads. De [Download statistics-workflow](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml) toont specifiek ZIP-downloads per versie, stabiel/bèta en wijzigingen over 1, 7 en 30 dagen zodra snapshots bestaan. JSON-snapshots blijven maximaal 90 dagen beschikbaar.
+
+Voor beheerders: publiceer volgende versies via **Publish release with HACS ZIP** op main nadat het manifest is bijgewerkt. De workflow controleert het ZIP-bestand en maakt na publicatie automatisch een downloadrapport. De ZIP-inhoud is getest; praktijkcontrole van installatie en downgrade via HACS volgt. Oudere releases zonder ZIP kunnen een handmatige installatie uit het bronarchief vereisen.
 
 ## Screenshots
 
@@ -73,6 +76,12 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
+## Nieuw in v1.1.1
+
+- Kerstmuts vast aan het logo; losse sneeuwvlokken, fonkelende sterren en confetti zonder bewegende balk.
+- De rood-wit-blauwe lijn blijft stil en de animatie blijft uitschakelbaar.
+- Meetbare HACS-ZIP-downloads met dagelijkse statistieken en historische snapshots; geen integratietelemetrie.
+
 ## Nieuw in v1.1.0
 
 Via **Instellingen → Vormgeving → Feestdagenthema** kies je Automatisch, Normale vormgeving, Kerst, Oudjaar of Nieuwjaar. Je ziet het gekozen thema direct, ook buiten de feestdagen. De keuze blijft bewaard totdat je deze wijzigt; kies Automatisch om de kalender weer te volgen. Persoonlijke kleuren, dag/nachtmodus en de animatie-instelling blijven behouden.
@@ -100,7 +109,7 @@ De eerste stabiele release bundelt 28 bètaversies en RC 1. De functionaliteit v
 - **JSON exporteren/importeren** onder **Instellingen → Radio** bewaart of herstelt persoonlijke voorkeuren, presets, favorieten, kleuren en indeling. Controleer het bestand en klik op Import toepassen. Het bevat speaker-entiteit-ID’s voor presets, maar geen stream-URL’s, inloggegevens of luistergeschiedenis. De actuele speler/zender en integratieconfiguratie blijven behouden. Presets en automatisch volgen blijven browser-lokaal; eigen favorietenvolgorde en zenderkleuren kunnen optioneel synchroniseren.
 - De radiowekker kan optioneel het volume geleidelijk verhogen (zie Blueprints). Wrapped volgt later.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.0) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 
