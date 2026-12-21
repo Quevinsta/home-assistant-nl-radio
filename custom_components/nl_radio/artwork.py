@@ -1,4 +1,4 @@
-"""Non-blocking, bounded enrichment of tracks without native artwork."""
+"""Non-blocking, bounded enrichment of tracks without trusted artwork."""
 from __future__ import annotations
 
 import asyncio
@@ -110,6 +110,17 @@ def release_groups(payload, track):
             group = release.get("release-group")
             if not isinstance(group, dict) or group.get("primary-type") not in {"Album", "Single", "EP"}:
                 continue
+            # A matching recording may occur on an unrelated artist's
+            # compilation. Do not select those release groups.
+            if "Compilation" in (group.get("secondary-types") or []):
+                continue
+            release_credits = release.get("artist-credit")
+            if release_credits is not None:
+                if not isinstance(release_credits, list) or not all(isinstance(c, dict) for c in release_credits):
+                    continue
+                release_artist = "".join(str(c.get("name", "")) + str(c.get("joinphrase", "")) for c in release_credits)
+                if normal(release_artist) != normal(track.artist):
+                    continue
             ident = group.get("id")
             if isinstance(ident, str) and UUID.fullmatch(ident) and ident not in matches:
                 matches.append(ident)
@@ -148,7 +159,11 @@ class ArtworkResolver:
             track = tracks.get(station.id)
             if not track or not track.is_current(now):
                 continue
-            if track.artwork and not self.rejected(track.artwork):
+            # Mediahuis returns opaque cover IDs that can refer to an entirely
+            # different recording (observed: America paired with a CYRIL cover).
+            # Its response offers no corresponding artwork artist/title to verify.
+            # Resolve independently rather than trusting that image.
+            if track.artwork and station.provider != "mediahuis" and not self.rejected(track.artwork):
                 continue
             if track.artwork:
                 track = replace(track, artwork=None)

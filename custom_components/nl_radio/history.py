@@ -11,12 +11,13 @@ DUPLICATE_WINDOW = timedelta(seconds=5)
 
 
 def _artwork(value):
-    """Only keep bounded HTTPS URLs; metadata adapters validate source hosts."""
+    """Restore bounded HTTPS URLs, excluding unverified legacy Mediahuis covers."""
     if not isinstance(value, str) or len(value) > 2048:
         return None
     try:
         u = urlsplit(value)
-        if u.scheme == "https" and u.hostname and not u.username and not u.password:
+        if (u.scheme == "https" and u.hostname and not u.username and not u.password
+                and u.hostname != "cdn-metadata.mediahuisradio.nl"):
             return value
     except ValueError:
         pass

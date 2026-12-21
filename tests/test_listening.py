@@ -48,6 +48,32 @@ class MusicAssistantListeningTest(unittest.TestCase):
         self.assertIsNone(matcher.match(self.ma("a",state="paused")))
         self.assertIsNone(matcher.match(self.player("a","playing",{"media_content_id":"library://radio/23","media_album_name":"Veronica 80s"})))
 
+    def test_veronica_80s_current_and_legacy_station_names(self):
+        for name in ("Veronica 80's", "Radio Veronica 80's Hits", "Veronica De Beste 80s",
+                     "Radio Veronica De Beste 80’s", "Veronica Goud van Oud",
+                     "Radio Veronica Goud van Oud"):
+            with self.subTest(name=name):
+                player = self.ma("a", name=name)
+                self.assertEqual(self.m.matcher.match(player), self.veronica.id)
+                self.m.reconcile([player], 100)
+                from datetime import datetime, timezone
+                row = self.m.active_radio({}, datetime.now(timezone.utc))["a"]
+                self.assertEqual(row["station"], "Veronica 80s")
+                self.assertIsNone(row["title"])  # AWTRIX shows LIVE RADIO until track metadata arrives.
+        self.assertIsNone(self.m.matcher.match(self.ma("a", name="Veronica De Beste 90s")))
+        self.assertIsNone(self.m.matcher.match(self.ma("a", name="Veronica De Beste 80s extra")))
+
+    def test_explicit_radio_url_and_channel(self):
+        player = self.ma("a", uri="https://radio.example/stream", name="Track album",
+                         media_content_type="radio", media_channel="Veronica De Beste 80s")
+        self.assertEqual(self.m.matcher.match(player), self.veronica.id)
+        self.assertEqual(self.m.matcher.match(self.ma("a", name="Track album", media_channel="Veronica Goud van Oud")), self.veronica.id)
+        self.assertIsNone(self.m.matcher.match(self.ma("a", uri="https://radio.example/stream",
+            media_content_type="music", media_channel="Veronica De Beste 80s")))
+        self.assertIsNone(self.m.matcher.match(self.ma("a", uri="library://track/23", media_content_type="radio", media_channel="Veronica 80s")))
+        self.assertIsNone(self.m.matcher.match(self.ma("a", media_channel="Unknown", name="Veronica 80s")))
+        self.assertIsNone(self.m.matcher.match(self.ma("a", state="paused", media_channel="Veronica 80s")))
+
     def test_queue_dedup_independent_sessions_and_same_device(self):
         a=self.ma("a",device="speaker-a",group_members=["b"])
         b=self.ma("b",device="speaker-b")

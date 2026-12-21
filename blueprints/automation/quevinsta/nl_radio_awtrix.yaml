@@ -143,9 +143,10 @@ actions:
           {%- set station = row.station if automatic else (state_attr(source, 'station') or 'NL Radio') -%}
           {%- set custom_label = '' if automatic else station_label | trim -%}
           {%- set heading = custom_label or station -%}
-          {%- if not custom_label and heading | length > 12 and heading[:6] | lower == 'radio ' -%}
+          {%- if not custom_label and heading | length > 12 and heading | lower != 'radio veronica' and heading[:6] | lower == 'radio ' -%}
             {%- set heading = heading[6:] -%}
           {%- endif -%}
+          {%- set heading_scroll = dict(mode='wrap', speed=scroll_speed | int, whenFits='static') if heading | lower == 'radio veronica' else 'static' -%}
           {%- set detail = artist ~ ' - ' ~ title if artist and title else 'LIVE RADIO' -%}
           {%- set heading = heading | upper if uppercase else heading -%}
           {%- set detail = detail | upper if uppercase else detail -%}
@@ -154,7 +155,7 @@ actions:
             {%- set brand_color = row.station_color | default(none) if row else state_attr(source, 'station_color') -%}
             {%- set heading_color = brand_color if use_station_colors and brand_color is sequence and brand_color is not string and brand_color | length == 3 else station_color -%}
             {%- set regions = [
-              dict(id='heading', box=[0, 0, 52, 6], text=heading, font='small', color=heading_color, textCase=text_case, align='center', scroll='static'),
+              dict(id='heading', box=[0, 0, 52, 6], text=heading, font='small', color=heading_color, textCase=text_case, align='center', scroll=heading_scroll),
               dict(id='track', box=[0, 6, 52, 10], text=detail, font=track_font, color=text_color, textCase=text_case, scroll=dict(mode='wrap', speed=scroll_speed | int, whenFits='static'))
             ] -%}
             {{ dict(layout=dict(version=1, regions=regions), lifetimeMs=(lifetime | int) * 1000, lifetimeExpiry='remove') | to_json }}

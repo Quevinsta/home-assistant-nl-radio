@@ -41,7 +41,7 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
 }};
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
-const panel=new(registered.get("nl-radio-panel-v16"))();
+const panel=new(registered.get("nl-radio-panel-v17"))();
 panel.hass=hass;
 const visible=()=>keys.filter(k=>!panel._sections[k].hidden);
 assert.deepEqual(visible(),["hero","controls","schedule"]);
@@ -63,6 +63,30 @@ panel._hero.children[0].listeners.error();
 assert.ok(panel._hero.children[0].className.includes("station-art"),"failed artwork gets fallback styling");
 assert.equal(panel._hero.children[0].src,"/nl_radio/brand-nl-v15.png");
 delete hass.states["sensor.now"].attributes.album_art;
+panel.hass=hass;
+
+// The image and now-playing entities can arrive in either order.
+const current=hass.states["sensor.now"].attributes;
+current.artwork_key="old";
+current.album_art="https://radio.example/old.jpg";
+hass.states["image.cover"]={state:"old-time",attributes:{...station,nl_radio_kind:"album_image",artwork_key:"old",entity_picture:"/api/image_proxy/image.cover?token=abc"}};
+panel.hass=hass;
+assert.match(panel._hero.children[0].src,/image_proxy.*v=old-time-old/);
+current.title="New track";current.artwork_key="new";
+delete current.album_art;
+panel.hass=hass;
+assert.ok(panel._hero.children[0].className.includes("station-art"),"old proxy is hidden during track switch");
+current.album_art="https://radio.example/new.jpg";
+panel.hass=hass;
+assert.equal(panel._hero.children[0].src,current.album_art);
+hass.states["image.cover"].attributes.artwork_key="new";
+panel.hass=hass;
+assert.match(panel._hero.children[0].src,/image_proxy.*v=old-time-new/);
+delete current.artist;
+panel.hass=hass;
+assert.ok(panel._hero.children[0].className.includes("station-art"),"no current track means no cover");
+current.artist="Artist";current.title="A track";
+delete current.artwork_key;delete current.album_art;delete hass.states["image.cover"];
 panel.hass=hass;
 
 // Each HA update must preserve the compact layout, even before fullscreen was used.
@@ -115,14 +139,14 @@ panel._prefs.hidden=[];panel._applyLayout();
 assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"two visible primary cards restore compact layout");
 
 assert.equal(context.window.customCards.length,8);
-// A stale v14 or v15 definition must never prevent v16 registration.
+// A stale earlier definition must never prevent v17 registration.
 const stale = class extends Node {};
-const oldRegistry=new Map([["nl-radio-panel",stale],["nl-radio-panel-v15",stale]]);
+const oldRegistry=new Map([["nl-radio-panel",stale],["nl-radio-panel-v15",stale],["nl-radio-panel-v16",stale]]);
 vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js"),"utf8"),{
   ...context,customElements:{get:name=>oldRegistry.get(name),define:(name,cls)=>oldRegistry.set(name,cls)},window:{...context.window,customCards:[]}
 });
 assert.equal(oldRegistry.get("nl-radio-panel"),stale);
-assert.notEqual(oldRegistry.get("nl-radio-panel-v16"),undefined);
+assert.notEqual(oldRegistry.get("nl-radio-panel-v17"),undefined);
 // Station ranking is shared by the picker, favorites, and card editor.
 const orderedRows=[
   ["radio_538","Radio 538","Radio 538",0],["radio_538_dance_department","538 Dance Department","Radio 538",1],
@@ -132,7 +156,7 @@ const orderedRows=[
   ["npo_radio5","NPO Radio 5","NPO",4],["npo_funx","NPO FunX","NPO",5],["npo_blend","NPO Blend","NPO",6]
 ];
 const orderStates=Object.fromEntries([...orderedRows].reverse().map(([id,name,brand,order])=>["sensor."+id,{state:"https://radio.example/"+id,attributes:{station_key:id,station:name,brand_name:brand,nl_radio_kind:"stream",station_order:order,stream_url:"https://radio.example/"+id}}]));
-const orderedPanel=new(registered.get("nl-radio-panel-v16"))();
+const orderedPanel=new(registered.get("nl-radio-panel-v17"))();
 orderedPanel.hass={...hass,user:{id:"ordering"},states:orderStates};
 const expectedOrder=["npo_radio1","npo_radio2","npo_3fm","npo_klassiek","npo_radio5","npo_funx","npo_blend","radio_538","radio_538_dance_department","radio_538_hitzone"];
 assert.deepEqual(Array.from(orderedPanel._data.stations,s=>s.key),expectedOrder);
@@ -141,8 +165,14 @@ assert.deepEqual(orderedPanel._list.children.filter(n=>n.className.startsWith("s
 // Execute the real collection function used by the legacy Lovelace card and
 // its editor in the isolated test context, without requiring Chromium.
 const cardCode=fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-card.js"),"utf8");
-vm.runInNewContext(cardCode.replace("  class NLRadioCard extends HTMLElement", "  globalThis.testRadioData=radioData;\n  class NLRadioCard extends HTMLElement"),context);
+vm.runInNewContext(cardCode.replace("  class NLRadioCard extends HTMLElement", "  globalThis.testRadioData=radioData;globalThis.testTrackArtwork=trackArtwork;\n  class NLRadioCard extends HTMLElement"),context);
 assert.deepEqual(Array.from(context.testRadioData(orderStates).streams,s=>s.id),expectedOrder);
+
+const oldImage={state:"old",attributes:{artwork_key:"old",entity_picture:"/api/image_proxy/image.cover?token=abc"}};
+assert.equal(context.testTrackArtwork({artist:"America",title:"A Horse With No Name",artwork_key:"new"},oldImage),"");
+assert.equal(context.testTrackArtwork({artist:"America",title:"A Horse With No Name",artwork_key:"new",album_art:"https://radio.example/correct.jpg"},oldImage),"https://radio.example/correct.jpg");
+assert.match(context.testTrackArtwork({artist:"America",title:"A Horse With No Name",artwork_key:"old"},oldImage),/image_proxy/);
+assert.equal(context.testTrackArtwork({artwork_key:"old"},oldImage),"");
 
 (async()=>{
   const shadowRoot={fullscreenElement:null};

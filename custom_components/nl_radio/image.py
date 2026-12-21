@@ -26,7 +26,7 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
     def _refresh(self):
         track = self.current
         url = track.artwork if track else None
-        if self._cover.update(url):
+        if self._cover.update(url, track.artwork_key if track else None):
             self._attr_image_last_updated = datetime.now(timezone.utc)
 
     @property
@@ -36,12 +36,15 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
     @property
     def extra_state_attributes(self):
         return {"nl_radio_kind": "album_image", "station_key": self.station.id,
-                "station": self.station.name}
+                "station": self.station.name, "artwork_key": self._cover.key}
 
     async def async_image(self):
         self._refresh()
         url = self._cover.url
+        generation = self._cover.generation
         result = await self._cover.fetch()
+        if generation != self._cover.generation:
+            return None
         if result is None:
             if url and url == self._cover.url:
                 self.coordinator.artwork.reject_image(url)

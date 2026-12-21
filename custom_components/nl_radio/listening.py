@@ -27,7 +27,11 @@ def stream_identity(value):
 # Explicit, unambiguous alternative station names. No substring matching.
 ALIASES = {
     "veronica_veronica": ("Veronica",),
-    "veronica_dab01": ("Radio Veronica 80s", "Veronica 80's Hits"),
+    "veronica_dab01": (
+        "Radio Veronica 80s", "Veronica 80's Hits", "Radio Veronica 80's Hits",
+        "Veronica De Beste 80s", "Radio Veronica De Beste 80s",
+        "Veronica Goud van Oud", "Radio Veronica Goud van Oud",
+    ),
     "veronica_dab02": ("Radio Veronica Non-Stop",),
     "veronica_web07": ("Radio Veronica Rock Radio",),
     "veronica_web06": ("Radio Veronica Top 3000",),
@@ -100,8 +104,17 @@ class StationMatcher:
         # HA Music Assistant exposes its queue-item URI, not necessarily a URL.
         # Only a radio-specific URI and reliable station label identify a station.
         # A normal track/album with a similar name must never be treated as radio.
-        if not player.is_ma or not isinstance(content, str) or len(content) > 2048 or not RADIO_URI.fullmatch(content):
+        if not player.is_ma or not isinstance(content, str) or not content or len(content) > 2048:
             return None
+        radio_uri = bool(RADIO_URI.fullmatch(content))
+        # Some MA players expose an HTTP source instead of their library URI.
+        # Only accept a non-catalogue URL if MA explicitly identifies radio media.
+        radio_url = (attrs.get("media_content_type") == "radio" and stream_identity(content) is not None)
+        if not (radio_uri or radio_url):
+            return None
+        # A channel field is more specific than the current track's album name.
+        if channel := station_name(attrs.get("media_channel")):
+            return self.names.get(channel)
         album = station_name(attrs.get("media_album_name"))
         if album:
             return self.names.get(album)

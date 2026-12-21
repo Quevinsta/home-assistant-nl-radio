@@ -53,18 +53,25 @@ class CoverImage:
         self.types = types or TYPES
         self.url = None
         self.cached = None
+        self.key = None
+        self.generation = 0
         self.lock = asyncio.Lock()
 
-    def update(self, url):
+    def update(self, url, key=None):
         url = self.validator(url)
-        if url == self.url:
+        if (url, key) == (self.url, self.key):
             return False
         self.url = url
+        self.key = key
+        self.generation += 1
         self.cached = None
         return True
 
     async def fetch(self):
+        generation = self.generation
         async with self.lock:
+            if generation != self.generation:
+                return None
             original = self.url
             if not original:
                 return None
@@ -98,9 +105,9 @@ class CoverImage:
                         data = bytearray()
                         async for part in response.content.iter_chunked(65536):
                             data.extend(part)
-                            if len(data) > MAX_IMAGE_BYTES or self.url != original:
+                            if len(data) > MAX_IMAGE_BYTES or self.generation != generation:
                                 return None
-                        if self.url != original or not data:
+                        if self.generation != generation or not data:
                             return None
                         if infer_ico or kind in ICO_TYPES:
                             if not valid_ico(data):

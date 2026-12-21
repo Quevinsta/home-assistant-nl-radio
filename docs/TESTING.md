@@ -181,3 +181,11 @@ Nog niet volledig getest: echte Home Assistant OS-installatie, langlopende live 
 ### Zendervolgorde (bèta 16)
 
 - 110 reguliere Python-tests en 11 Jinja2-tests geslaagd; de Node-paneltest controleert nu ook de hoofdzender vóór themakanalen, de volledige NPO-volgorde, favorieten en de sorteervolgorde in de losse kaart/editor. De HA-smokefixture is aangepast voor de configuratie- en mediabrowser-volgorde, maar niet uitgevoerd op echte HA Core.
+
+## Voorbereiding v0.1.0-beta.17
+
+- Op 21 december 2026 gaf de publieke Mediahuis-now-playing-bron bij Radio Veronica artiest America, titel A Horse With No Name, en de UUID-hoes `bd3e5c70-925e-467d-8556-d1eb15e7431f.jpg`. De opgehaalde 640×640 afbeelding is visueel gecontroleerd: CYRIL – To The World. De integratie gebruikt voor alle Mediahuis-zenders voortaan een onafhankelijke exacte opname-match; bij geen match is er geen albumhoes en verschijnt het stationslogo. Het werkelijke MusicBrainz-verzoek was vanuit de testomgeving geblokkeerd; de fallback is met gesimuleerde metadata getest, niet met een live gevonden America-hoes.
+- 128 Python-tests (inclusief 13 AWTRIX-Jinja2-rendertests) en de Node-panel/lokale kaartlogica geslaagd. Tests controleren foutieve Mediahuis-hoes, ontbrekende match, ongerelateerde release-artiest, compilaties, oude image-entity bij wisseling, identieke URL voor een andere track, onderbroken downloads, historieherstel en volledige Radio Veronica-kop in beide AWTRIX-modi.
+- De hoofdregel op de TC002 blijft stilstaan als de volledige naam past en scrolt anders. Dit is als MQTT-payload getest; de fysieke TC002 en echte Home Assistant-installatie zijn niet getest. De Chromium-browseruitvoering was niet mogelijk: het executable ontbreekt.
+
+- Veronica 80s: de gemelde Music Assistant-attributen gebruiken Radio Veronica De Beste 80s als albumnaam en een radio-URI met contenttype music. De nieuwe exacte alias koppelt die aan Veronica 80s. Een geschoonde end-to-end fixture controleert de herkenning, blauwe kop, witte tracktekst en LIVE RADIO bij ontbrekende muziekmetadata. Geen persoonlijke entiteit-ID's, apparaat-ID's of tokens opgenomen.

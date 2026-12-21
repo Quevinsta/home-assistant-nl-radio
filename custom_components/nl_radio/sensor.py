@@ -76,6 +76,7 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
             "artist": current.artist if current else None,
             "title": current.title if current else None,
             "album_art": current.artwork if current else None,
+            "artwork_key": current.artwork_key if current else None,
             "station_logo": station_logo(self.station),
             "started_at": current.started_at.isoformat() if current and current.started_at else None,
             "duration": current.duration if current else None,

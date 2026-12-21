@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+import hashlib
 import json
 from urllib.parse import urlsplit
 
@@ -56,6 +57,15 @@ class Track:
     @property
     def label(self) -> str | None:
         return " – ".join(filter(None, (self.artist, self.title)))[:255] or None
+
+    @property
+    def artwork_key(self) -> str | None:
+        """Bind artwork to the same recording and URL in independent entities."""
+        if not (self.artist and self.title and self.artwork):
+            return None
+        identity = (self.artist, self.title, self.recording_id,
+                    self.started_at.isoformat() if self.started_at else None, self.artwork)
+        return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode()).hexdigest()
 
     def is_current(self, now: datetime) -> bool:
         if self.artist and self.title and self.observed_at and self.started_at is None and self.duration is None:

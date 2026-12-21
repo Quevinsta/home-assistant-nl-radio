@@ -22,6 +22,12 @@
     try { if (typeof value === "string" && /^\/nl_radio\/brand(?:-nl)?\.png(?:\?v=\d+\.\d+\.\d+(?:-beta\.\d+)?)?$/.test(value)) return "/nl_radio/brand-nl.png"; if ((typeof value === "string" && /^\/api\/image_proxy\/image\.[a-z0-9_]+(?:\?.*)?$/.test(value))) return value; const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password ? u.href : ""; }
     catch { return ""; }
   };
+  function trackArtwork(attr, imageState) {
+    if (!attr.artist || !attr.title) return "";
+    const imagePath = available(imageState) && attr.artwork_key && attr.artwork_key === imageState.attributes.artwork_key
+      ? artURL(imageState.attributes.entity_picture) : "";
+    return imagePath ? imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state+"-"+attr.artwork_key) : artURL(attr.album_art);
+  }
   function element(tag, cls, value) {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -153,8 +159,7 @@
       this._stationName.textContent=station?.name||tr.chooseStation;
       this._song.textContent=text(attr.title)||tr.noTrack;this._artist.textContent=text(attr.artist);
       const imageState = station && data.images.get(station.id);
-      const imagePath = available(imageState) ? artURL(imageState.attributes.entity_picture) : "";
-      const art=imagePath ? imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state) : artURL(attr.album_art), logo=artURL(station?.logo), image=art||logo;
+      const art=trackArtwork(attr,imageState), logo=artURL(station?.logo), image=art||logo;
       if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.classList.toggle("station-art",!art);this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
       const programme=station&&data.programmes.get(station.id), programmeAttrs=programme&&programme.state!=="unavailable"?programme.attributes:{};
       this._programmeSection.hidden=!programme;

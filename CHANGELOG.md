@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-beta.17 — 2026-12-21
+
+- Independently resolve artwork for all 25 Mediahuis stations by exact recording artist/title instead of trusting unrelated native images. Reject explicitly unrelated release artists and compilation release groups. Use station logos when no trustworthy cover is found. Preserve historical tracks while excluding old unverified Mediahuis artwork.
+- Bind the native album image to the current track identity and invalidate cached downloads on recording changes; prevent stale artwork in the Control Center, fullscreen and Lovelace card. New versioned panel module.
+- AWTRIX NG TC002 retains the full Radio Veronica name in the heading, static when it fits and scrolling only when needed. Both automatic and fixed modes respect the selected case.
+- Fix automatic AWTRIX station recognition when Music Assistant labels Veronica 80s as Radio Veronica De Beste 80s or its previous name. Accept explicit MA radio URLs and exact channel labels without loosening ordinary track recognition.
+
 ## 0.1.0-beta.16 — 2026-12-21
 
 - Consistent main-station-first sorting within station families, explicit NPO channel order, and alphabetic theme/region ordering in the Control Center, cards, configuration and media browser.

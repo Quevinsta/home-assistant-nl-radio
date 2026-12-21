@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v16";
+  const PANEL_TAG="nl-radio-panel-v17";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -291,8 +291,9 @@
     _renderDetails(){
       const s=this._data.stations.find(x=>x.key===this._prefs.station),t=this._t,key=s?.key;
       const a=attrs(this._data.now.get(key)),p=this._data.schedule.get(key)?.state!=="unavailable"?(this._data.schedule.get(key)?.attributes||{}):{},h=attrs(this._data.history.get(key)),c=attrs(this._data.covers.get(key));
-      const imageState=this._data.covers.get(key), imagePath=safeImage(c.entity_picture);
-      const hasArt=Boolean(imagePath||safeImage(a.album_art));const art=(imagePath?imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state):"")||safeImage(a.album_art)||safeImage(s?.logo)||BRAND_IMAGE;
+      const imageState=this._data.covers.get(key), imagePath=a.artist&&a.title&&a.artwork_key&&a.artwork_key===c.artwork_key?safeImage(c.entity_picture):"";
+      const trackArt=a.artist&&a.title?safeImage(a.album_art):"";
+      const hasArt=Boolean(imagePath||trackArt);const art=(imagePath?imagePath+(imagePath.includes("?")?"&":"?")+"v="+encodeURIComponent(imageState.state+"-"+a.artwork_key):"")||trackArt||safeImage(s?.logo)||BRAND_IMAGE;
       const sig=JSON.stringify([s,a.artist,a.title,art,hasArt,p.programme,p.description,p.presenters,p.next_programme,p.next_presenters,this._lang,this._prefs.tracks,this._embed?.kind]);
       if(this._heroSig!==sig){this._heroSig=sig;this._hero.replaceChildren();const info=make("div"),tag=make("div","tag");tag.append(image(s?.logo,"logo",""),make("span","",s?.name||t.noStation));info.append(tag,make("div","muted now-label",t.now),make("div","title",text(a.title)||(s?.metadata===false?t.noMetadata:t.noTrack)),make("div","artist",text(a.artist)));
         if(p.programme){const pr=make("div","program",p.programme);if(p.description)pr.append(make("div","muted",text(p.description)));const presenters=distinctPresenters(p.presenters,p.programme),next=distinctPresenters(p.next_presenters,p.next_programme);if(presenters.length)pr.append(make("div","muted",presenters.join(", ")));if(p.next_programme)pr.append(make("div","muted",t.next+": "+p.next_programme+(next.length?" · "+next.join(", "):"")));info.append(pr);}

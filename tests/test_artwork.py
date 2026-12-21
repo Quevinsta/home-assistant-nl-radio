@@ -42,6 +42,23 @@ class Parse(unittest.TestCase):
         p["recordings"][0]["score"] = 95
         self.assertEqual(a.release_groups(p, replace(TRACK, recording_id=None)), [])
 
+    def test_compilation_and_unrelated_release_artist(self):
+        for release in (
+            {"release-group": {"id": GROUP, "primary-type": "Album", "secondary-types": ["Compilation"]}},
+            {"release-group": {"id": GROUP, "primary-type": "Album"}, "artist-credit": [{"name": "Other Artist"}]},
+        ):
+            p = payload()
+            p["recordings"][0]["releases"] = [release]
+            self.assertEqual(a.release_groups(p, TRACK), [])
+
+    def test_artwork_identity(self):
+        t = replace(TRACK, artwork=URL)
+        self.assertEqual(t.artwork_key, replace(t, observed_at=NOW).artwork_key)
+        self.assertNotEqual(t.artwork_key, replace(t, artist="Other artist").artwork_key)
+        self.assertNotEqual(t.artwork_key, replace(t, title="Other song").artwork_key)
+        self.assertNotEqual(t.artwork_key, replace(t, artwork=URL+"?new=1").artwork_key)
+        self.assertIsNone(replace(t, artwork=None).artwork_key)
+
     def test_history_upgrade(self):
         h = PlaylistHistory([STATION.id])
         self.assertTrue(h.update({STATION.id: TRACK}, NOW))
@@ -68,6 +85,29 @@ class Background(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resolver.enrich({STATION.id: native}, [STATION], asyncio.create_task, NOW)[STATION.id], native)
         new = replace(TRACK, title="Another song", recording_id=None)
         self.assertIsNone(resolver.enrich({STATION.id: new}, [STATION], asyncio.create_task, NOW)[STATION.id].artwork)
+        await resolver.close()
+
+    async def test_mediahuis_incorrect_cover_is_never_used(self):
+        station = next(s for s in STATIONS if s.key == "veronica")
+        wrong = "https://cdn-metadata.mediahuisradio.nl/metadata/covers/bd3e5c70-925e-467d-8556-d1eb15e7431f.jpg"
+        track = api.Track("America", "A Horse With No Name", NOW, 250, wrong)
+        correct = "https://archive.org/download/example/america.jpg"
+        resolver = a.ArtworkResolver(object())
+        resolver.lookup = AsyncMock(return_value=correct)
+        self.assertIsNone(resolver.enrich({station.id: track}, [station], asyncio.create_task, NOW)[station.id].artwork)
+        await resolver.worker
+        self.assertEqual(resolver.enrich({station.id: track}, [station], asyncio.create_task, NOW)[station.id].artwork, correct)
+        resolver.lookup.assert_awaited_once()
+        other = replace(track, artist="CYRIL", title="Another song")
+        resolver.lookup = AsyncMock(return_value=None)
+        self.assertIsNone(resolver.enrich({station.id: other}, [station], asyncio.create_task, NOW)[station.id].artwork)
+        await resolver.worker
+        self.assertIsNone(resolver.enrich({station.id: other}, [station], asyncio.create_task, NOW)[station.id].artwork)
+        # Old saved metadata is preserved, but its unverified image is not.
+        h = PlaylistHistory([station.id], {station.id: [{"artist": track.artist, "title": track.title,
+            "started_at": NOW.isoformat(), "duration": 250, "album_art": wrong}]})
+        self.assertEqual(h.rows(station.id)[0]["title"], track.title)
+        self.assertIsNone(h.rows(station.id)[0]["album_art"])
         await resolver.close()
 
     async def test_rejected_native_gets_fallback(self):

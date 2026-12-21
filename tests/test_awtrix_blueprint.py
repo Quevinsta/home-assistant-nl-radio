@@ -47,13 +47,21 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         self.assertEqual(payload["lifetimeExpiry"], "remove")
         self.assertEqual(payload["layout"]["version"], 1)
         self.assertEqual(payload["layout"]["regions"], [
-            {"id": "heading", "box": [0, 0, 52, 6], "text": "VERONICA",
+            {"id": "heading", "box": [0, 0, 52, 6], "text": "RADIO VERONICA",
              "font": "small", "color": [0, 155, 255], "textCase": "upper",
-             "align": "center", "scroll": "static"},
+             "align": "center", "scroll": {"mode": "wrap", "speed": 80, "whenFits": "static"}},
             {"id": "track", "box": [0, 6, 52, 10], "text": "BOB MARLEY - ONE LOVE",
              "font": "matrix-chunky8x", "color": [255, 255, 255], "textCase": "upper",
              "scroll": {"mode": "wrap", "speed": 80, "whenFits": "static"}},
         ])
+
+    def test_full_veronica_name_respects_case_and_fits(self):
+        _, payload = self.render("awtrix_ng", uppercase=False)
+        heading = payload["layout"]["regions"][0]
+        self.assertEqual(heading["text"], "Radio Veronica")
+        self.assertEqual(heading["scroll"]["whenFits"], "static")
+        _, payload = self.render("awtrix_ng", attrs={"station": "Radio Noordzee", "artist": "Artist", "title": "Song"})
+        self.assertEqual(payload["layout"]["regions"][0]["text"], "NOORDZEE")
 
     def test_legacy_protocol_and_default(self):
         self.assertEqual(self.doc["blueprint"]["input"]["firmware"]["default"], "awtrix3")
@@ -103,7 +111,7 @@ class AWTRIXBlueprintTests(unittest.TestCase):
                 "media_player.kitchen": {"station": "JOE", "artist": "Artist B", "title": "Song B"}}
         attrs = {"nl_radio_kind": "listening", "active_players": rows}
         _, payload = self.render("awtrix_ng", attrs, player=player, station_label="Old label")
-        self.assertEqual(payload["layout"]["regions"][0]["text"], "VERONICA")
+        self.assertEqual(payload["layout"]["regions"][0]["text"], "RADIO VERONICA")
         self.assertEqual(payload["layout"]["regions"][1]["text"], "ARTIST A - SONG A")
         rows[player] = {"station": "NPO Radio 2", "artist": "Artist C", "title": "Song C"}
         _, payload = self.render("awtrix_ng", attrs, player=player)
@@ -112,6 +120,37 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         del rows[player]
         for firmware in ("awtrix_ng", "awtrix3"):
             self.assertEqual(self.render(firmware, attrs, player=player)[1], "")
+
+    def test_actual_veronica_80s_music_assistant_metadata(self):
+        # Sanitized real MA attribute shape reported for this radio channel.
+        from datetime import datetime, timezone
+        from test_api import STATIONS, api
+        from nl_radio_client_test.listening import ListeningMeter, PlayerObservation
+        station = next(s for s in STATIONS if s.id == "veronica_dab01")
+        meter = ListeningMeter([station])
+        player = "media_player.test"
+        observation = PlayerObservation(player, "playing", {
+            "media_content_id": "library://radio/23", "media_content_type": "music",
+            "media_album_name": "Radio Veronica De Beste 80s",
+            "media_title": "Poison", "media_artist": "Alice Cooper",
+            "app_id": "music_assistant", "mass_player_type": "unknown",
+            "active_queue": "test-queue",
+        }, "music_assistant")
+        meter.reconcile([observation], 100)
+        now = datetime.now(timezone.utc)
+        attrs = {"nl_radio_kind": "listening", "active_players": meter.active_radio({
+            station.id: api.Track("Alice Cooper", "Poison", now, 240, None)
+        }, now)}
+        _, payload = self.render("awtrix_ng", attrs, player=player)
+        heading, track = payload["layout"]["regions"]
+        self.assertEqual(heading["text"], "VERONICA 80S")
+        self.assertEqual(heading["color"], [0, 155, 255])
+        self.assertEqual(track["text"], "ALICE COOPER - POISON")
+        self.assertEqual(track["color"], [255, 255, 255])
+        # Without track metadata, still display the station rather than removing the app.
+        attrs["active_players"] = meter.active_radio({}, now)
+        _, payload = self.render("awtrix_ng", attrs, player=player)
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
 
     def test_auto_without_current_track_and_legacy(self):
         player = "media_player.platenkast"

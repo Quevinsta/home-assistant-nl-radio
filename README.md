@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.16"><strong>v0.1.0-beta.16</strong></a> · HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.17"><strong>v0.1.0-beta.17</strong></a> · HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -58,6 +58,8 @@ Open **NL Radio** in de zijbalk na installatie en herstart. Het Control Center b
 | **Afspeelbediening** — kies je mediaspeler, speel af, pauzeer of stop | **Favoriete nummers** — bewaar je favoriete tracks |
 | **Indeling & fullscreen** — pas de weergave aan | **Statistieken & bronstatus** — luistertijd, sessies en beschikbaarheid |
 
+> **Bèta 17:** albumhoezen van Mediahuis worden onafhankelijk gematcht op artiest én titel. Zonder betrouwbare match toont het Control Center het zenderlogo; een oude native afbeelding mag niet bij een nieuw nummer verschijnen.
+
 > **Bèta 16:** één AWTRIX-automatisering volgt een gekozen Music Assistant- of directe radiomediaspeler automatisch. De zenderlijsten zetten hoofdzenders boven hun themakanalen en gebruiken de logische NPO-volgorde.
 
 > **Bèta 15:** de Control Center-frontend gebruikt een nieuw modulepad en componentnaam tegen verouderde cache; fullscreen sluiten en het beeldkader zijn aangepast. De AWTRIX-blueprint ondersteunt NG en 3 afzonderlijk.
@@ -92,7 +94,7 @@ Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY
 - **Indeling:** klik op Indeling in het Control Center om secties te tonen/verbergen en te ordenen; de hoofdkaarten kun je compact of breed instellen. Herstel de standaardindeling met één knop. Fullscreen toont een grote albumhoes, titel, artiest, zender en programma.
 - **Favoriete nummers:** bewaar een nummer via het hartje bij de actuele track of de afspeelgeschiedenis. Maximaal 200 nummers, lokaal per gebruiker/browser, niet automatisch gesynchroniseerd met andere apparaten of de blueprint-invoerlijsten.
 - **Programmagids:** kies de beschikbare dag voor de gekozen zender. Qmusic en JOE vragen maximaal zeven dagen op; andere bronnen kunnen alleen vandaag of een korter bereik aanbieden. Niet-aangeleverde tijdsloten worden niet verzonnen.
-- **Luisterstatistieken:** Home Assistant telt afgespeelde tijd en herkende afspeelsessies per station vanaf bèta 10. Bèta 11 herkent naast directe stream-URL’s ook radio-URI’s van Music Assistant met een herkenbare zendernaam. Een gedeelde Music Assistant-wachtrij telt één keer; afzonderlijke wachtrijen en onafhankelijke spelers worden opgeteld. Herkenbare dubbele entiteiten van hetzelfde apparaat of dezelfde groep worden bij dezelfde zender samengevoegd. Gepauzeerde of onherkenbare bronnen tellen niet mee. De telling is lokaal gedeeld, geen persoonsmeting en geen historische import uit Music Assistant.
+- **Luisterstatistieken:** Home Assistant telt afgespeelde tijd en herkende afspeelsessies per station vanaf bèta 10. Bèta 11 herkent naast directe stream-URL’s ook radio-URI’s van Music Assistant met een herkenbare zendernaam. Bèta 17 herkent ook de actuele en historische namen van Veronica 80s, waaronder Radio Veronica De Beste 80s, en expliciete radio-URL’s en kanaalnamen van Music Assistant. Een gedeelde Music Assistant-wachtrij telt één keer; afzonderlijke wachtrijen en onafhankelijke spelers worden opgeteld. Herkenbare dubbele entiteiten van hetzelfde apparaat of dezelfde groep worden bij dezelfde zender samengevoegd. Gepauzeerde of onherkenbare bronnen tellen niet mee. De telling is lokaal gedeeld, geen persoonsmeting en geen historische import uit Music Assistant.
 - **Slaaptimer:** kies een actieve mediaspeler met een herkenbare media-content-ID en 1–180 minuten. De timer loopt server-side, ook met de browser gesloten. Bij bronwissel, stoppen of offline gaan wordt hij geannuleerd. Herstart/herlaad van HA annuleert timers; timers worden niet persistent hersteld.
 - **Diagnostiek:** uitklapbare bronstatus in Control Center en HA-integratiediagnostiek met actuele metadata-, artwork- en programmastatus, zonder persoonlijke speler-ID’s. Bronstatus is geen stream-/audio-garantie.
 - **Albumhoes:** als ophalen van een bronhoes mislukt, wordt die URL tijdelijk vermeden en wordt een betrouwbare fallback opgezocht; geen verkeerde oude hoes.
@@ -170,7 +172,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.16` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.17` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -194,7 +196,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v16.js?v=0.1.0-beta.16` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v17.js?v=0.1.0-beta.17` als JavaScript-module toe.
 
 </details>
 
@@ -220,7 +222,7 @@ Kopieer de zes bestanden uit `blueprints/automation/quevinsta/` naar dezelfde ma
 <details>
 <summary><strong>Alle zes blueprints en gebruiksinstructies</strong></summary>
 
-- **NL Radio – AWTRIX Now Playing**: kies voor automatische modus de gedeelde sensor **NL Radio luistertijd** en de gewenste mediaspeler (bij Music Assistant bij voorkeur de Music Assistant-entiteit). De zender en het nummer worden automatisch gevolgd; bij pauze, stop, onbekende zender of gewone muziek verdwijnt de radio-app. Als alleen de zender bekend is, blijft deze zichtbaar met LIVE RADIO. Kies voor vaste-zendermodus een Nu op de radio-sensor en laat mediaspeler leeg. Stel vervolgens MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met automatische zenderkleur bovenaan (bijvoorbeeld Veronica blauw, 100% NL oranje, NPO Radio 2 rood) en een instelbare tekstkleur onderaan (standaard wit). Schakel automatische zenderkleuren uit als je bovenaan zelf een kleur wilt kiezen. Themazenders erven doorgaans de kleur van hun hoofdmerk. Het lettertype onderaan is instelbaar. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
+- **NL Radio – AWTRIX Now Playing**: kies voor automatische modus de gedeelde sensor **NL Radio luistertijd** en de gewenste mediaspeler (bij Music Assistant bij voorkeur de Music Assistant-entiteit). De zender en het nummer worden automatisch gevolgd; bij pauze, stop, onbekende zender of gewone muziek verdwijnt de radio-app. Als alleen de zender bekend is, blijft deze zichtbaar met LIVE RADIO. Kies voor vaste-zendermodus een Nu op de radio-sensor en laat mediaspeler leeg. Stel vervolgens MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met automatische zenderkleur bovenaan (bijvoorbeeld Veronica blauw, 100% NL oranje, NPO Radio 2 rood) en een instelbare tekstkleur onderaan (standaard wit). Schakel automatische zenderkleuren uit als je bovenaan zelf een kleur wilt kiezen. Themazenders erven doorgaans de kleur van hun hoofdmerk. Het lettertype onderaan is instelbaar. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten, behalve Radio Veronica. Die naam blijft volledig zichtbaar en scrolt alleen indien nodig. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
 - **NL Radio – DJ or programme notification**: kies een programmasensor, DJ of programmanaam en actie.
 - **NL Radio – Favorite tracks list**: meerdere Nu op de radio-sensoren en een lijst met één artiest – titel per regel.
@@ -293,7 +295,7 @@ Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officië
 <details>
 <summary><strong>Albumhoezen en fallback</strong></summary>
 
-Sinds bèta 8 gebruikt NL Radio eerst de artwork van de zender. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
+NL Radio gebruikt artwork van de zender indien beschikbaar, behalve bij Mediahuis (Radio Veronica, 100% NL, SLAM! en Sublime). Vanaf bèta 17 worden Mediahuis-hoezen onafhankelijk opgezocht op artiest én titel, omdat de bron soms een verkeerde hoes levert; zonder match blijft de albumhoes leeg. Dit kan betekenen dat het zenderlogo vaker of tijdelijk zichtbaar is. Oude ongeverifieerde Mediahuis-hoezen worden bij het herstellen van de geschiedenis niet geladen; nummers blijven behouden. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
 
 </details>
 

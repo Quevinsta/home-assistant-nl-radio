@@ -128,7 +128,7 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL
-                assert f"{CARD_URL}?v=0.1.0-beta.16" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.17" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)
                            if hass.states.get(i).attributes.get("nl_radio_kind")]
@@ -143,6 +143,8 @@ async def main():
                 assert len(logos)==5 and all(hass.states.get(i).attributes.get("entity_picture", "").startswith("/api/image_proxy/") for i in logos)
                 assert len(image_entities)==5
                 assert all(hass.states.get(i).attributes.get("entity_picture", "").startswith("/api/image_proxy/") for i in image_entities)
+                now_keys = {a["station_key"]: a.get("artwork_key") for a in markers if a["nl_radio_kind"]=="now_playing"}
+                assert all(now_keys[hass.states.get(i).attributes["station_key"]] == hass.states.get(i).attributes.get("artwork_key") and hass.states.get(i).attributes.get("artwork_key") for i in image_entities)
                 from homeassistant.components.frontend import DATA_PANELS
                 def async_panel_exists(hass, panel):
                     return panel in hass.data.get(DATA_PANELS,{})
