@@ -128,8 +128,8 @@ async def main():
                 entry=result["result"]
                 from homeassistant.components.frontend import DATA_EXTRA_MODULE_URL
                 from custom_components.nl_radio.dashboard import CARD_URL, SIDEBAR_ICON_URL, SIDEBAR_ICON
-                assert f"{CARD_URL}?v=0.1.0-beta.19" in hass.data[DATA_EXTRA_MODULE_URL].urls
-                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.19" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{CARD_URL}?v=0.1.0-beta.20" in hass.data[DATA_EXTRA_MODULE_URL].urls
+                assert f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.20" in hass.data[DATA_EXTRA_MODULE_URL].urls
                 assert any(resource.canonical == SIDEBAR_ICON_URL for resource in hass.http.app.router.resources())
                 assert any(resource.canonical == CARD_URL for resource in hass.http.app.router.resources())
                 markers = [hass.states.get(i).attributes for i in ids(entry)

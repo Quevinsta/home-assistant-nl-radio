@@ -8,7 +8,8 @@ SIDEBAR_ICON_URL = "/nl_radio/sidebar-icons.js"
 SIDEBAR_ICON = "nlradio:logo"
 CARD_URL = "/nl_radio/nl-radio-card.js"
 PANEL_PATH = "nl-radio-control"
-PANEL_URL = "/nl_radio/nl-radio-panel-v19.js"
+PANEL_URL = "/nl_radio/nl-radio-panel-v20.js"
+LEGACY_V19_PANEL_URL = "/nl_radio/nl-radio-panel-v19.js"
 LEGACY_V18_PANEL_URL = "/nl_radio/nl-radio-panel-v18.js"
 PREVIOUS_PANEL_URL = "/nl_radio/nl-radio-panel-v17.js"
 LEGACY_V16_PANEL_URL = "/nl_radio/nl-radio-panel-v16.js"
@@ -25,6 +26,7 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
         StaticPathConfig(SIDEBAR_ICON_URL, str(path.with_name("sidebar-icons.js")), False),
         StaticPathConfig(CARD_URL, str(path), False),
         StaticPathConfig(PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
+        StaticPathConfig(LEGACY_V19_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(LEGACY_V18_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(PREVIOUS_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
         StaticPathConfig(LEGACY_V16_PANEL_URL, str(path.with_name("nl-radio-panel.js")), False),
@@ -37,9 +39,9 @@ async def async_register_dashboard(hass: HomeAssistant) -> None:
     ])
     if "frontend" in hass.config.components:
         from homeassistant.components.frontend import add_extra_js_url
-        add_extra_js_url(hass, f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.19")
-        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.19")
-        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.19")
+        add_extra_js_url(hass, f"{SIDEBAR_ICON_URL}?v=0.1.0-beta.20")
+        add_extra_js_url(hass, f"{CARD_URL}?v=0.1.0-beta.20")
+        add_extra_js_url(hass, f"{PANEL_URL}?v=0.1.0-beta.20")
     hass.data[REGISTERED] = True
 
 
@@ -57,7 +59,7 @@ async def async_sync_panel(hass, entry):
     if hass.data.get("nl_radio_panel_registered"):
         return
     await panel_custom.async_register_panel(hass, frontend_url_path=PANEL_PATH,
-        webcomponent_name="nl-radio-panel-v19", sidebar_title="NL Radio", sidebar_icon=SIDEBAR_ICON,
-        module_url=f"{PANEL_URL}?v=0.1.0-beta.19", require_admin=False,
-        config={"version": "0.1.0-beta.19"})
+        webcomponent_name="nl-radio-panel-v20", sidebar_title="NL Radio", sidebar_icon=SIDEBAR_ICON,
+        module_url=f"{PANEL_URL}?v=0.1.0-beta.20", require_admin=False,
+        config={"version": "0.1.0-beta.20"})
     hass.data["nl_radio_panel_registered"] = True

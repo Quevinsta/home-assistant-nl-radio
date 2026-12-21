@@ -8,7 +8,7 @@
 
 <p>Live radio, music metadata, programme guides and a dedicated Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.19"><strong>v0.1.0-beta.19</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.20"><strong>v0.1.0-beta.20</strong></a> · Marketplace / HACS · <a href="README.md">Nederlands</a></p>
 
 <p><a href="#installation">Installation</a> · <a href="#radio-control-center">Control Center</a> · <a href="#stations-94">Stations</a> · <a href="#dashboard-card">Cards</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -50,6 +50,10 @@ Target HA Core 2025.12.5 or later; synthetic-data smoke test passed. HA OS hardw
 ## Radio Control Center
 
 Open **NL Radio** using its own sidebar icon after installation and restart. The monochrome icon follows your Home Assistant theme. The compact radio dashboard brings station selection, live track information and playback together.
+
+### Customize appearance
+
+In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (the active Home Assistant light/dark mode, falling back to the device preference). Choose a background tint and two accent colors. The Control Center derives legible colors for the selected mode and applies them in fullscreen too. Preferences are saved per user and browser, not synchronized across devices. **Reset default colors** restores the palette without changing the mode or layout. The separate **Layout** tab retains the existing controls; standalone dashboard cards continue to use the HA theme.
 
 | Live & playback | Programmes & music |
 |---|---|
@@ -145,7 +149,7 @@ media_player: media_player.living_room
 history_limit: 5
 ```
 
-Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.19` as a JavaScript module in Dashboard Resources.
+Station and player are optional; the station ID comes from the `station_key` attribute. With no default station, the first available station is selected; with no default player, choose one on the card. Set `history_limit: 0` to hide the history. No extra entities or polling are introduced. If automatic loading does not work after refreshing, add `/nl_radio/nl-radio-card.js?v=0.1.0-beta.20` as a JavaScript module in Dashboard Resources.
 
 <details>
 <summary><strong>Standalone dashboard cards (8)</strong></summary>
@@ -163,7 +167,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Favorite tracks | `custom:nl-radio-favorites-card` |
 | Playback controls | `custom:nl-radio-playback-card` |
 
-Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v19.js?v=0.1.0-beta.19` as a JavaScript resource.
+Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.20` as a JavaScript resource.
 
 </details>
 
@@ -207,7 +211,7 @@ Beta 9 matches dated schedule titles to verified presenter names for Radio 538, 
 <details>
 <summary><strong>Album artwork</strong></summary>
 
-Since beta 18, native artwork is preferred for all stations, including Mediahuis (Radio Veronica, 100% NL, SLAM! and Sublime). Independent matching is attempted for missing or unreachable covers, confirmed incorrect artist/title/cover combinations, or the same opaque Mediahuis cover assigned to different artists. Different songs by one artist may share an album cover. New source-side errors cannot always be detected because the artwork itself lacks independent artist metadata. Only confirmed incorrect Mediahuis combinations are excluded when restoring history; other covers and track entries are preserved. Recording IDs (ISRC) are used for the official Talpa image server where available. Missing covers are looked up in MusicBrainz and Cover Art Archive using public recording IDs or artist/title only. Results are cached in memory; background lookups may take more than one refresh. The card falls back to a station logo where available, or a radio icon. Missing art is never fabricated.
+Since beta 20, opaque cover URLs from all 25 Mediahuis stations (Radio Veronica, 100% NL, SLAM! and Sublime) are not trusted directly. An independent public Deezer catalog search requires the exact track title and primary artist, then verifies the album artist separately. For collaborations the track details must confirm every credited artist. MusicBrainz and Cover Art Archive remain the fallback with an additional album-credit check. The cover may represent another release by the same artist containing that recording, not necessarily the original release. Old unverified Mediahuis covers are removed on history restoration without deleting track entries. Other providers still prefer native art; Talpa uses ISRC-based artwork when available. Only public musical metadata is sent, with no account or API key. Lookups are bounded and cached in memory; they may take one or more refreshes. If no reliable image is found or the catalogs are unavailable, the station logo is used instead of a potentially incorrect cover.
 
 </details>
 

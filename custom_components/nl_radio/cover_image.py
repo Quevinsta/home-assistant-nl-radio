@@ -5,6 +5,7 @@ from urllib.parse import urlsplit, urljoin
 import aiohttp
 
 from .npo import ART_HOSTS
+from .artwork import DEEZER_COVER_HOSTS, deezer_cover
 
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
 HOSTS = ART_HOSTS | {"cdn-metadata.mediahuisradio.nl", "cdn-radio.dpgmedia.net",
@@ -37,6 +38,8 @@ def safe_image_url(url):
         return None
     try:
         p = urlsplit(url)
+        if p.hostname in DEEZER_COVER_HOSTS:
+            return deezer_cover(url)
         if p.scheme == "https" and not p.username and not p.password and p.port in (None, 443) and (
             p.hostname in HOSTS or (p.hostname and p.hostname.endswith(".archive.org"))
         ):

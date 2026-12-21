@@ -8,7 +8,7 @@
 
 <p>Live radio, nummerinformatie, programmagidsen en een eigen Control Center.</p>
 
-<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.19"><strong>v0.1.0-beta.19</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
+<p><a href="https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v0.1.0-beta.20"><strong>v0.1.0-beta.20</strong></a> · Marketplace / HACS · <a href="README.en.md">English</a></p>
 
 <p><a href="#installatie">Installatie</a> · <a href="#nl-radio-control-center">Control Center</a> · <a href="#zenders-94">Zenders</a> · <a href="#dashboardkaart">Kaarten</a> · <a href="#blueprints">Blueprints</a> · <a href="CHANGELOG.md">Changelog</a></p>
 
@@ -54,6 +54,10 @@ Minimale beoogde HA-versie: 2025.12.5. De Core-smoketest is geslaagd met fictiev
 ## NL Radio Control Center
 
 Open **NL Radio** via het eigen NL Radio-pictogram in de zijbalk na installatie en herstart. Het monochrome pictogram volgt je Home Assistant-thema. Het Control Center brengt je radiozenders, actuele muziek en afspeelbediening samen in één compacte weergave.
+
+### Vormgeving personaliseren
+
+Via **Instellingen → Vormgeving** kies je **Dag**, **Nacht** of **Volg systeem** (volgt de actieve lichte/donkere Home Assistant-weergave, met apparaatmodus als fallback). Kies zelf een achtergrondtint en twee accentkleuren. Het Control Center maakt daarvan leesbare kleuren voor de actieve modus, past ze ook in fullscreen toe en onthoudt de voorkeuren per gebruiker en browser. De kleuren kunnen daardoor iets afwijken van de gekozen tint. Met **Herstel standaardkleuren** keer je terug naar het standaardpalet zonder de modus of indeling te wijzigen. Het tabblad **Indeling** bevat de bestaande layout-opties; losse dashboardkaarten blijven het HA-thema volgen.
 
 | Live & afspelen | Programma’s & muziek |
 |---|---|
@@ -178,7 +182,7 @@ history_limit: 5
 
 Pas de station-ID (zie het attribuut `station_key` op de sensoren) en mediaspeler aan. Beide zijn optioneel. Zonder standaardzender kiest de kaart de eerste beschikbare zender; zonder standaardmediaspeler kies je deze op de kaart. Zet `history_limit: 0` om de playlist te verbergen. De kaart gebruikt de bestaande sensoren, ook nadat ze zijn hernoemd; de kaart zelf voegt geen entiteiten of extra polling toe.
 
-Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.19` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
+Als de kaart na vernieuwen niet verschijnt, kan een beheerder bij **Instellingen → Dashboards → Bronnen** (geavanceerde modus) handmatig de JavaScript-module `/nl_radio/nl-radio-card.js?v=0.1.0-beta.20` toevoegen. Voeg de bron alleen handmatig toe als automatisch laden niet werkt.
 
 <details>
 <summary><strong>Losse dashboardkaarten (8)</strong></summary>
@@ -202,7 +206,7 @@ media_player: media_player.woonkamer
 | Favoriete nummers | `custom:nl-radio-favorites-card` |
 | Afspeelbediening | `custom:nl-radio-playback-card` |
 
-De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v19.js?v=0.1.0-beta.19` als JavaScript-module toe.
+De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v20.js?v=0.1.0-beta.20` als JavaScript-module toe.
 
 </details>
 
@@ -301,7 +305,7 @@ Sinds bèta 9 koppelen Radio 538, Radio 10 en Radio Noordzee de actuele officië
 <details>
 <summary><strong>Albumhoezen en fallback</strong></summary>
 
-Vanaf bèta 18 gebruikt NL Radio weer direct de artwork van alle zenders, inclusief Mediahuis (Radio Veronica, 100% NL, SLAM! en Sublime). Alleen bij een ontbrekende of onbereikbare afbeelding, een bekende foutieve combinatie van artiest, titel en hoes, of hergebruik van dezelfde Mediahuis-hoes bij verschillende artiesten wordt een onafhankelijke match gezocht. Verschillende nummers van dezelfde artiest mogen dezelfde hoes gebruiken. Omdat de bron geen afzonderlijke artiestgegevens bij de afbeelding levert, kunnen nieuwe fouten van de bron niet altijd worden herkend. Bij het herstellen van de geschiedenis worden alleen bekende foutieve Mediahuis-combinaties geweerd; overige hoezen en nummers blijven behouden. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt om de officiële Talpa-hoes te vinden. Bij ontbrekende hoes zoekt de integratie op opnamecode of artiest en titel via MusicBrainz en Cover Art Archive. Alleen openbare muziekinformatie gaat naar deze diensten. Er worden geen accountgegevens gedeeld. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de achtergrondzoekopdracht kan één of meer verversingen duren. De kaart toont bij ontbrekende artwork het beschikbare zenderlogo of anders een radio-icoon. Het logo wordt nooit als albumhoes opgeslagen. Niet elk nummer heeft een betrouwbare hoes.
+Vanaf bèta 20 worden de ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zenders (Radio Veronica, 100% NL, SLAM! en Sublime) niet meer rechtstreeks vertrouwd. De integratie zoekt eerst via de openbare Deezer-catalogus naar artiest én titel en controleert afzonderlijk de albumartiest. Een coverversie van een andere artiest wordt niet geaccepteerd. Bij samenwerkingen moeten alle opgegeven artiesten via de trackdetails zijn bevestigd. Bij geen betrouwbare match volgt MusicBrainz en Cover Art Archive met extra controle op de albumartiest. De afbeelding kan van een ander album van dezelfde artiest komen waarop het nummer staat; een originele eerste uitgave is niet gegarandeerd. Oude ongeverifieerde Mediahuis-hoezen worden bij het herstellen van de geschiedenis verwijderd; de nummers blijven behouden. Voor andere zenders blijft native artwork de eerste keuze. Voor 538, Radio 10, Sky Radio en Radio Noordzee wordt waar mogelijk de ISRC-opnamecode gebruikt. Alleen openbare muziekinformatie gaat naar deze diensten, zonder account of API-sleutel. Zoekresultaten worden tijdelijk lokaal in het geheugen bewaard; de begrensde achtergrondzoekopdracht kan één of meer verversingen duren. Bij bronuitval of geen betrouwbare match verschijnt het zenderlogo in plaats van een mogelijk verkeerde hoes.
 
 </details>
 

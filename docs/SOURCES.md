@@ -95,3 +95,7 @@ De officiële website https://www.100p.nl/ toont vijf afzonderlijke 1200×1200-z
 ## Zenderlogo’s (bèta 14)
 
 Zie [de volledige logo-audit](LOGOS.md) voor de gecontroleerde pixelafmetingen en bronbeperkingen.
+
+## Onafhankelijke albumhoezen (bèta 20)
+
+Voor Mediahuis: publieke Deezer-zoekinterface `https://api.deezer.com/search/track` en albumdetails `https://api.deezer.com/album/{id}`, voor samenwerkingen ook `https://api.deezer.com/track/{id}`; uitsluitend openbare artiest/titel als zoekterm. Alleen exacte primaire artiest en titel, daarna afzonderlijk bevestigde albumartiest; afbeeldingen uitsluitend via de toegestane HTTPS-cover-CDN. De zoekresultaten voor Stevie Wonder – What Christmas Means To Me bevatten eerst John Legend, daarna Stevie Wonder; de verzamelplaat van diverse artiesten wordt geweerd. De geverifieerde cover is van The Complete Stevie Wonder. Fallback via MusicBrainz opnamezoekopdracht, release-group-artiestcontrole en Cover Art Archive. Geen sleutel, account of persoonlijke afspeeldata; beschikbaarheid en gebruik blijven afhankelijk van de catalogusvoorwaarden.

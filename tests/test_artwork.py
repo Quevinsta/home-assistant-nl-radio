@@ -24,7 +24,31 @@ def payload():
             "releases": [{"release-group": {"id": GROUP, "primary-type": "Album"}}]}]}
 
 
+VERIFIED = "https://cdn-images.dzcdn.net/images/cover/" + "a"*32 + "/1000x1000-000000-80-0-0.jpg"
+
+def deezer_search():
+    return {"data": [
+        {"title": "What Christmas Means to Me (feat. Stevie Wonder)", "artist": {"name": "John Legend"}, "album": {"id": 1}},
+        {"title": "What Christmas Means To Me", "artist": {"name": "Stevie Wonder"}, "album": {"id": 2}},
+        {"title": "What Christmas Means To Me", "artist": {"name": "Stevie Wonder"}, "album": {"id": 3}},
+        {"title": "What Christmas Means To Me (Remix)", "artist": {"name": "Stevie Wonder"}, "album": {"id": 4}},
+    ]}
+
+def deezer_album(ident, artist, cover=VERIFIED):
+    return {"id": ident, "artist": {"name": artist}, "cover_xl": cover}
+
+
 class Parse(unittest.TestCase):
+    def test_deezer_exact_title_and_primary_album_artist(self):
+        track = api.Track("Stevie Wonder", "What Christmas Means To Me", NOW, 145, None)
+        self.assertEqual(a.deezer_candidates(deezer_search(), track), [2, 3])
+        self.assertIsNone(a.deezer_album_cover(deezer_album(2, "Various Artists"), track, 2))
+        self.assertIsNone(a.deezer_album_cover(deezer_album(3, "John Legend"), track, 3))
+        self.assertIsNone(a.deezer_album_cover(deezer_album(3, "Stevie Wonder", "https://attacker.example/a.jpg"), track, 3))
+        self.assertEqual(a.deezer_album_cover(deezer_album(3, "Stevie Wonder"), track, 3), VERIFIED)
+        from nl_radio_client_test.cover_image import safe_image_url
+        self.assertEqual(safe_image_url(VERIFIED), VERIFIED)
+
     def test_isrc(self):
         for value in (None, "ABC", "../path", "USAT2260000?", "USAT226000099"):
             self.assertIsNone(a.isrc(value))
@@ -99,9 +123,9 @@ class Background(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(resolver.enrich({station.id: track}, [station], asyncio.create_task, NOW)[station.id].artwork, correct)
         resolver.lookup.assert_awaited_once()
         other = replace(track, artist="CYRIL", title="Another song")
-        # A known incorrect association does not blacklist the correct artist.
-        self.assertEqual(resolver.enrich({station.id: other}, [station], asyncio.create_task, NOW)[station.id].artwork, wrong)
-        self.assertTrue(a.known_bad_mediahuis_cover("AMERICA", track.title, wrong+"?v=1"))
+        # Even a plausible opaque URL is not accepted without independent proof.
+        self.assertIsNone(resolver.enrich({station.id: other}, [station], asyncio.create_task, NOW)[station.id].artwork)
+        await resolver.worker
         # Old saved metadata is preserved, but its confirmed incorrect image is not.
         h = PlaylistHistory([station.id], {station.id: [{"artist": track.artist, "title": track.title,
             "started_at": NOW.isoformat(), "duration": 250, "album_art": wrong}]})
@@ -109,61 +133,71 @@ class Background(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(h.rows(station.id)[0]["album_art"])
         h = PlaylistHistory([station.id], {station.id: [{"artist": other.artist, "title": other.title,
             "started_at": NOW.isoformat(), "duration": 250, "album_art": wrong}]})
-        self.assertEqual(h.rows(station.id)[0]["album_art"], wrong)
+        self.assertIsNone(h.rows(station.id)[0]["album_art"])
         await resolver.close()
 
-    async def test_mediahuis_native_art_immediate_for_all_brands(self):
+    async def test_all_mediahuis_native_art_requires_independent_match(self):
         stations = [s for s in STATIONS if s.provider == "mediahuis"]
         resolver = a.ArtworkResolver(object())
-        resolver.lookup = AsyncMock(return_value=None)
+        resolver.lookup = AsyncMock(return_value=VERIFIED)
         tracks = {s.id: api.Track("Artist", "Song", NOW, 240,
             f"https://cdn-metadata.mediahuisradio.nl/metadata/covers/{i}.jpg")
             for i, s in enumerate(stations)}
         self.assertEqual(len(stations), 25)
-        self.assertEqual(resolver.enrich(tracks, stations, asyncio.create_task, NOW), tracks)
-        self.assertIsNone(resolver.worker)
-        resolver.lookup.assert_not_awaited()
-
-    async def test_mediahuis_same_artist_album_reuse_and_conflict(self):
-        s1, s2 = [s for s in STATIONS if s.provider == "mediahuis"][:2]
-        native = "https://cdn-metadata.mediahuisradio.nl/metadata/covers/shared.jpg"
-        first = api.Track("Artist One", "Song One", NOW, 240, native)
-        second = replace(first, artist="ARTIST ONE", title="Song Two")
-        resolver = a.ArtworkResolver(object())
-        resolver.lookup = AsyncMock(return_value=None)
-        tracks = {s1.id: first, s2.id: second}
-        self.assertEqual(resolver.enrich(tracks, [s1, s2], asyncio.create_task, NOW), tracks)
-        self.assertIsNone(resolver.worker)
-        # A different artist on the exact same opaque image is suspicious,
-        # even if the broadcaster uses a different query string.
-        second = replace(second, artist="Artist Two", artwork=native+"?v=2")
-        tracks[s2.id] = second
-        result = resolver.enrich(tracks, [s2, s1], asyncio.create_task, NOW)
+        result = resolver.enrich(tracks, stations, asyncio.create_task, NOW)
         self.assertTrue(all(t.artwork is None for t in result.values()))
         await resolver.worker
-        self.assertIsNone(resolver.enrich(tracks, [s1, s2], asyncio.create_task, NOW)[s2.id].artwork)
-        self.assertEqual(resolver.lookup.await_count, 2)
-        # A replacement native cover is available immediately, even after a
-        # cached negative result for the same recording.
-        fixed = replace(second, artwork=native.replace("shared", "fixed"))
-        self.assertEqual(resolver.enrich({s2.id: fixed}, [s2], asyncio.create_task, NOW)[s2.id], fixed)
+        result = resolver.enrich(tracks, stations, asyncio.create_task, NOW)
+        self.assertTrue(all(t.artwork == VERIFIED for t in result.values()))
+        resolver.lookup.assert_awaited_once()  # Shared track, not 25 lookups.
         await resolver.close()
 
-    async def test_mediahuis_missing_rejected_cover_and_external_failure(self):
+    async def test_mediahuis_unique_wrong_cover_never_leaks(self):
         station = next(s for s in STATIONS if s.key == "veronica")
-        native = "https://cdn-metadata.mediahuisradio.nl/metadata/covers/available.jpg"
-        track = api.Track("Artist", "Song", NOW, 240, native)
+        wrong = "https://cdn-metadata.mediahuisradio.nl/metadata/covers/unique-incorrect.jpg"
+        track = api.Track("Stevie Wonder", "What Christmas Means To Me", NOW, 145, wrong)
         resolver = a.ArtworkResolver(object())
-        resolver.lookup = AsyncMock(side_effect=ValueError("MusicBrainz unavailable"))
-        resolver.reject_image(native)
+        resolver.lookup = AsyncMock(side_effect=ValueError("both catalogs unavailable"))
         self.assertIsNone(resolver.enrich({station.id: track}, [station], asyncio.create_task, NOW)[station.id].artwork)
         await resolver.worker
-        replacement = replace(track, artwork=native.replace("available", "replacement"))
-        self.assertEqual(resolver.enrich({station.id: replacement}, [station], asyncio.create_task, NOW)[station.id], replacement)
-        missing = replace(track, title="Another song", artwork=None)
-        self.assertIsNone(resolver.enrich({station.id: missing}, [station], asyncio.create_task, NOW)[station.id].artwork)
-        await resolver.worker
+        self.assertIsNone(resolver.enrich({station.id: track}, [station], asyncio.create_task, NOW)[station.id].artwork)
+        # New native URL cannot bypass a cached negative search.
+        other = replace(track, artwork=wrong+"?retry=1")
+        self.assertIsNone(resolver.enrich({station.id: other}, [station], asyncio.create_task, NOW)[station.id].artwork)
         await resolver.close()
+
+    async def test_deezer_stevie_wonder_end_to_end(self):
+        track = api.Track("Stevie Wonder", "What Christmas Means To Me", NOW, 145, None)
+        station = next(s for s in STATIONS if s.key == "veronica")
+        resolver = a.ArtworkResolver(object())
+        resolver._deezer_json = AsyncMock(side_effect=[
+            deezer_search(), deezer_album(2, "Various Artists"), deezer_album(3, "Stevie Wonder")
+        ])
+        self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
+        self.assertEqual([call.args[0] for call in resolver._deezer_json.await_args_list],
+                         ["/search/track", "/album/2", "/album/3"])
+
+    async def test_deezer_joint_artist_requires_all_credits(self):
+        track = api.Track("Nathan Dawe & Bebe Rexha", "Heart Still Beating", NOW, 145, None)
+        station = next(s for s in STATIONS if s.key == "veronica")
+        search = {"data": [{"id": 99, "title": track.title, "artist": {"name": "Nathan Dawe"}, "album": {"id": 12}}]}
+        detail = {"id": 99, "title": track.title, "artist": {"name": "Nathan Dawe"}, "album": {"id": 12},
+                  "contributors": [{"name": "Nathan Dawe", "role": "Main"}, {"name": "Bebe Rexha", "role": "Main"}]}
+        self.assertIsNone(a.deezer_joint_album({**detail, "contributors": detail["contributors"][:1]}, track, 99))
+        self.assertIsNone(a.deezer_joint_album(detail, replace(track, artist="Nathan Dawe & Other Artist"), 99))
+        resolver = a.ArtworkResolver(object())
+        resolver._deezer_json = AsyncMock(side_effect=[search, detail, deezer_album(12, "Nathan Dawe")])
+        self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
+        self.assertEqual([x.args[0] for x in resolver._deezer_json.await_args_list],
+                         ["/search/track", "/track/99", "/album/12"])
+
+    async def test_mediahuis_musicbrainz_fallback_requires_album_credit(self):
+        station = next(s for s in STATIONS if s.key == "veronica")
+        resolver = a.ArtworkResolver(object())
+        resolver._deezer_lookup = AsyncMock(side_effect=ValueError("catalog offline"))
+        resolver._musicbrainz_json = AsyncMock(side_effect=[payload(), {"artist-credit": [{"name": "Other Artist"}]}])
+        self.assertIsNone(await resolver.lookup(a.key_for(station, TRACK), TRACK))
+        self.assertEqual(resolver._musicbrainz_json.await_count, 2)
 
     async def test_rejected_native_gets_fallback(self):
         resolver = a.ArtworkResolver(object())

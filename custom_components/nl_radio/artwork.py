@@ -11,12 +11,16 @@ import time
 import unicodedata
 from urllib.parse import urlsplit
 
+from .const import station_order
+
 import aiohttp
 
 TALPA_BRANDS = frozenset({"538", "radio10", "sky", "noordzee"})
 TALPA_ART = "https://img.talparad.io/tracks/"
 MB = "https://musicbrainz.org/ws/2/recording"
 CAA = "https://coverartarchive.org/release-group/"
+DEEZER = "https://api.deezer.com"
+DEEZER_COVER_HOSTS = frozenset({"cdn-images.dzcdn.net", "e-cdns-images.dzcdn.net"})
 UA = "NLRadio/0.1.0 (https://github.com/Quevinsta/home-assistant-nl-radio)"
 ISRC = re.compile(r"[A-Z]{2}[A-Z0-9]{3}[0-9]{7}\Z")
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\Z")
@@ -61,6 +65,9 @@ RETRY_TTL = 120
 _mb_lock = asyncio.Lock()
 _mb_next = 0.0
 _mb_cooldown = 0.0
+_dz_lock = asyncio.Lock()
+_dz_next = 0.0
+_dz_cooldown = 0.0
 
 
 def isrc(value):
@@ -69,14 +76,6 @@ def isrc(value):
 
 def normal(value):
     return " ".join(unicodedata.normalize("NFKC", value or "").casefold().split())
-
-
-# Confirmed source-side mismatches. Match the exact recording and cover path,
-# not the whole artist or URL: a different track can legitimately use that cover.
-KNOWN_BAD_MEDIAHUIS = frozenset({
-    ("america", "a horse with no name",
-     "/metadata/covers/bd3e5c70-925e-467d-8556-d1eb15e7431f.jpg"),
-})
 
 
 def mediahuis_cover_path(url):
@@ -92,20 +91,16 @@ def mediahuis_cover_path(url):
     return None
 
 
-def known_bad_mediahuis_cover(artist, title, url):
-    return (normal(artist), normal(title), mediahuis_cover_path(url)) in KNOWN_BAD_MEDIAHUIS
-
-
 def query_escape(value):
     return re.sub(r'([+\-!(){}\[\]^"~*?:\\/|&])', r"\\\1", value)
 
 
 def key_for(station, track):
-    return (station.brand if station.brand in TALPA_BRANDS else "", isrc(track.recording_id),
+    return ("mediahuis" if station.provider == "mediahuis" else station.brand if station.brand in TALPA_BRANDS else "", isrc(track.recording_id),
             normal(track.artist), normal(track.title))
 
 
-def release_groups(payload, track):
+def release_groups(payload, track, *, verified_album=False):
     """Only high-confidence matches, exact title + artist, or verified ISRC."""
     if not isinstance(payload, dict) or not isinstance(payload.get("recordings"), list):
         return []
@@ -124,7 +119,7 @@ def release_groups(payload, track):
             codes = row.get("isrcs", [])
             if not isinstance(codes, list) or code not in codes:
                 continue
-        elif row.get("score") != 100:
+        elif not verified_album and row.get("score") != 100:
             continue
         releases = row.get("releases", [])
         if not isinstance(releases, list):
@@ -153,15 +148,107 @@ def release_groups(payload, track):
     return matches[:2]
 
 
+def deezer_cover(url):
+    """Only direct HTTPS album images from the catalog's known CDN."""
+    if not isinstance(url, str) or len(url) > 1024:
+        return None
+    try:
+        p = urlsplit(url)
+        if (p.scheme == "https" and p.hostname in DEEZER_COVER_HOSTS
+                and not p.username and not p.password and p.port in (None, 443)
+                and re.fullmatch(r"/images/cover/(?!0{32}/)[a-f0-9]{32}/(?:500x500|1000x1000)-[0-9-]+\.jpg", p.path)
+                and not p.query and not p.fragment):
+            return url
+    except ValueError:
+        pass
+    return None
+
+
+def deezer_candidates(payload, track):
+    """Search rank is not proof: require an exact primary artist and title."""
+    rows = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(rows, list):
+        return []
+    albums = []
+    for row in rows[:20]:
+        if not isinstance(row, dict) or not isinstance(row.get("artist"), dict) or not isinstance(row.get("album"), dict):
+            continue
+        artist, album = row["artist"], row["album"]
+        if not isinstance(row.get("title"), str) or not isinstance(artist.get("name"), str):
+            continue
+        if normal(row["title"]) != normal(track.title) or normal(artist["name"]) != normal(track.artist):
+            continue
+        code = isrc(track.recording_id)
+        if code and isrc(row.get("isrc")) != code:
+            continue
+        ident = album.get("id")
+        if type(ident) is int and ident > 0 and ident not in albums:
+            albums.append(ident)
+    return albums[:4]
+
+
+def credit_parts(artist):
+    return {normal(part) for part in re.split(
+        r"\s+(?:&|and|feat\.?|ft\.?|with|x|vs\.?)\s+|,\s*", artist or "", flags=re.I) if normal(part)}
+
+
+def deezer_collaborations(payload, track):
+    """Only consider a partial primary credit for an explicitly joint track."""
+    parts = credit_parts(track.artist)
+    rows = payload.get("data") if isinstance(payload, dict) else None
+    if len(parts) < 2 or not isinstance(rows, list):
+        return []
+    matches = []
+    for row in rows[:20]:
+        if not isinstance(row, dict) or not isinstance(row.get("artist"), dict):
+            continue
+        name, title = row["artist"].get("name"), row.get("title")
+        ident = row.get("id")
+        if (isinstance(name, str) and normal(name) in parts and isinstance(title, str)
+                and normal(title) == normal(track.title) and type(ident) is int and ident > 0):
+            if isrc(track.recording_id) and isrc(row.get("isrc")) != isrc(track.recording_id):
+                continue
+            if ident not in matches:
+                matches.append(ident)
+    return matches[:2]
+
+
+def deezer_joint_album(payload, track, track_id):
+    """Detail endpoint must confirm *all* requested artists, not just one."""
+    if not isinstance(payload, dict) or payload.get("id") != track_id:
+        return None
+    title, artist, album = payload.get("title"), payload.get("artist"), payload.get("album")
+    if not isinstance(title, str) or normal(title) != normal(track.title) or not isinstance(artist, dict) or not isinstance(album, dict):
+        return None
+    if isrc(track.recording_id) and isrc(payload.get("isrc")) != isrc(track.recording_id):
+        return None
+    name, ident, contributors = artist.get("name"), album.get("id"), payload.get("contributors")
+    if not isinstance(name, str) or type(ident) is not int or ident <= 0 or not isinstance(contributors, list):
+        return None
+    parts = credit_parts(track.artist)
+    actual = {normal(c["name"]) for c in contributors if isinstance(c, dict)
+              and isinstance(c.get("name"), str) and c.get("role") in {"Main", "Featured"}}
+    if len(parts) < 2 or normal(name) not in parts or parts != actual:
+        return None
+    return ident, name
+
+
+def deezer_album_cover(payload, track, album_id, verified_primary=None):
+    """Reject compilations by unrelated artists, even for an exact recording."""
+    if (not isinstance(payload, dict) or payload.get("id") != album_id
+            or not isinstance(payload.get("artist"), dict)
+            or not isinstance(payload["artist"].get("name"), str)
+            or normal(payload["artist"]["name"]) not in {normal(track.artist), normal(verified_primary or track.artist)}):
+        return None
+    return deezer_cover(payload.get("cover_xl")) or deezer_cover(payload.get("cover_big"))
+
+
 class ArtworkResolver:
     def __init__(self, session):
         self.session = session
         self.cache = OrderedDict()
         self.pending = {}
         self.failed_urls = OrderedDict()
-        # Bounded map of CDN image paths to observed artists (None = collision).
-        # One album can cover multiple songs by the same artist.
-        self.mediahuis_artists = OrderedDict()
         self.worker = None
 
     def reject_image(self, url):
@@ -176,30 +263,6 @@ class ArtworkResolver:
     def rejected(self, url):
         return bool(url and self.failed_urls.get(url, 0) > time.monotonic())
 
-    def _observe_mediahuis(self, tracks, stations, now):
-        """Detect a reused opaque cover across different artists before rendering."""
-        for station in stations:
-            track = tracks.get(station.id)
-            if (station.provider != "mediahuis" or not track or not track.is_current(now)
-                    or known_bad_mediahuis_cover(track.artist, track.title, track.artwork)):
-                continue
-            path = mediahuis_cover_path(track.artwork)
-            if not path:
-                continue
-            artist = normal(track.artist)
-            if path not in self.mediahuis_artists:
-                self.mediahuis_artists[path] = artist
-            elif self.mediahuis_artists[path] != artist:
-                self.mediahuis_artists[path] = None
-            self.mediahuis_artists.move_to_end(path)
-            while len(self.mediahuis_artists) > CACHE_LIMIT:
-                self.mediahuis_artists.popitem(last=False)
-
-    def _suspect_mediahuis(self, track):
-        path = mediahuis_cover_path(track.artwork)
-        return (known_bad_mediahuis_cover(track.artist, track.title, track.artwork)
-                or (path in self.mediahuis_artists and self.mediahuis_artists[path] is None))
-
     def enrich(self, tracks, stations, schedule, now=None):
         """Return promptly; await no HTTP during metadata refresh."""
         if self.session is None:
@@ -207,16 +270,14 @@ class ArtworkResolver:
         now = now or datetime.now(timezone.utc)
         self.pending = {}
         result = dict(tracks)
-        stations = tuple(stations)
-        self._observe_mediahuis(tracks, stations, now)
+        stations = sorted(stations, key=station_order)
         for station in stations:
             track = tracks.get(station.id)
             if not track or not track.is_current(now):
                 continue
-            # Native artwork is preferred; only an observed conflict or a
-            # confirmed bad association warrants independent lookup.
-            suspect = station.provider == "mediahuis" and self._suspect_mediahuis(track)
-            if track.artwork and not suspect and not self.rejected(track.artwork):
+            # Mediahuis returns opaque image IDs without album/artist credits.
+            # Never display these as verified covers, even when the URL is unique.
+            if track.artwork and station.provider != "mediahuis" and not self.rejected(track.artwork):
                 continue
             if track.artwork:
                 track = replace(track, artwork=None)
@@ -268,25 +329,72 @@ class ArtworkResolver:
                 return response.content_type in {"image/jpeg", "image/png", "image/webp"}
             raise ValueError(f"Image source HTTP {response.status}")
 
-    async def lookup(self, key, track):
-        brand, code, _, _ = key
-        if brand and code:
-            url = TALPA_ART + code + ".jpg"
-            try:
-                if not self.rejected(url) and await self.image_exists(url):
+    async def _deezer_json(self, path, params=None):
+        global _dz_next, _dz_cooldown
+        async with _dz_lock:
+            if time.monotonic() < _dz_cooldown:
+                raise ValueError("Deezer cooling down")
+            await asyncio.sleep(max(0, _dz_next - time.monotonic()))
+            _dz_next = time.monotonic() + 0.6
+            async with self.session.get(DEEZER + path, params=params,
+                                        headers={"User-Agent": UA}, allow_redirects=False,
+                                        timeout=aiohttp.ClientTimeout(total=6)) as response:
+                if response.status in (403, 429, 503):
+                    _dz_cooldown = time.monotonic() + 60
+                if response.status != 200 or response.content_type != "application/json":
+                    raise ValueError("Deezer unavailable")
+                data = bytearray()
+                async for part in response.content.iter_chunked(8192):
+                    data.extend(part)
+                    if len(data) > 524288:
+                        raise ValueError("Deezer response too large")
+                payload = json.loads(data)
+                if isinstance(payload, dict) and payload.get("error"):
+                    _dz_cooldown = time.monotonic() + 60
+                    raise ValueError("Deezer catalog error")
+                return payload
+
+    async def _deezer_lookup(self, track):
+        # Exact identity checks are independent of search syntax. The free-text
+        # search has better recall for some catalog entries than field search.
+        artist = track.artist.replace('"', ' ')
+        title = track.title.replace('"', ' ')
+        tried_albums, tried_tracks = set(), set()
+        for query in (f"{artist} {title}", f'artist:"{artist}" track:"{title}"'):
+            payload = await self._deezer_json("/search/track", {"q": query, "limit": 20})
+            for ident in deezer_candidates(payload, track):
+                if ident in tried_albums or len(tried_albums) >= 4:
+                    continue
+                tried_albums.add(ident)
+                album = await self._deezer_json(f"/album/{ident}")
+                url = deezer_album_cover(album, track, ident)
+                if url and not self.rejected(url):
                     return url
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
-                # Artwork source failure must not block other sources.
-                pass
-        query = (f'isrc:{code}' if code else
-                 f'recording:"{query_escape(track.title)}" AND artist:"{query_escape(track.artist)}"')
+            for ident in deezer_collaborations(payload, track):
+                if ident in tried_tracks or len(tried_tracks) >= 2:
+                    continue
+                tried_tracks.add(ident)
+                detail = deezer_joint_album(await self._deezer_json(f"/track/{ident}"), track, ident)
+                if not detail:
+                    continue
+                album_id, primary = detail
+                if album_id in tried_albums or len(tried_albums) >= 4:
+                    continue
+                tried_albums.add(album_id)
+                album = await self._deezer_json(f"/album/{album_id}")
+                url = deezer_album_cover(album, track, album_id, primary)
+                if url and not self.rejected(url):
+                    return url
+        return None
+
+    async def _musicbrainz_json(self, url, params):
         global _mb_next, _mb_cooldown
         async with _mb_lock:
             if time.monotonic() < _mb_cooldown:
                 raise ValueError("MusicBrainz cooling down")
             await asyncio.sleep(max(0, _mb_next - time.monotonic()))
             _mb_next = time.monotonic() + 1.1
-            async with self.session.get(MB, params={"query": query, "fmt": "json", "limit": 5},
+            async with self.session.get(url, params=params,
                                         headers={"User-Agent": UA}, allow_redirects=False,
                                         timeout=aiohttp.ClientTimeout(total=8)) as response:
                 if response.status in (429, 503):
@@ -298,8 +406,41 @@ class ArtworkResolver:
                     data.extend(part)
                     if len(data) > 262144:
                         raise ValueError("MusicBrainz response too large")
-                payload = json.loads(data)
-        for group in release_groups(payload, track):
+                return json.loads(data)
+
+    async def lookup(self, key, track):
+        brand, code, _, _ = key
+        if brand == "mediahuis":
+            try:
+                url = await self._deezer_lookup(track)
+                if url:
+                    return url
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
+                # The public catalog can be unavailable in some regions.
+                pass
+        if brand in TALPA_BRANDS and code:
+            url = TALPA_ART + code + ".jpg"
+            try:
+                if not self.rejected(url) and await self.image_exists(url):
+                    return url
+            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+                # Artwork source failure must not block other sources.
+                pass
+        query = (f'isrc:{code}' if code else
+                 f'recording:"{query_escape(track.title)}" AND artist:"{query_escape(track.artist)}"')
+        payload = await self._musicbrainz_json(MB, {"query": query, "fmt": "json", "limit": 5})
+        for group in release_groups(payload, track, verified_album=brand == "mediahuis"):
+            if brand == "mediahuis":
+                # Recording search often omits album credits. Confirm the
+                # actual release group belongs to the requested artist.
+                info = await self._musicbrainz_json(MB.rsplit("/", 1)[0] + "/release-group/" + group,
+                    {"inc": "artist-credits", "fmt": "json"})
+                credits = info.get("artist-credit", []) if isinstance(info, dict) else []
+                if not isinstance(credits, list) or not all(isinstance(c, dict) for c in credits):
+                    continue
+                credit = "".join(str(c.get("name", "")) + str(c.get("joinphrase", "")) for c in credits)
+                if normal(credit) != normal(track.artist):
+                    continue
             url = CAA + group + "/front-250"
             if self.rejected(url):
                 continue

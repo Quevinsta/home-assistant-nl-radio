@@ -6,7 +6,7 @@ const path=require("node:path");
 const vm=require("node:vm");
 class Node {
   constructor(tag="host") {
-    this.tag=tag;this.children=[];this.attributes={};this.style={};this.hidden=false;this.dataset={};
+    this.tag=tag;this.children=[];this.attributes={};this.style={setProperty(name,value){this[name]=value;}};this.hidden=false;this.dataset={};
     this.className="";this.listeners={};this._text="";
     this.classList={toggle:(name,on)=>{
       const set=new Set(this.className.split(/\s+/).filter(Boolean));
@@ -41,7 +41,7 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
 }};
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
-const panel=new(registered.get("nl-radio-panel-v19"))();
+const panel=new(registered.get("nl-radio-panel-v20"))();
 panel.hass=hass;
 const visible=()=>keys.filter(k=>!panel._sections[k].hidden);
 assert.deepEqual(visible(),["hero","controls","schedule"]);
@@ -51,6 +51,77 @@ assert.equal(panel._prefs.tracks[0].title,"Favorite");
 assert.equal(panel._prefs.player,"media_player.room");
 assert.equal(panel._detailTabs.hidden,false);
 assert.equal(panel.shadowRoot.querySelector("header").querySelector("img").src,"/nl_radio/brand-nl-v15.png","header uses the new cache-independent asset");
+// Appearance is stored separately from layout and follows effective HA dark mode.
+const stylePanel=new(registered.get("nl-radio-panel-v20"))();
+const styleHass={...hass,user:{id:"appearance"},themes:{darkMode:false}};
+const styleKey="nl-radio-panel-v1:appearance";
+stylePanel.hass=styleHass;
+assert.equal(stylePanel.getAttribute("data-theme"),"day");
+const dayBG=stylePanel.style["--studio-bg"];
+stylePanel.hass={...styleHass,themes:{darkMode:true}};
+assert.equal(stylePanel.getAttribute("data-theme"),"night");
+assert.notEqual(stylePanel.style["--studio-bg"],dayBG);
+stylePanel._settingsButton.click();
+function findBy(node,predicate){if(predicate(node))return node;for(const child of node.children){const found=findBy(child,predicate);if(found)return found;}return null;}
+const settingButton=label=>findBy(stylePanel._settings,n=>n.tag==="button"&&n.textContent===label);
+settingButton("Dag").click();
+assert.equal(stylePanel.getAttribute("data-theme"),"day");
+stylePanel.hass={...styleHass,themes:{darkMode:true}};
+assert.equal(stylePanel.getAttribute("data-theme"),"day","manual mode overrides HA");
+const accent=findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Primaire accentkleur");
+const before=stylePanel.style["--studio-blue"];
+accent.value="#e05000";accent.listeners.input();accent.listeners.change();
+assert.notEqual(stylePanel.style["--studio-blue"],before);
+assert.equal(JSON.parse(storage.get(styleKey)).appearance.primary,"#e05000");
+stylePanel.hass={...styleHass,themes:{darkMode:true}};
+assert.equal(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Primaire accentkleur"),accent,"polling must not rebuild color picker");
+settingButton("Nacht").click();
+assert.equal(stylePanel.getAttribute("data-theme"),"night");
+stylePanel._full=true;stylePanel._applyLayout();
+assert.equal(stylePanel.getAttribute("data-theme"),"night");
+stylePanel._full=false;stylePanel._applyLayout();
+const restoredStyle=new(registered.get("nl-radio-panel-v20"))();restoredStyle.hass=styleHass;
+assert.equal(restoredStyle.getAttribute("data-theme"),"night");
+assert.equal(restoredStyle._prefs.appearance.primary,"#e05000");
+settingButton("Herstel standaardkleuren").click();
+assert.equal(stylePanel._prefs.appearance.primary,"#78b3ff");
+assert.equal(stylePanel._prefs.appearance.mode,"night","reset colors preserves selected mode");
+settingButton("Volg systeem").click();
+stylePanel.hass=styleHass;
+assert.equal(stylePanel.getAttribute("data-theme"),"day");
+settingButton("Indeling").click();
+assert.ok(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Tonen Recent afgespeeld"));
+assert.equal(findBy(stylePanel._settings,n=>n.type==="color"),null);
+storage.set(styleKey,JSON.stringify({appearance:{mode:"bad",primary:"url(evil)",background:"#fff",secondary:"#FF00AA"}}));
+const corrupt=new(registered.get("nl-radio-panel-v20"))();corrupt.hass=styleHass;
+assert.equal(corrupt._prefs.appearance.mode,"system");
+assert.equal(corrupt._prefs.appearance.primary,"#78b3ff");
+assert.equal(corrupt._prefs.appearance.secondary,"#ff00aa");
+const media={matches:false,addEventListener(_,fn){this.listener=fn;},removeEventListener(_,fn){if(this.listener===fn)this.listener=null;}};
+context.window.matchMedia=()=>media;
+const osPanel=new(registered.get("nl-radio-panel-v20"))();
+osPanel.hass={...hass,user:{id:"os"}};
+osPanel.connectedCallback();
+assert.equal(osPanel.getAttribute("data-theme"),"day");
+media.matches=true;media.listener();
+assert.equal(osPanel.getAttribute("data-theme"),"night");
+osPanel.disconnectedCallback();assert.equal(media.listener,null);
+delete context.window.matchMedia;
+const embedded=new(registered.get("nl-radio-panel-v20"))();
+embedded.widget={kind:"now"};embedded.hass=styleHass;
+assert.equal(embedded.getAttribute("data-theme"),null);
+assert.equal(embedded.style["--studio-bg"],undefined);
+const lum=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((a,v,i)=>a+v*[.2126,.7152,.0722][i],0);
+const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+for(const mode of ["day","night"])for(const color of ["#ffffff","#000000","#ff0000","#00ff00","#0000ff"]){
+  stylePanel._prefs.appearance={mode,background:color,primary:color,secondary:color};stylePanel._applyAppearance();
+  const c=x=>stylePanel.style["--studio-"+x];
+  assert.ok(ratio(c("text"),c("raised"))>=4.5,mode+" main text contrast "+color);
+  assert.ok(ratio(c("muted"),c("raised"))>=4.5,mode+" muted text contrast "+color);
+  assert.ok(ratio(c("blue"),c("raised"))>=4.5,mode+" accent contrast "+color);
+  assert.ok(ratio(c("red"),c("raised"))>=4.5,mode+" secondary contrast "+color);
+  assert.ok(ratio(c("onAction"),c("action"))>=4.5,mode+" action text contrast "+color);
+}
 const fallback=hass.states["sensor.stream"].attributes;
 fallback.station_logo="/nl_radio/brand.png?v=0.1.0-beta.13";
 panel.hass=hass;
@@ -146,7 +217,7 @@ vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/
   ...context,customElements:{get:name=>oldRegistry.get(name),define:(name,cls)=>oldRegistry.set(name,cls)},window:{...context.window,customCards:[]}
 });
 assert.equal(oldRegistry.get("nl-radio-panel"),stale);
-assert.notEqual(oldRegistry.get("nl-radio-panel-v19"),undefined);
+assert.notEqual(oldRegistry.get("nl-radio-panel-v20"),undefined);
 // Station ranking is shared by the picker, favorites, and card editor.
 const orderedRows=[
   ["radio_538","Radio 538","Radio 538",0],["radio_538_dance_department","538 Dance Department","Radio 538",1],
@@ -156,7 +227,7 @@ const orderedRows=[
   ["npo_radio5","NPO Radio 5","NPO",4],["npo_funx","NPO FunX","NPO",5],["npo_blend","NPO Blend","NPO",6]
 ];
 const orderStates=Object.fromEntries([...orderedRows].reverse().map(([id,name,brand,order])=>["sensor."+id,{state:"https://radio.example/"+id,attributes:{station_key:id,station:name,brand_name:brand,nl_radio_kind:"stream",station_order:order,stream_url:"https://radio.example/"+id}}]));
-const orderedPanel=new(registered.get("nl-radio-panel-v19"))();
+const orderedPanel=new(registered.get("nl-radio-panel-v20"))();
 orderedPanel.hass={...hass,user:{id:"ordering"},states:orderStates};
 const expectedOrder=["npo_radio1","npo_radio2","npo_3fm","npo_klassiek","npo_radio5","npo_funx","npo_blend","radio_538","radio_538_dance_department","radio_538_hitzone"];
 assert.deepEqual(Array.from(orderedPanel._data.stations,s=>s.key),expectedOrder);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-beta.20 — 2026-12-21
+
+- Fix repeated Mediahuis cover-version mixups by using an independent Deezer catalog match for all 25 channels. Require exact recording artist/title and independently check the album artist; reject John Legend covers for Stevie Wonder and other unrelated releases. MusicBrainz/Cover Art Archive fallback also verifies album artist. Keep native artwork for other providers.
+- Remove older unverified Mediahuis artwork from saved playlists while preserving tracks. Prefer a station logo to an unverified cover during catalog failure. Prioritize main stations and keep bounded background caching.
+- Personalize the Control Center with Day, Night or Follow system mode, three adjustable colors (background tint and two accents), live preview and default-color reset. Theme-aware palette with readable text, separate Appearance and Layout settings tabs, per-user/browser persistence, and consistent fullscreen/mobile colors. Standalone dashboard cards remain HA-theme-native.
+
 ## 0.1.0-beta.19 — 2026-12-21
 
 - Replace the generic radio sidebar icon with the NL Radio monogram and broadcast waves using Home Assistant’s native, theme-aware custom icon API. Keep the full-colour logo in the Control Center and Marketplace.

@@ -17,7 +17,7 @@ const path=require("node:path");
     await page.addScriptTag({path:path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-panel.js")});
     await page.evaluate(()=>{
       window.calls=[];
-      window.hass={language:"nl",user:{id:"test"},services:{nl_radio:{play_station:{},sleep_timer:{},cancel_sleep_timer:{}}},callService:async(...a)=>calls.push(a),states:{
+      window.hass={language:"nl",themes:{darkMode:true},user:{id:"test"},services:{nl_radio:{play_station:{},sleep_timer:{},cancel_sleep_timer:{}}},callService:async(...a)=>calls.push(a),states:{
         "sensor.stream":{state:"stream",attributes:{station_key:"joe",station:"JOE",brand_name:"JOE",nl_radio_kind:"stream"}},
         "sensor.stream2":{state:"stream",attributes:{station_key:"regional_utrecht",station:"Radio M Utrecht",brand_name:"Regionaal",nl_radio_kind:"stream",metadata_supported:false}},
         "sensor.now":{state:"track",attributes:{station_key:"joe",station:"JOE",nl_radio_kind:"now_playing",title:"<img src=x>",artist:"Artist",artwork_key:"fixture-cover",album_art:"javascript:alert(1)"}},
@@ -30,9 +30,9 @@ const path=require("node:path");
       }};
       const today=new Date(),tomorrow=new Date(today.getTime()+86400000);
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
-      window.panel=document.createElement("nl-radio-panel-v19");panel.hass=hass;document.body.append(panel);
+      window.panel=document.createElement("nl-radio-panel-v20");panel.hass=hass;document.body.append(panel);
     });
-    const panel=page.locator("nl-radio-panel-v19");
+    const panel=page.locator("nl-radio-panel-v20");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
     // Reproduce a pure-black HA theme: the full panel retains the NL Radio palette.
@@ -46,9 +46,25 @@ const path=require("node:path");
       return {background:getComputedStyle(e).backgroundImage,hero:css(".hero").backgroundImage,controls:css(".player-box").backgroundImage,header:css(".bar").backgroundImage,search:css(".search").backgroundColor,muted:css(".hero .now-label").color,active:css(".detail-tabs .button[aria-pressed=true]").backgroundColor};
     });
     for(const surface of ["background","hero","controls","header"])assert.match(theme[surface],/gradient/,surface+" retains its studio gradient");
-    assert.equal(theme.search,"rgb(16, 37, 63)","search does not inherit black theme");
-    assert.equal(theme.muted,"rgb(255, 138, 145)");
-    assert.equal(theme.active,"rgb(49, 91, 137)");
+    assert.notEqual(theme.search,"rgb(0, 0, 0)","search does not inherit black theme");
+    assert.notEqual(theme.active,"rgb(0, 0, 0)");
+    assert.equal(await panel.getAttribute("data-theme"),"night");
+    await panel.getByRole("button",{name:"Instellingen",exact:true}).click();
+    await panel.getByRole("button",{name:"Dag",exact:true}).click();
+    assert.equal(await panel.getAttribute("data-theme"),"day");
+    const day=await panel.evaluate(e=>getComputedStyle(e).backgroundImage);
+    assert.notEqual(day,theme.background);
+    await panel.locator('input[aria-label="Primaire accentkleur"]').fill("#dd5500");
+    assert.equal(await panel.evaluate(e=>JSON.parse(localStorage.getItem("nl-radio-panel-v1:test")).appearance.primary),"#dd5500");
+    await panel.getByRole("button",{name:"Nacht",exact:true}).click();
+    assert.equal(await panel.getAttribute("data-theme"),"night");
+    await panel.getByRole("button",{name:"Volg systeem",exact:true}).click();
+    await page.evaluate(()=>{hass.themes.darkMode=false;panel.hass={...hass};});
+    assert.equal(await panel.getAttribute("data-theme"),"day");
+    await page.evaluate(()=>{hass.themes.darkMode=true;panel.hass={...hass};});
+    assert.equal(await panel.getAttribute("data-theme"),"night");
+    await panel.getByRole("button",{name:"Herstel standaardkleuren",exact:true}).click();
+    await panel.getByRole("button",{name:"Instellingen",exact:true}).click();
 
     assert.equal(await panel.locator(".title").textContent(),"<img src=x>");
     assert.equal(await panel.locator(".title img").count(),0);
@@ -81,7 +97,7 @@ const path=require("node:path");
     await panel.locator(".star").first().click();
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v19");panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v20");panel.hass=hass;document.body.append(panel);});
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
     await panel.locator(".controlgrid select").selectOption("media_player.room");
@@ -102,11 +118,12 @@ const path=require("node:path");
     await panel.locator(".daypick").selectOption({index:1});
     assert.match(await panel.locator(".line").first().textContent(),/Tomorrow show/);
     await panel.getByRole("button",{name:"Geschiedenis",exact:true}).click();
+    await panel.getByRole("button",{name:"Instellingen",exact:true}).click();
     await panel.getByRole("button",{name:"Indeling",exact:true}).click();
     await panel.getByRole("checkbox",{name:"Tonen Recent afgespeeld"}).uncheck();
     assert.equal(await panel.getByRole("button",{name:"Geschiedenis",exact:true}).count(),0);
     await panel.getByRole("button",{name:"Standaard herstellen",exact:true}).click();
-    await panel.getByRole("button",{name:"Indeling",exact:true}).click();
+    await panel.getByRole("button",{name:"Instellingen",exact:true}).click();
     assert.equal(await panel.locator(".detail-pane:visible").count(),1);
     await panel.getByRole("button",{name:"Fullscreen",exact:true}).click();
     assert.ok(await panel.evaluate(e=>e.hasAttribute("full")));
@@ -120,10 +137,10 @@ const path=require("node:path");
     // Reproduce the actual Home Assistant structure: panel nested inside a shadow root.
     await page.evaluate(()=>{
       const host=document.createElement("div");host.id="ha-shadow-fixture";
-      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v19");
+      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v20");
       p.hass=hass;shadow.append(p);document.body.append(host);
     });
-    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v19");
+    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v20");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector("#ha-shadow-fixture").shadowRoot.fullscreenElement!==null);
     assert.ok(await nested.evaluate(e=>document.fullscreenElement!==e && e.getRootNode().fullscreenElement===e));
@@ -133,7 +150,7 @@ const path=require("node:path");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>!!document.fullscreenElement);
     await page.evaluate(()=>document.exitFullscreen());
-    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v19").hasAttribute("full"));
+    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v20").hasAttribute("full"));
     await page.evaluate(()=>document.querySelector("#ha-shadow-fixture").remove());
 
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
@@ -147,7 +164,7 @@ const path=require("node:path");
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"Radio M Utrecht",exact:true}).click();
     assert.match(await page.locator("#unpinned").locator(".title").textContent(),/Geen muziekmetadata beschikbaar/);
     await page.locator("nl-radio-stations-card").getByRole("button",{name:"JOE",exact:true}).click();
-    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v19)"))card.remove();});
+    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v20)"))card.remove();});
     await panel.getByRole("button",{name:"Alle zenders",exact:true}).click();
     await panel.locator("input[type=search]").fill("Utrecht");
     await panel.locator(".stationpick").click();
