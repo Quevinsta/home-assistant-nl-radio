@@ -69,7 +69,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 
 ## Development: v1.2.0 beta 1 — Spotify
 
-This is an experimental feature branch; the stable release remains v1.1.4.
+This is an experimental prerelease; the stable release remains v1.1.4.
 
 - Configure the [Spotify provider in Music Assistant](https://www.music-assistant.io/music-providers/spotify/) (Spotify Premium required), and expose a Music Assistant speaker in NL Radio's visible players.
 - The **Spotify** tab appears when the Music Assistant search and play actions and a compatible visible player are available. Choose that speaker, select tracks, artists, albums or playlists, and search. Only explicitly identified Spotify results are shown. Click Play to replace audio on the chosen speaker; opening or searching the tab never starts playback.
