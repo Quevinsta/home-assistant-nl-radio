@@ -336,7 +336,7 @@ activePanel.widget={kind:"statistics"};assert.equal(activePanel._statistics.hidd
 activePanel.widget={kind:"status"};assert.equal(activePanel._diagnostics.hidden,false);
 const editor=new(registered.get("nl-radio-widget-editor"))();
 editor.setConfig({type:"custom:nl-radio-playback-card",station:"radio_538"});editor.hass=activeHass;
-assert.equal(editor.shadowRoot.children.filter(n=>n.tag==="label").length,2);
+assert.equal(editor.shadowRoot.children.filter(n=>n.tag==="label").length,5);
 assert.equal(editor.shadowRoot.querySelector("select").value,"radio_538");
 // Execute the real collection function used by the legacy Lovelace card and
 // its editor in the isolated test context, without requiring Chromium.
@@ -696,6 +696,33 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   mStates[b].state="playing";multi.hass=mHass;multi._prefs.autoGroup=true;multi._save(["autoGroup"]);multi.hass={...mHass,callService:async(...args)=>{multiCalls.push(args);throw Error("join failed");}};
   await multi._call("nl_radio","play_station",{station:"npo_radio2"});assert.equal(multiCalls.length,1);assert.equal(multiCalls.pop()[1],"join");assert.equal(multi._failed,true);
   const cardOnly=newPanel();cardOnly.widget={kind:"playback",media_player:a};cardOnly.hass=mHass;assert.deepEqual(Array.from(cardOnly._selectionIds()),[a]);assert.equal(cardOnly._speakerPicker.hidden,true);
+  // Dashboard station picker: manual preview, favorites, opt-in playback and safe multi-target selection.
+  const quick=newPanel(),cardCalls=[],cardStates={...mStates,[a]:mp("A",[a]),[b]:mp("B",[b])};
+  const cardHass={...mHass,user:{id:"quick-card"},states:cardStates,callService:async(...args)=>cardCalls.push(JSON.parse(JSON.stringify(args)))};
+  storage.set("nl-radio-panel-v1:quick-card",JSON.stringify({station:"npo_radio2",player:a,favorites:["npo_radio1"],extraPlayers:[b],autoGroup:false}));
+  quick.widget={kind:"playback"};quick.hass=cardHass;
+  assert.equal(quick._cardPicker.hidden,false);
+  assert.equal(quick._cardStation.value,"npo_radio2");
+  await quick._chooseCardStation("npo_radio1");assert.equal(quick._prefs.station,"npo_radio1");assert.equal(cardCalls.length,0);
+  quick._cardSearch.value="radio 2";quick._cardSearch.listeners.input();
+  assert.ok(findBy(quick._cardStation,n=>n.tag==="option"&&n.value==="npo_radio2"));
+  assert.equal(quick._cardStation.value,"npo_radio1");
+  quick._toggleCardFavorite();assert.equal(quick._cardFavorites.hidden,true);
+  quick._toggleCardFavorite();assert.equal(quick._cardFavorites.hidden,false);
+  quick.widget={kind:"playback",play_on_select:true};
+  await quick._chooseCardStation("npo_radio2");assert.deepEqual(cardCalls.splice(0),[["nl_radio","play_station",{station:"npo_radio2",media_player:a}]]);
+  quick.widget={kind:"playback",play_on_select:true,multiple_players:true};
+  assert.equal(quick._speakerPicker.hidden,false);
+  await quick._chooseCardStation("npo_radio1");assert.deepEqual(cardCalls.splice(0),[["nl_radio","play_station",{station:"npo_radio1",media_player:a}],["nl_radio","play_station",{station:"npo_radio1",media_player:b}]]);
+  cardStates[b].state="unavailable";quick.hass=cardHass;
+  await quick._chooseCardStation("npo_radio2");assert.equal(cardCalls.length,0);
+  cardStates[b].state="playing";quick.hass=cardHass;
+  cardStates["sensor.active"]={state:"0",attributes:{nl_radio_kind:"listening",active_players:{[a]:{station_key:"npo_radio1"}}}};
+  quick.widget={kind:"playback",follow_playing:true,play_on_select:true};quick.hass=cardHass;
+  assert.equal(quick._prefs.station,"npo_radio1");assert.equal(cardCalls.length,0);
+  quick.widget={kind:"playback",station:"npo_radio2",media_player:a,play_on_select:true,multiple_players:true};quick.hass=cardHass;
+  assert.equal(quick._cardPicker.hidden,true);assert.equal(quick._speakerPicker.hidden,true);assert.deepEqual(Array.from(quick._selectionIds()),[a]);
+  await quick._chooseCardStation("npo_radio1");assert.equal(cardCalls.length,0);
   // Date cutovers follow Amsterdam time; reduced-motion and manual off are independent.
   const holiday=newPanel();holiday.hass={...hass,user:{id:"holiday"},themes:{darkMode:true}};
   const baseColor=holiday._prefs.appearance.primary,baseTone=holiday.style["--studio-blue"];

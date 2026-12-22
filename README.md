@@ -80,6 +80,8 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 
 - Regel het volume met het muiswieltje boven de volumeschuif: omhoog of omlaag in stappen van één procentpunt. Werkt voor gezamenlijke en individuele speakerregelaars, de Sonos-tab en de losse afspeelbedieningskaart. Scrollen buiten de volumeschuif blijft ongewijzigd.
 
+- Wissel direct van radiozender op je dashboard met de afspeelbedieningskaart: zoekfunctie, zenderkeuze, favoriete zenders en optioneel direct afspelen, meerdere speakers en de actieve zender volgen. (Dank aan Rob Geerts voor de feedback.)
+
 ## Nieuw in v1.1.3
 
 - Sonos: bekende MP3-radiostreams zonder `.mp3`-extensie (onder andere SLAM!, Sublime Jazz en 100% NL) krijgen bij rechtstreeks afspelen via NL Radio het juiste Sonos-radioformaat. Andere mediaspelers en eigen streams blijven ongewijzigd. Luisterstatistieken herkennen beide Sonos-URL-vormen.
@@ -348,6 +350,19 @@ media_player: media_player.woonkamer
 | Bronstatus | `custom:nl-radio-status-card` |
 
 De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v28.js?v=1.0.0` als JavaScript-module toe.
+
+**Snel van zender wisselen op je dashboard (v1.1.4)**
+
+Voeg via de dashboardeditor de kaart **NL Radio – Afspeelbediening** toe. Laat de vaste zender leeg om de zenderkiezer, zoekfunctie en favoriete zenders te tonen. Met de ster voeg je zenders toe aan de gedeelde NL Radio-favorieten. Zet naar wens de extra opties aan in de visuele editor, of gebruik:
+
+```yaml
+type: custom:nl-radio-playback-card
+play_on_select: true
+follow_playing: true
+multiple_players: true
+```
+
+Alle drie de opties staan standaard uit. Direct afspelen gebeurt alleen wanneer je bewust een zender kiest; automatisch volgen toont de herkende zender van de primaire speler zonder audio te starten. Meerdere spelers werkt als geen vaste `media_player` is ingesteld. De selectie en favorieten worden gedeeld met het Control Center in dezelfde browser. Een vaste `station` behoudt het oude kaartgedrag.
 
 </details>
 

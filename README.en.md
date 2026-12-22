@@ -80,6 +80,8 @@ Open any image to view it at full resolution. These screenshots were captured wi
 
 - Adjust volume with the mouse wheel over a volume slider in one-percentage-point steps. Supports shared and individual speaker controls, Sonos tab and standalone playback card. Scrolling outside the slider is unchanged.
 
+- Switch stations directly on the dashboard using the playback card: station search, favorites and optional instant playback, multiple speakers and follow playing station. (Thanks to Rob Geerts for the feedback.)
+
 ## New in v1.1.3
 
 - Sonos: known extensionless MP3 radio streams (including SLAM!, Sublime Jazz and 100% NL) use the Sonos radio URI format when played directly via NL Radio. Other players and custom streams are unchanged. Listening statistics recognize both Sonos URI forms.
@@ -306,6 +308,19 @@ Choose from the card picker or use one of the following YAML card types:
 | Source status | `custom:nl-radio-status-card` |
 
 The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v28.js?v=1.0.0` as a JavaScript resource.
+
+**Quick station switching on your dashboard (v1.1.4)**
+
+Add the **NL Radio – Playback controls** card in the dashboard editor. Leave the fixed station empty to show the station picker, search and favorite shortcuts. Use the star to manage shared NL Radio favorites. Enable the optional settings in the visual editor or use:
+
+```yaml
+type: custom:nl-radio-playback-card
+play_on_select: true
+follow_playing: true
+multiple_players: true
+```
+
+All three options default to off. Instant playback runs only on explicit station selection; following displays the recognized station on the primary player without starting audio. Multiple players requires leaving fixed `media_player` empty. Selection and favorites are shared with the Control Center in the same browser. A fixed `station` retains the previous card behavior.
 
 </details>
 
