@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v112";
+  const PANEL_TAG="nl-radio-panel-v114";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -138,6 +138,23 @@
   const clock=(value,lang)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";};
   const attrs=s=>available(s)?s.attributes||{}:{};
   const supported=(p,flag)=>Boolean((Number(p?.s?.attributes?.supported_features)||0)&flag);
+  // Wheel only on an enabled volume slider, never on the surrounding page.
+  // One percentage point per gesture; reuse the regular service/busy guards.
+  function volumeWheel(slider, commit){
+    slider.addEventListener("wheel",event=>{
+      if(slider.disabled||event.ctrlKey||event.metaKey||event.shiftKey||
+          !Number.isFinite(event.deltaY)||!event.deltaY||Math.abs(event.deltaX||0)>Math.abs(event.deltaY))return;
+      if(!event.cancelable)return;
+      event.preventDefault();
+      const current=Number(slider.value);
+      if(!Number.isFinite(current))return;
+      const next=Math.max(0,Math.min(100,Math.round(current)-Math.sign(event.deltaY)));
+      if(next===current)return;
+      slider.value=String(next);
+      return commit(next);
+    },{passive:false});
+  }
+
   const GROUPING=524288; // Home Assistant MediaPlayerEntityFeature.GROUPING
   const groupPlatform=(hass,p)=>hass?.entities?.[p.id]?.platform;
   const isSonosPlayer=(hass,p)=>{
@@ -566,7 +583,7 @@
       const controls=this._controls=make("section","box player-box"),cg=make("div","controlgrid"),pbox=make("div"),vbox=make("div");this._playerLabel=make("label","muted");this._player=make("select","select");this._player.id="nlradio-player";this._playerLabel.htmlFor=this._player.id;this._player.addEventListener("change",()=>{this._prefs.player=this._player.value;this._prefs.extraPlayers=this._prefs.player?extraPlayers(this._prefs.extraPlayers,this._prefs.player):[];this._save(["player","extraPlayers"]);this._render();});pbox.append(this._playerLabel,this._player);
       this._speakerPicker=make("details","speaker-picker");this._speakerSummary=make("summary");this._speakerChoices=make("div","speaker-choices");this._speakerPicker.append(this._speakerSummary,this._speakerChoices);pbox.append(this._speakerPicker);
       this._speakerVolumes=make("details","speaker-volumes");this._speakerVolumeSummary=make("summary");this._speakerVolumeRows=make("div");this._speakerVolumes.append(this._speakerVolumeSummary,this._speakerVolumeRows);
-      this._volumeLabel=make("label","muted");this._volume=make("input");this._volume.type="range";this._volume.min="0";this._volume.max="100";this._volume.id="nlradio-volume";this._volumeLabel.htmlFor=this._volume.id;this._volume.addEventListener("change",()=>this._call("media_player","volume_set",{volume_level:Number(this._volume.value)/100}));this._volumeValue=make("span","muted");const volrow=make("div","volrow");volrow.append(this._volume,this._volumeValue);vbox.append(this._volumeLabel,volrow,this._speakerVolumes);cg.append(pbox,vbox);
+      this._volumeLabel=make("label","muted");this._volume=make("input");this._volume.type="range";this._volume.min="0";this._volume.max="100";this._volume.id="nlradio-volume";this._volumeLabel.htmlFor=this._volume.id;this._volume.addEventListener("change",()=>this._call("media_player","volume_set",{volume_level:Number(this._volume.value)/100}));volumeWheel(this._volume,percent=>this._call("media_player","volume_set",{volume_level:percent/100}));this._volumeValue=make("span","muted");const volrow=make("div","volrow");volrow.append(this._volume,this._volumeValue);vbox.append(this._volumeLabel,volrow,this._speakerVolumes);cg.append(pbox,vbox);
       const buttons=make("div","controls");this._play=this._button("",()=>this._call("nl_radio","play_station",{station:this._prefs.station}),"mdi:play");this._play.classList.add("primary");this._pause=this._button("",()=>this._call("media_player",this._allPaused()?"media_play":"media_pause"),"mdi:pause");this._stop=this._button("",()=>this._call("media_player","media_stop"),"mdi:stop");this._mute=this._button("",()=>this._call("media_player","volume_mute",{is_volume_muted:!this._allMuted()}),"mdi:volume-off");buttons.append(this._play,this._pause,this._stop,this._mute);this._status=make("div","muted status-line");this._error=make("div","notice");this._error.setAttribute("role","status");this._controlTitle=make("h2","section-title");this._playingStation=this._button("",()=>{const station=this._activeStation();if(station){this._prefs.station=station.key;this._day="";this._save(["station"]);this._render();}},"mdi:radio-tower");this._playingStation.classList.add("playing-station");controls.append(this._controlTitle,cg,buttons,this._status,this._playingStation,this._error);
       this._timer=make("div","timer");this._timerLabel=make("label","muted");this._timerInput=make("input");this._timerInput.type="number";this._timerInput.min="1";this._timerInput.max="180";this._timerInput.value="30";this._timerInput.id="nlradio-timer";this._timerLabel.htmlFor=this._timerInput.id;
       this._timerStart=this._button("",()=>{const min=Number(this._timerInput.value);if(Number.isInteger(min)&&min>=1&&min<=180)this._call("nl_radio","sleep_timer",{minutes:min});});this._timerCancel=this._button("",()=>this._call("nl_radio","cancel_sleep_timer"));this._timerStatus=make("div","muted");this._timer.append(this._timerLabel,this._timerInput,this._timerStart,this._timerCancel,this._timerStatus);this._timerDetails=make("details","timer-details");this._timerSummary=make("summary","muted");this._timerDetails.append(this._timerSummary,this._timer);controls.append(this._timerDetails);
@@ -807,7 +824,7 @@
       }
       this._speakerVolumes.hidden=!!this._embed||ids.length<2;this._speakerVolumeSummary.textContent=t.individualVolume;
       const vs=JSON.stringify([this._lang,players.map(p=>[p.id,p.name,supported(p,4)]),this._busy]);
-      if(this._speakerVolumeSig!==vs){this._speakerVolumeSig=vs;this._speakerVolumeInputs=new Map();this._speakerVolumeRows.replaceChildren();if(ids.length>1)for(const p of players){const row=make("label","speaker-volume"),volume=make("input"),value=make("span","muted");volume.type="range";volume.min="0";volume.max="100";volume.disabled=this._busy||!supported(p,4);volume.setAttribute("aria-label",t.volume+": "+p.name);volume.addEventListener("input",()=>{value.textContent=volume.value+"%";});volume.addEventListener("change",()=>this._setSelectedVolume(p.id,Number(volume.value)));row.append(make("span","",p.name),volume,value);this._speakerVolumeRows.append(row);this._speakerVolumeInputs.set(p.id,{volume,value});}}
+      if(this._speakerVolumeSig!==vs){this._speakerVolumeSig=vs;this._speakerVolumeInputs=new Map();this._speakerVolumeRows.replaceChildren();if(ids.length>1)for(const p of players){const row=make("label","speaker-volume"),volume=make("input"),value=make("span","muted");volume.type="range";volume.min="0";volume.max="100";volume.disabled=this._busy||!supported(p,4);volume.setAttribute("aria-label",t.volume+": "+p.name);volume.addEventListener("input",()=>{value.textContent=volume.value+"%";});volume.addEventListener("change",()=>this._setSelectedVolume(p.id,Number(volume.value)));volumeWheel(volume,percent=>this._setSelectedVolume(p.id,percent));row.append(make("span","",p.name),volume,value);this._speakerVolumeRows.append(row);this._speakerVolumeInputs.set(p.id,{volume,value});}}
       for(const p of players){const v=this._speakerVolumeInputs?.get(p.id);if(v&&this.shadowRoot.activeElement!==v.volume){v.volume.value=Math.round((p.s.attributes.volume_level??0)*100);v.value.textContent=v.volume.value+"%";}}
     }
     async _setSelectedVolume(id,percent){
@@ -820,7 +837,7 @@
       this._player.value=p?.id||"";this._player.disabled=!!this._embed?.media_player||this._busy;this._controlTitle.textContent=t.playbackTitle;this._controlTitle.hidden=!!this._embed;const chosen=this._selectedPlayers(),multi=this._selectionIds().length>1,complete=this._completeSelection(),vols=chosen.map(x=>Math.round((x.s.attributes.volume_level??0)*100));this._playerLabel.textContent=multi?t.mainSpeaker:t.player;this._volumeLabel.textContent=multi?t.multiVolume:t.volume;
       if(this.shadowRoot.activeElement!==this._volume)this._volume.value=chosen.length?Math.round(vols.reduce((a,b)=>a+b,0)/vols.length):0;
       this._volumeValue.textContent=p?(multi&&new Set(vols).size>1?t.mixedVolume:this._volume.value+"%"):"—";
-      this._volume.disabled=this._busy||!chosen.some(x=>supported(x,4));this._play.disabled=this._busy||!complete||(multi&&this._prefs.autoGroup&&!this._groupPlan(this._prefs))||!this._data.stations.some(s=>s.key===this._prefs.station)||!this._hass.services?.nl_radio?.play_station;
+      this._volume.disabled=this._busy||this._groupBusy||!chosen.some(x=>supported(x,4));this._play.disabled=this._busy||!complete||(multi&&this._prefs.autoGroup&&!this._groupPlan(this._prefs))||!this._data.stations.some(s=>s.key===this._prefs.station)||!this._hass.services?.nl_radio?.play_station;
       this._pause.disabled=this._busy||!chosen.some(x=>supported(x,this._allPaused()?16384:1));this._stop.disabled=this._busy||!chosen.some(x=>supported(x,4096));this._mute.disabled=this._busy||!chosen.some(x=>supported(x,8));
       for(const [b,name] of [[this._play,t.play],[this._pause,this._allPaused()?t.resume:t.pause],[this._stop,t.stop],[this._mute,t.mute]])b.querySelector("span").textContent=name;
       this._mute.setAttribute("aria-pressed",String(this._allMuted()));
@@ -938,7 +955,7 @@
           row.append(b);
         }
         if(supported(p,4)&&Number.isFinite(p.s.attributes.volume_level)&&services.volume_set){
-          const box=make("label","sonos-volume"),slider=make("input"),value=make("span","muted");slider.type="range";slider.min="0";slider.max="100";slider.step="1";slider.setAttribute("aria-label",t.volume+": "+p.name);slider.addEventListener("input",()=>{value.textContent=slider.value+"%";slider._editing=true;});slider.addEventListener("change",()=>{slider._editing=false;this._setSonosVolume(p.id,Number(slider.value));});slider.addEventListener("blur",()=>{slider._editing=false;this._refreshSonosVolumes();});box.append(slider,value);row.append(box);this._sonosVolumeInputs.set(p.id,{slider,value});
+          const box=make("label","sonos-volume"),slider=make("input"),value=make("span","muted");slider.type="range";slider.min="0";slider.max="100";slider.step="1";slider.setAttribute("aria-label",t.volume+": "+p.name);slider.addEventListener("input",()=>{value.textContent=slider.value+"%";slider._editing=true;});slider.addEventListener("change",()=>{slider._editing=false;this._setSonosVolume(p.id,Number(slider.value));});volumeWheel(slider,percent=>{slider._editing=false;return this._setSonosVolume(p.id,percent);});slider.addEventListener("blur",()=>{slider._editing=false;this._refreshSonosVolumes();});box.append(slider,value);row.append(box);this._sonosVolumeInputs.set(p.id,{slider,value});
         }
         this._sonos.append(row);
       }
@@ -1063,6 +1080,7 @@
     }
   }
   customElements.define(PANEL_TAG,NLRadioPanel);
+  if(!customElements.get("nl-radio-panel-v112"))customElements.define("nl-radio-panel-v112",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110"))customElements.define("nl-radio-panel-v110",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110b2"))customElements.define("nl-radio-panel-v110b2",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110b1"))customElements.define("nl-radio-panel-v110b1",class extends NLRadioPanel {});

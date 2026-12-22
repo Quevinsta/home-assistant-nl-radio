@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+- Add mouse-wheel volume adjustment (one percentage point per event) on active shared, individual and Sonos volume sliders, including the standalone playback widget (#8). Keep normal page scrolling, keyboard/drag behavior and existing playback guards.
+
 ## 1.1.3
 
 - Fix native Sonos playback of known extensionless MP3 radio streams (including SLAM!, Sublime Jazz and 100% NL) through `nl_radio.play_station` (#6). Use the Sonos radio URI prefix only for the native Sonos platform; preserve other players, custom/unknown-format streams and working .mp3 URLs.
