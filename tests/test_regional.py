@@ -54,6 +54,25 @@ class RegionalTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(result,await p.fetch('regional',[ok,bad]));self.assertCountEqual(calls,['/ok','/bad'])
         finally: await runner.cleanup()
 
+    async def test_joy_radio_icy_caps_and_logo(self):
+        from nl_radio_client_test.station_logos import station_logo, safe_logo_url
+        station=next(s for s in STATIONS if s.id=='regional_joy')
+        self.assertEqual(station.stream_url, 'https://stream.joyradio.nl/joyradio')
+        self.assertEqual(station.provider, 'regional_icy')
+        self.assertEqual(safe_logo_url(station_logo(station)), 'https://joyradio.nl/wp-content/uploads/2025/08/JoyRadio-logo.jpg')
+        async def handler(request):
+            title=b"StreamTitle='WILL SMITH - MIAMI';StreamUrl='';"
+            title=title.ljust((len(title)+15)//16*16,b'\0')
+            return web.Response(body=b'a'*16000+bytes([len(title)//16])+title,headers={'icy-metaint':'16000','Content-Type':'audio/mpeg'})
+        app=web.Application();app.router.add_get('/',handler)
+        runner=web.AppRunner(app);await runner.setup()
+        try:
+            await web.TCPSite(runner,'127.0.0.1',0).start()
+            async with ClientSession() as session:
+                result=await RegionalProvider(session).fetch('regional',[replace(station,stream_url=f'http://127.0.0.1:{runner.addresses[0][1]}/')])
+                self.assertEqual((result[station.id].artist,result[station.id].title),('WILL SMITH','Miami'))
+        finally: await runner.cleanup()
+
     def test_regiogroei_channel_date_and_literal_only(self):
         script='''<script>window.__NUXT__=(function(a,b,c){return {state:{epg:{channels:[{id:a,startDate:"2026-12-16",data:[{programTitle:b,synopsis:"Morning music",scheduleStart:"2026-12-16T08:00:00Z",scheduleEnd:c,channel:{id:a,type:"radio"}},{programTitle:"Next",scheduleStart:c,scheduleEnd:"2026-12-16T11:00:00Z",channel:{id:a,type:"radio"}}]}]}}}}("radio-west","Morning","2026-12-16T09:00:00Z"));</script>'''
         rows=parse_schedule('regiogroei',script,NOW,'radio-west');cur,nxt=current_and_next(rows,NOW);self.assertEqual((cur.title,nxt.title),('Morning','Next'));self.assertIsNone(cur.dj);self.assertEqual(cur.description,"Morning music")

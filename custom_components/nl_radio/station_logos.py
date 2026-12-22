@@ -48,6 +48,7 @@ CHANNEL_LOGOS = {
     "regional_gelderland": "https://s.regiogroei.cloud/img/favicons/gelderland/android-chrome-192x192.png?v=20260309",
     "regional_noord": "https://s.regiogroei.cloud/img/favicons/groningen/apple-touch-icon.png?v=20260309",
     "regional_fryslan": "https://s.regiogroei.cloud/img/favicons/friesland/apple-touch-icon.png?v=20260309",
+    "regional_joy": "https://joyradio.nl/wp-content/uploads/2025/08/JoyRadio-logo.jpg",
     "regional_oost": "https://s.regiogroei.cloud/img/favicons/oost/apple-touch-icon.png?v=20260309",
     "regional_zeeland": "https://s.regiogroei.cloud/img/favicons/zeeland/apple-touch-icon.png?v=20260309",
     "npo_radio1": "https://www.nporadio1.nl/apple-touch-icon.png",

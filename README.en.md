@@ -13,15 +13,15 @@
 [![Reported installations](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nl_radio.total&label=Reported+installations&logo=home-assistant&color=41BDF5&cacheSeconds=21600)](https://analytics.home-assistant.io/custom_integrations.json)
 [![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.1.1](#new-in-v111) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-94) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
+[New in v1.1.2](#new-in-v112) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.1.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1). Runs entirely inside Home Assistant without a separate server app, account or API key. The maintainer confirmed RC 1 worked in practice; not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.1.2**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.2). Runs entirely inside Home Assistant without a separate server app, account or API key. The maintainer confirmed RC 1 worked in practice; not every hardware combination has been individually tested.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
-| **94** | **13** | **29** | **10** |
+| **95** | **14** | **29** | **10** |
 
 ## Usage statistics
 
@@ -62,7 +62,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 ## Features
 
 **Live radio and programme guides**
-- 94 national, digital and regional stations across 14 radio families; add up to 30 custom streams.
+- 95 national, digital and regional stations across 14 radio families; add up to 30 custom streams.
 - Live artist/title, album artwork as native image entities, programme guides and presenters where provided, and recent tracks.
 - Direct radio playback through compatible Home Assistant players and Media Browser.
 
@@ -75,6 +75,11 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Seven blueprints, including AWTRIX 3/NG, notifications, NFC and a radio alarm with optional volume ramp.
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
+
+## New in v1.1.2
+
+- The Favorites filter survives dashboard navigation (per user and browser).
+- Joy Radio added under Regional, with live artist/title and official logo. Select it in the integration options.
 
 ## New in v1.1.1
 
@@ -107,7 +112,7 @@ The first stable release brings together 28 beta releases and RC 1. The function
 - Export/import versioned personal-preferences JSON via **Settings → Radio**. The backup includes presets and their speaker entity IDs, favorites, colors and layout, but not credentials, stream URLs or listening history. Apply the validated import explicitly; current player/station and integration configuration remain intact. Presets and following are browser-local; favorite order and station colors may sync.
 - The radio alarm blueprint optionally raises volume gradually from a chosen start to end percentage over 1–15 minutes (off by default). For the ramp, select one explicit volume-capable media-player entity that reports the original stream URL as its media_content_id. Otherwise the ramp stops at the initial volume. Pausing, changing the stream or manually adjusting the volume by more than about two percentage points also stops the ramp. Re-import the blueprint and reload automations to refresh an existing installation. Wrapped is deferred.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.2) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
@@ -217,11 +222,11 @@ Open NL Radio in the sidebar after restarting Home Assistant. Search grouped sta
 
 Use **Settings → Devices & services → NL Radio → Configure** to select a 30, 45 or 60-second metadata refresh interval (30 remains the default). A 60-second interval halves scheduled metadata rounds, not all other requests. At most 12 music metadata requests run concurrently; repeated brand outages trigger bounded retry backoff. Programme guides retain their own interval. Up to 1024 verified artwork links are retained for up to 24 hours, including across restart; no cover image files are stored on disk. Album and station images share a 16 MiB memory cache and four parallel downloads. **Source status** shows the cover source or search state for current tracks. Outside Mediahuis, missing artwork without an ISRC can use Deezer as a fallback after MusicBrainz.
 
-## Stations (94)
+## Stations (95)
 
-94 national, digital and regional stations, covering all Dutch provinces. Expand one of the fourteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
+95 national, digital and regional stations, covering all Dutch provinces. Expand one of the fourteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
 
-See the [complete station selection](README.md#zenders-94) in the Dutch README.
+See the [complete station selection](README.md#zenders-95) in the Dutch README.
 
 <details>
 <summary><strong>Radio families</strong></summary>
@@ -241,14 +246,14 @@ See the [complete station selection](README.md#zenders-94) in the Dutch README.
 | Sublime (5) | Sublime, Jazz, R&B 90s & 00s, Soul Classics, Sunday Chill |
 | Radio Noordzee (1) | Radio Noordzee |
 | BNR (2) | BNR Nieuwsradio, Business Beats |
-| Regional (13) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost |
+| Regional (14) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost, Joy Radio |
 
 </details>
 
 <details>
 <summary><strong>Regional data (beta 11)</strong></summary>
 
-- Music: Omroep Brabant, Zeeland, Fryslân, Gelderland and Rijnmond expose artist/title in their own ICY audio streams. Cover lookup and local history are available. `observed_at` records detection time, not broadcast start; duration and exact start remain unknown. Only selected ICY stations are sampled every 60 seconds, reading at most two bounded audio blocks; audio is not stored or relayed. This adds network traffic. Identical consecutive labels are conservatively deduplicated.
+- Music: Omroep Brabant, Zeeland, Fryslân, Gelderland, Rijnmond and Joy Radio expose artist/title in their own ICY audio streams. Cover lookup and local history are available. `observed_at` records detection time, not broadcast start; duration and exact start remain unknown. Only selected ICY stations are sampled every 60 seconds, reading at most two bounded audio blocks; audio is not stored or relayed. This adds network traffic. Identical consecutive labels are conservatively deduplicated.
 - Programme guide: those five plus Radio M Utrecht, L1, Drenthe, Noord, West and Oost (eleven in total). Official regional guides do not expose reliable structured presenter names, so they remain unknown. Brabant guide derives end from the next listed start and omits the final slot without a confirmed end.
 - NH Radio and Omroep Flevoland remain stream-only; six other regional stations have programme but no verified music metadata.
 

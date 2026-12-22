@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.2
+
+- Remember the Favorites / All stations filter locally per Home Assistant user when reopening the Control Center (#3).
+- Add Joy Radio to the regional catalogue (95 stations) with its official HTTPS MP3 stream, verified ICY artist/title metadata and a 1080px official logo (#4). Existing users can select it under integration options.
+
 ## 1.1.1
 
 - Fix holiday header decorations: Christmas hat anchored to the logo; separate, clipped snowflakes, sparkling stars and confetti instead of the animated tricolor bar. Preserve the sticky header, mobile layout and motion preferences.
