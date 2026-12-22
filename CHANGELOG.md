@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3
+
+- Fix native Sonos playback of known extensionless MP3 radio streams (including SLAM!, Sublime Jazz and 100% NL) through `nl_radio.play_station` (#6). Use the Sonos radio URI prefix only for the native Sonos platform; preserve other players, custom/unknown-format streams and working .mp3 URLs.
+- Recognize both Sonos radio URI forms in local listening statistics and active radio detection.
+
 ## 1.1.2
 
 - Remember the Favorites / All stations filter locally per Home Assistant user when reopening the Control Center (#3).

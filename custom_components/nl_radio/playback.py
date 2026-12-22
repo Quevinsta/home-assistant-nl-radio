@@ -4,9 +4,10 @@ import voluptuous as vol
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, entity_registry as er
 
 from .const import DOMAIN
+from .stream_urls import playback_url
 
 SERVICE_PLAY_STATION = "play_station"
 
@@ -34,9 +35,11 @@ def async_register_playback(hass: HomeAssistant):
         player = call.data["media_player"]
         if not player.startswith("media_player."):
             raise ServiceValidationError(translation_domain=DOMAIN, translation_key="invalid_player")
+        registered = er.async_get(hass).async_get(player)
+        stream = playback_url(station, registered.platform if registered else None)
         # Forward the original context so HA retains the caller's permissions.
         await hass.services.async_call("media_player", "play_media", {
-            "entity_id": player, "media_content_id": station.stream_url,
+            "entity_id": player, "media_content_id": stream,
             "media_content_type": "music",
         }, blocking=True, context=call.context)
 

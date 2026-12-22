@@ -264,6 +264,19 @@ async def main():
                     {"station": "joe", "media_player": "media_player.test"}, blocking=True)
                 assert calls == [{"entity_id":"media_player.test", "media_content_type":"music",
                                   "media_content_id":item.url}], calls
+                # Native Sonos platform detection, not a speaker name or brand guess.
+                registry = er.async_get(hass)
+                sonos = registry.async_get_or_create("media_player", "sonos", "test_sonos").entity_id
+                ma = registry.async_get_or_create("media_player", "music_assistant", "test_ma").entity_id
+                from custom_components.nl_radio.const import STATION_BY_ID
+                stream = STATION_BY_ID["slam_slam"].stream_url
+                for target, expected in ((sonos, "x-rincon-mp3radio://" + stream), (ma, stream)):
+                    await hass.services.async_call("nl_radio", "play_station",
+                        {"station": "slam_slam", "media_player": target}, blocking=True)
+                    assert calls[-1] == {"entity_id": target, "media_content_type": "music",
+                                        "media_content_id": expected}, calls[-1]
+                for entity_id in (sonos, ma):
+                    registry.async_remove(entity_id)
                 try:
                     await hass.services.async_call("nl_radio", "play_station",
                         {"station": "joe", "media_player": "sensor.test"}, blocking=True)

@@ -7,14 +7,17 @@ from urllib.parse import urlsplit
 
 from .const import STATIONS
 from .station_colors import station_color
+from .stream_urls import SONOS_RADIO_PREFIX
 
 
 def stream_identity(value):
     """Match exact direct URLs (including query); tolerate Sonos' radio prefix."""
     if not isinstance(value, str):
         return None
-    if value.startswith("x-rincon-mp3radio://"):
-        value = "https://" + value.removeprefix("x-rincon-mp3radio://")
+    if value.startswith(SONOS_RADIO_PREFIX):
+        value = value.removeprefix(SONOS_RADIO_PREFIX)
+        if "://" not in value:
+            value = "https://" + value
     try:
         u = urlsplit(value)
         if u.scheme in ("http", "https") and u.hostname and not u.username and not u.password:
