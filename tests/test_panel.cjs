@@ -32,7 +32,7 @@ const path=require("node:path");
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
       window.panel=document.createElement("nl-radio-panel-v120b1");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
-    const panel=page.locator("nl-radio-panel-v120b1");
+    const panel=page.locator("body > nl-radio-panel-v120b1");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
     assert.equal(await panel.locator(".version").textContent(),"v1.0.0");
