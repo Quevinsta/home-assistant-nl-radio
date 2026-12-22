@@ -69,7 +69,7 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 
 ## Ontwikkeling: v1.2.0 beta 1 — Spotify
 
-Dit is een experimentele ontwikkelbranch; de stabiele versie blijft v1.1.4.
+Dit is een experimentele prerelease; de stabiele versie blijft v1.1.4.
 
 - Configureer de [Spotify-provider in Music Assistant](https://www.music-assistant.io/music-providers/spotify/) (Spotify Premium vereist) en maak een Music Assistant-speaker zichtbaar in NL Radio.
 - Het tabblad **Spotify** verschijnt wanneer de zoek- en afspeelacties van Music Assistant en een compatibele zichtbare speler beschikbaar zijn. Kies een speaker, zoek op nummer, artiest, album of playlist. Alleen expliciet herkenbare Spotify-resultaten worden getoond. Klik op Afspelen om de audio op de gekozen speaker te vervangen; openen of zoeken start nooit automatisch muziek.
