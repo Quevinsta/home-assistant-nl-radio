@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.1
+
+- Add an optional Spotify tab using the existing Music Assistant search and playback actions. Search tracks, artists, albums and playlists; show only explicitly identified Spotify catalog results and play exact URIs on a chosen visible Music Assistant speaker. No Spotify credentials or new dependency.
+- Find radio tracks from the now-playing, history and favorite-track views. Spotify playback is explicit and does not change station selection or count as radio listening. The tab is hidden without compatible Music Assistant services and players. Playlist editing and separate music statistics are deferred.
+
 ## 1.1.4
 
 - Add mouse-wheel volume adjustment (one percentage point per event) on active shared, individual and Sonos volume sliders, including the standalone playback widget (#8). Keep normal page scrolling, keyboard/drag behavior and existing playback guards.
