@@ -10,7 +10,6 @@
 
 [![Stabiele release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integratie&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
-[![Gemelde installaties](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nl_radio.total&label=Gemelde+installaties&logo=home-assistant&color=41BDF5&cacheSeconds=21600)](https://analytics.home-assistant.io/custom_integrations.json)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
 [Nieuw in v1.1.4](#nieuw-in-v114) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
@@ -23,11 +22,11 @@
 | :---: | :---: | :---: | :---: |
 | **95** | **14** | **29** | **10** |
 
-## Gebruiksstatistieken
+## Downloadstatistieken
 
-De teller bovenaan toont gemelde installaties via de vrijwillige Home Assistant Analytics. Alleen deelnemende installaties worden geteld; ontbrekende cijfers betekenen niet nul. NL Radio verzamelt of verstuurt zelf geen telemetrie.
+NL Radio verzamelt of verstuurt zelf geen telemetrie.
 
-Het [dagelijkse GitHub-rapport per versie](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/usage.yml) toont deze cijfers naast beschikbare downloads van releasebestanden. Updates en herhaalde downloads tellen mee; downloads van automatische broncode-archieven zijn niet beschikbaar via de release-API. Vanaf v1.1.1 gebruiken HACS-releases `nl_radio.zip`, zodat GitHub downloads van dat bestand afzonderlijk telt. Oudere versies zonder ZIP zijn niet meetbaar. De downloadbadge telt alle GitHub-releasebestanden, niet uitsluitend HACS-downloads. De [Download statistics-workflow](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml) toont specifiek ZIP-downloads per versie, stabiel/bèta en wijzigingen over 1, 7 en 30 dagen zodra snapshots bestaan. JSON-snapshots blijven maximaal 90 dagen beschikbaar.
+Updates en herhaalde downloads tellen mee; downloads van automatische broncode-archieven zijn niet beschikbaar via de release-API. Vanaf v1.1.1 gebruiken HACS-releases `nl_radio.zip`, zodat GitHub downloads van dat bestand afzonderlijk telt. Oudere versies zonder ZIP zijn niet meetbaar. De downloadbadge telt alle GitHub-releasebestanden, niet uitsluitend HACS-downloads. De [Download statistics-workflow](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml) toont specifiek ZIP-downloads per versie, stabiel/bèta en wijzigingen over 1, 7 en 30 dagen zodra snapshots bestaan. JSON-snapshots blijven maximaal 90 dagen beschikbaar.
 
 Voor beheerders: publiceer volgende versies via **Publish release with HACS ZIP** op main nadat het manifest is bijgewerkt. De workflow controleert het ZIP-bestand en maakt na publicatie automatisch een downloadrapport. De ZIP-inhoud is getest; praktijkcontrole van installatie en downgrade via HACS volgt. Oudere releases zonder ZIP kunnen een handmatige installatie uit het bronarchief vereisen.
 
