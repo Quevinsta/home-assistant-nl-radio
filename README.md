@@ -67,6 +67,15 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
+## Ontwikkeling: v1.2.0 beta 1 — Spotify
+
+Dit is een experimentele ontwikkelbranch; de stabiele versie blijft v1.1.4.
+
+- Configureer de [Spotify-provider in Music Assistant](https://www.music-assistant.io/music-providers/spotify/) (Spotify Premium vereist) en maak een Music Assistant-speaker zichtbaar in NL Radio.
+- Het tabblad **Spotify** verschijnt wanneer de zoek- en afspeelacties van Music Assistant en een compatibele zichtbare speler beschikbaar zijn. Kies een speaker, zoek op nummer, artiest, album of playlist. Alleen expliciet herkenbare Spotify-resultaten worden getoond. Klik op Afspelen om de audio op de gekozen speaker te vervangen; openen of zoeken start nooit automatisch muziek.
+- **Zoek op Spotify** bij het actuele nummer, de geschiedenis of favoriete nummers vult artiest en titel alvast in. Je start de zoekactie zelf. NL Radio voegt geen eigen Spotify-login of server toe.
+- Problemen met de provider of onvoldoende rechten op het entiteitsregister kunnen zoeken verhinderen. Native Spotify Connect, playlists bewerken en afzonderlijke muziekstatistieken zijn nog niet inbegrepen. De radio blijft zelfstandig werken.
+
 ## Nieuw in v1.1.4
 
 - Regel het volume met het muiswieltje boven de volumeschuif: omhoog of omlaag in stappen van één procentpunt. Werkt voor gezamenlijke en individuele speakerregelaars, de Sonos-tab en de losse afspeelbedieningskaart. Scrollen buiten de volumeschuif blijft ongewijzigd.
