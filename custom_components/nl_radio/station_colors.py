@@ -37,6 +37,7 @@ STATION_COLORS = {
     "regional_nh": (0, 155, 255),
     "regional_rijnmond": (0, 175, 255),
     "regional_west": (255, 90, 180),
+    "regional_joy": (220, 225, 75),
     "regional_oost": (0, 180, 255),
 }
 

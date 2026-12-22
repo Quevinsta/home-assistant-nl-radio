@@ -72,9 +72,9 @@ class TestMetadata(unittest.TestCase):
         for url in ("https://evil.example/a", "https://cdn-metadata.mediahuisradio.nl@evil.example/x", "https://cdn-metadata.mediahuisradio.nl:123/x"):
             self.assertIsNone(api.cover_url(url))
     def test_streams_and_ids(self):
-        self.assertEqual(len(STATIONS), 94)
-        self.assertEqual(len({s.stream_url for s in STATIONS}), 94)
-        self.assertEqual(len({s.id for s in STATIONS}), 94)
+        self.assertEqual(len(STATIONS), 95)
+        self.assertEqual(len({s.stream_url for s in STATIONS}), 95)
+        self.assertEqual(len({s.id for s in STATIONS}), 95)
         self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam", "npo", "538", "radio10", "sky", "qmusic", "sublime", "joe", "kink", "bnr", "noordzee", "regional"})
     def test_select_subset(self):
         chosen = selected_stations(["slam_slam", "100nl_web03"])
@@ -147,9 +147,9 @@ class TestHttp(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(await client.fetch()), 25)
             self.assertEqual(client.retry_after, {})
 
-    async def test_all_94_stations_share_bounded_request_limiter(self):
+    async def test_all_95_stations_share_bounded_request_limiter(self):
         client = self.client(STATIONS)
-        self.assertEqual(len(client.stations), 94)
+        self.assertEqual(len(client.stations), 95)
         for provider in client.providers.values():
             if hasattr(provider, "shared"):
                 self.assertIs(provider.shared, client.shared)

@@ -13,15 +13,15 @@
 [![Gemelde installaties](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fanalytics.home-assistant.io%2Fcustom_integrations.json&query=%24.nl_radio.total&label=Gemelde+installaties&logo=home-assistant&color=41BDF5&cacheSeconds=21600)](https://analytics.home-assistant.io/custom_integrations.json)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[Nieuw in v1.1.1](#nieuw-in-v111) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-94) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
+[Nieuw in v1.1.2](#nieuw-in-v112) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen)
 
 </div>
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. RC 1 is in de praktijk goed bevonden door de maker; niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.2**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.2). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. RC 1 is in de praktijk goed bevonden door de maker; niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
-| **94** | **13** | **29** | **10** |
+| **95** | **14** | **29** | **10** |
 
 ## Gebruiksstatistieken
 
@@ -62,7 +62,7 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 ## Functies
 
 **Live radio en programmagids**
-- 94 landelijke, digitale en regionale stations in 14 radiofamilies; voeg maximaal 30 eigen streams toe.
+- 95 landelijke, digitale en regionale stations in 14 radiofamilies; voeg maximaal 30 eigen streams toe.
 - Actuele artiest en titel, albumhoes als native afbeeldingsentiteit, programmagids, dj indien bekend en recent afgespeelde nummers.
 - Direct radio afspelen via compatibele Home Assistant-mediaspelers en de Media Browser.
 
@@ -75,6 +75,11 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Zeven blueprints, waaronder AWTRIX 3/NG, meldingen, NFC en radiowekker met optionele geleidelijke volumeopbouw.
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
+
+## Nieuw in v1.1.2
+
+- De Favorieten-filter blijft actief na het wisselen van dashboard (per gebruiker en browser).
+- Joy Radio toegevoegd onder Regionaal, inclusief live artiest/titel en officieel logo. Selecteer de zender bij de integratieopties.
 
 ## Nieuw in v1.1.1
 
@@ -109,7 +114,7 @@ De eerste stabiele release bundelt 28 bètaversies en RC 1. De functionaliteit v
 - **JSON exporteren/importeren** onder **Instellingen → Radio** bewaart of herstelt persoonlijke voorkeuren, presets, favorieten, kleuren en indeling. Controleer het bestand en klik op Import toepassen. Het bevat speaker-entiteit-ID’s voor presets, maar geen stream-URL’s, inloggegevens of luistergeschiedenis. De actuele speler/zender en integratieconfiguratie blijven behouden. Presets en automatisch volgen blijven browser-lokaal; eigen favorietenvolgorde en zenderkleuren kunnen optioneel synchroniseren.
 - De radiowekker kan optioneel het volume geleidelijk verhogen (zie Blueprints). Wrapped volgt later.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.1) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.2) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 
@@ -230,14 +235,14 @@ Vanaf bèta 11 leveren vijf regionale zenders artiest en titel via hun eigen ICY
 
 Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** kies je een metadata-interval van 30, 45 of 60 seconden. Standaard blijft 30 seconden; 60 halveert het geplande aantal metadata-rondes (niet alle overige API-verzoeken). Maximaal 12 metadata-verzoeken lopen tegelijk; bij herhaalde merkstoringen wordt tijdelijk minder vaak geprobeerd. Programmagidsen houden hun eigen interval. De integratie bewaart maximaal 1024 geverifieerde hoeslinks met een geldigheid tot 24 uur, ook na een herstart; er worden geen albumhoesbestanden op schijf opgeslagen. Album- en zenderafbeeldingen delen een 16 MiB-geheugencache met maximaal vier gelijktijdige downloads. In **Bronstatus** zie je per actuele track de artworkbron of zoekstatus. Bij ontbrekende artwork zonder ISRC kan ook buiten Mediahuis Deezer als fallback gebruikt worden na MusicBrainz.
 
-## Zenders (94)
+## Zenders (95)
 
-94 landelijke, digitale en regionale stations, verdeeld over veertien radiofamilies. Alle Nederlandse provincies zijn vertegenwoordigd.
+95 landelijke, digitale en regionale stations, verdeeld over veertien radiofamilies. Alle Nederlandse provincies zijn vertegenwoordigd.
 
 De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien standaard ingeklapte radiofamilies met hun eigen merknaam om meerdere stations aan te vinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
 
 <details>
-<summary><strong>Bekijk alle 94 radiozenders</strong></summary>
+<summary><strong>Bekijk alle 95 radiozenders</strong></summary>
 
 | Radiofamilie | Stations |
 |---|---|
@@ -254,7 +259,7 @@ De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien 
 | Sublime (5) | Sublime, Jazz, R&B 90s & 00s, Soul Classics, Sunday Chill |
 | Radio Noordzee (1) | Radio Noordzee |
 | BNR (2) | BNR Nieuwsradio, Business Beats |
-| Regionaal (13) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost |
+| Regionaal (14) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost, Joy Radio |
 
 </details>
 
@@ -266,6 +271,7 @@ De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien 
 | Omroep Brabant Radio | Ja | Ja |
 | Omroep Zeeland Radio | Ja | Ja |
 | Omrop Fryslân Radio | Ja | Ja |
+| Joy Radio | Ja | — |
 | Radio Gelderland | Ja | Ja |
 | Radio Rijnmond | Ja | Ja |
 | Radio M Utrecht | — | Ja |
@@ -396,7 +402,7 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Entiteiten
 
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1021 entiteiten bij alle 94 zenders.
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1032 entiteiten bij alle 95 zenders.
 
 Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. De bestaande URL-sensoren blijven compatibel.
 

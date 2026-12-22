@@ -20,3 +20,5 @@ Op 21 december 2026 zijn de werkelijk geselecteerde logo-URL's van alle 94 stati
 57 stations hebben een bronafbeelding van minimaal 512 pixels aan de kortste zijde. De overige 37 hebben een bronafbeelding van 180–300 pixels. Geen enkel station gebruikt meer een bron onder 128 pixels. Sommige themakanalen gebruiken nog hetzelfde familie- of appicoon als de hoofdzender; dit zijn geen afzonderlijke themalogo's. Voor de kleinere logo's is geen grotere geverifieerde afbeelding geselecteerd; er worden geen kunstmatig opgeschaalde afbeeldingen aangeboden.
 
 Bij ontbreken van een albumhoes behoudt het logo in het Control Center (inclusief fullscreen) en de dashboardkaart zijn maximale oorspronkelijke afbeeldingsgrootte via CSS `object-fit: scale-down`. Albumhoezen behouden hun normale weergave. Bij latere bronstoringen is het lokale NL-logo de fallback. De resultaten zijn een momentopname: externe afbeeldingen kunnen wijzigen of verdwijnen.
+
+**Aanvulling v1.1.2:** Joy Radio gebruikt het officiële vierkante logo (1080 × 1080), opgehaald en gedecodeerd op 22 december 2026. De oorspronkelijke audit hierboven blijft een historische momentopname van 94 stations.

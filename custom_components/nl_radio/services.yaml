@@ -192,6 +192,8 @@ play_station:
             label: Radio Rijnmond
           - value: regional_west
             label: Radio West
+          - value: regional_joy
+            label: Joy Radio
           - value: regional_oost
             label: Radio Oost
           mode: dropdown

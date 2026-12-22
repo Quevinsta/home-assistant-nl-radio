@@ -222,6 +222,8 @@ STATIONS = (
             "https://d2e9xgjjdd9cr5.cloudfront.net/icecast/rijnmond/radio-mp3", "https://www.rijnmond.nl/", "Radio Rijnmond"),
     Station("regional_west", "Radio West", "stream_only", "regional", "west",
             "https://d3jhv0ayn0z3fg.cloudfront.net/icecast/omroepwest/radio", "https://www.omroepwest.nl/", "Radio West"),
+    Station("regional_joy", "Joy Radio", "regional_icy", "regional", "joy",
+            "https://stream.joyradio.nl/joyradio", "https://joyradio.nl/", "Joy Radio"),
     Station("regional_oost", "Radio Oost", "stream_only", "regional", "oost",
             "https://streams.rtvoost.nl/audio/oost/mp3", "https://www.oost.nl/", "Radio Oost"),
 )
