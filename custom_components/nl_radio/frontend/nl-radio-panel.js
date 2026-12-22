@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v112";
+  const PANEL_TAG="nl-radio-panel-v114";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -34,6 +34,8 @@
   Object.assign(strings.en,{radioSettings:"Radio",quick:"Quick selection",presets:"Radio presets",savePreset:"Save current station and speaker",removePreset:"Remove preset",presetUnavailable:"Station or speaker unavailable",recentStations:"Recently listened",suggestions:"You might also like",playingBadge:"Live on selected speaker",followRadio:"Follow playing radio station",followHelp:"Changes the display only, not audio playback.",stationColors:"Use station colors",favoriteOrder:"Custom favorite order",backup:"Back up preferences",exportPrefs:"Export JSON",importPrefs:"Import JSON",importApply:"Apply import",importCancel:"Cancel",importReady:"File validated. Personal preferences will be replaced; audio and integration configuration are unchanged.",importFailed:"Invalid or unsupported preferences file.",importDone:"Preferences imported.",volumeFailed:"Volume change failed.",backupHelp:"Includes personal layout, colors, favorites, presets and speaker IDs. No credentials or listening history."});
   Object.assign(strings.nl,{extraSpeakers:"Extra mediaspelers",selectedSpeakers:"geselecteerd",mainSpeaker:"Hoofdmediaspeler",multiHelp:"Kies extra speakers voor dezelfde zender. Onafhankelijke streams lopen mogelijk niet synchroon.",groupAuto:"Automatisch groeperen bij afspelen",groupAutoHelp:"Alleen bekende, compatibele groepen. Bestaande groepen worden niet automatisch losgekoppeld.",groupUnsafe:"Deze selectie kan niet veilig automatisch worden gegroepeerd.",missingSpeakers:"Een of meer gekozen mediaspelers zijn niet beschikbaar. Pas de selectie aan.",multiVolume:"Gezamenlijk volume",individualVolume:"Volume per speaker",mixedVolume:"Gemengd",partialError:"Niet alle opdrachten zijn gelukt.",holidayThemes:"Feestdagenthema",holidayAuto:"Automatisch",holidayNormal:"Normale vormgeving",holidayChristmas:"Kerst",holidayEve:"Oudjaar",holidayNewYear:"Nieuwjaar",holidayPreviewHelp:"Kies een thema om het meteen te bekijken. Kies Automatisch om weer de kalender te volgen.",holidayAnimation:"Feestdagenanimatie",christmas:"Fijne kerstdagen!",newYearsEve:"Fijne jaarwisseling!",newYear:"Gelukkig nieuwjaar!",holidayHelp:"Automatisch op 24–26 december, 31 december en 1 januari (Nederlandse tijd).",multiTimer:"Slaaptimer en automatisch volgen gelden voor de hoofdmediaspeler."});
   Object.assign(strings.en,{extraSpeakers:"Additional media players",selectedSpeakers:"selected",mainSpeaker:"Primary media player",multiHelp:"Choose additional speakers for the same station. Independent streams may not be synchronized.",groupAuto:"Automatically group on playback",groupAutoHelp:"Known compatible groups only. Existing groups are never automatically dissolved.",groupUnsafe:"This selection cannot be safely grouped automatically.",missingSpeakers:"One or more selected media players are unavailable. Adjust your selection.",multiVolume:"Shared volume",individualVolume:"Volume per speaker",mixedVolume:"Mixed",partialError:"Not all commands succeeded.",holidayThemes:"Holiday theme",holidayAuto:"Automatic",holidayNormal:"Normal appearance",holidayChristmas:"Christmas",holidayEve:"New Year’s Eve",holidayNewYear:"New Year",holidayPreviewHelp:"Choose a theme to preview it immediately. Select Automatic to follow the calendar again.",holidayAnimation:"Holiday animation",christmas:"Merry Christmas!",newYearsEve:"Happy New Year's Eve!",newYear:"Happy New Year!",holidayHelp:"Automatic on December 24–26, December 31 and January 1 (Dutch time).",multiTimer:"Sleep timer and automatic station following apply to the primary media player."});
+  Object.assign(strings.nl,{cardStation:"Radiozender",cardFavorites:"Favoriete zenders",cardAutoPlay:"Direct afspelen bij zenderkeuze",cardMulti:"Meerdere mediaspelers toestaan (zonder vaste speler)",cardFollow:"Volg de spelende zender",cardSearch:"Zoek op zender of merk",cardChoose:"Kies een radiozender"});
+  Object.assign(strings.en,{cardStation:"Radio station",cardFavorites:"Favorite stations",cardAutoPlay:"Play immediately on station selection",cardMulti:"Allow multiple media players (without a fixed player)",cardFollow:"Follow the playing station",cardSearch:"Search by station or brand",cardChoose:"Choose a radio station"});
   const syncFields=["favorites","tracks","order","hidden","wide","layoutVersion","appearance","stationColors","favoriteOrder"];
   const syncStorageKey="nl_radio_preferences_v1";
   const csvCell=value=>'"'+String(value??"").replace(/^[\x00-\x20]*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
@@ -138,6 +140,23 @@
   const clock=(value,lang)=>{const d=new Date(value);return value&&Number.isFinite(d.getTime())?d.toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Amsterdam"}):"";};
   const attrs=s=>available(s)?s.attributes||{}:{};
   const supported=(p,flag)=>Boolean((Number(p?.s?.attributes?.supported_features)||0)&flag);
+  // Wheel only on an enabled volume slider, never on the surrounding page.
+  // One percentage point per gesture; reuse the regular service/busy guards.
+  function volumeWheel(slider, commit){
+    slider.addEventListener("wheel",event=>{
+      if(slider.disabled||event.ctrlKey||event.metaKey||event.shiftKey||
+          !Number.isFinite(event.deltaY)||!event.deltaY||Math.abs(event.deltaX||0)>Math.abs(event.deltaY))return;
+      if(!event.cancelable)return;
+      event.preventDefault();
+      const current=Number(slider.value);
+      if(!Number.isFinite(current))return;
+      const next=Math.max(0,Math.min(100,Math.round(current)-Math.sign(event.deltaY)));
+      if(next===current)return;
+      slider.value=String(next);
+      return commit(next);
+    },{passive:false});
+  }
+
   const GROUPING=524288; // Home Assistant MediaPlayerEntityFeature.GROUPING
   const groupPlatform=(hass,p)=>hass?.entities?.[p.id]?.platform;
   const isSonosPlayer=(hass,p)=>{
@@ -250,6 +269,14 @@
         .main{grid-template-columns:repeat(2,minmax(0,1fr))}.main>.wide{grid-column:1/-1}.wrap.no-finder{grid-template-columns:1fr}.settings{max-width:1460px;margin:12px auto;padding:16px;display:grid;gap:6px}.settings-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--divider-color,#303747);padding:6px}.settings-row>span{flex:1;min-width:100px}.settings-row button{min-height:32px;padding:4px 8px}.bar .button{min-height:34px;padding:6px 9px}.track-save{margin-top:12px}.timer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.timer input{max-width:74px;padding:6px;border-radius:8px;background:var(--secondary-background-color);border:1px solid var(--divider-color)}.timer .muted{flex-basis:100%}.favorite-row{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--divider-color);padding:8px 0}.favorite-row>div{min-width:0;overflow-wrap:anywhere}.diag-row{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--divider-color)}.daypick{margin-bottom:8px}.stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--divider-color)}[hidden]{display:none!important}
         :host([full]){position:fixed;inset:0;z-index:10000;height:100dvh;background:var(--primary-background-color,#10151d)}:host([full]) .wrap{grid-template-columns:1fr;max-width:1400px;min-height:calc(100dvh - 70px);align-items:center}:host([full]) .main{display:block}:host([full]) .hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;border:0;background:transparent}:host([full]) .cover{max-height:70vh}:host([full]) .title{font-size:clamp(28px,5vw,68px)}:host([full]) .artist{font-size:clamp(18px,3vw,34px)}:host([full]) .program{font-size:clamp(15px,2vw,24px)}
         :host([embedded]){height:auto;overflow:visible;background:transparent}:host([embedded]) .bar{display:none}:host([embedded]) .wrap{display:block;padding:0;max-width:none}:host([embedded]) .main{display:block}:host([embedded]) .box{border-radius:var(--ha-card-border-radius,12px);background:var(--ha-card-background,var(--card-background-color));border-color:var(--ha-card-border-color,var(--divider-color));box-shadow:var(--ha-card-box-shadow)}:host([embedded]) .hero{display:flex;flex-direction:column;align-items:stretch}:host([embedded]) .cover{max-width:220px;align-self:center}:host([embedded][view="cover"]) .hero>div{display:none}:host([embedded][view="programme"]) .hero .cover,:host([embedded][view="programme"]) .hero .title,:host([embedded][view="programme"]) .hero .artist,:host([embedded][view="programme"]) .hero .now-label,:host([embedded][view="programme"]) .hero .track-save{display:none}:host([embedded]) .finder{position:static;max-height:360px}
+        .card-picker{display:grid;gap:7px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--divider-color,#303747)}
+        .card-search{width:100%;min-width:0;padding:7px 9px;border-radius:8px;border:1px solid var(--divider-color,#303747);background:var(--secondary-background-color,#151c27)}
+        .card-station-row{display:flex;align-items:center;gap:6px;min-width:0}.card-station-row select{flex:1;min-width:0;margin:0}.card-favorite{min-width:40px;padding:5px 8px}
+        .card-favorites{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:3px;min-width:0}
+        .card-preset{flex:none;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-width:68px;max-width:100px;min-height:65px;padding:6px;border:1px solid var(--divider-color,#303747);border-radius:8px;background:var(--secondary-background-color,#263141);text-align:center;font-size:11px}
+        .card-preset[aria-pressed=true]{border:2px solid var(--primary-color,#1686d9);font-weight:650}.card-preset img{width:32px;height:32px;object-fit:contain;border-radius:5px}.card-preset span{overflow-wrap:anywhere;line-height:1.2}
+        :host([embedded][view="playback"]){container-type:inline-size}
+        @container(max-width:360px){:host([embedded][view="playback"]) .controlgrid{grid-template-columns:1fr}:host([embedded][view="playback"]) .controls{gap:5px}:host([embedded][view="playback"]) .button{padding:7px;min-height:34px}}
         @media(max-width:850px){.wrap{grid-template-columns:1fr;padding:12px;gap:12px}.finder{position:static;max-height:360px}.main{gap:12px;grid-template-columns:1fr}.twocol{grid-template-columns:1fr}.bar{padding:10px 12px}.hero{grid-template-columns:minmax(96px,145px) 1fr;gap:13px}.box{padding:14px}.title{font-size:24px}.artist{font-size:17px}}@media(max-width:580px){:host([full]) .hero{grid-template-columns:1fr;gap:16px}:host([full]) .cover{max-height:48vh}.bar{flex-wrap:wrap}}@media(max-width:420px){.controlgrid{grid-template-columns:1fr}.hero{grid-template-columns:100px 1fr}.button{padding:8px}.bar .sub{display:none}}
 
         /* Radio studio: two compact work areas and one detail view, not a long dashboard. */
@@ -564,17 +591,27 @@
       filters.append(this._all,this._favorites);this._brandSelect=make("select","select brand-filter");this._brandSelect.addEventListener("change",()=>{this._brand=this._brandSelect.value;this._renderList();});this._matchCount=make("div","muted match-count");this._list=make("div","station-list");this._selection=make("button","selected-station");this._selection.type="button";this._selection.addEventListener("click",()=>this._showSelectedStation());this._quick=make("details","quick-stations");this._quick.hidden=true;finder.append(this._selection,this._search,filters,this._brandSelect,this._quick,this._matchCount,this._list);
       const main=this._main=make("main","main");this._hero=make("section","box hero");
       const controls=this._controls=make("section","box player-box"),cg=make("div","controlgrid"),pbox=make("div"),vbox=make("div");this._playerLabel=make("label","muted");this._player=make("select","select");this._player.id="nlradio-player";this._playerLabel.htmlFor=this._player.id;this._player.addEventListener("change",()=>{this._prefs.player=this._player.value;this._prefs.extraPlayers=this._prefs.player?extraPlayers(this._prefs.extraPlayers,this._prefs.player):[];this._save(["player","extraPlayers"]);this._render();});pbox.append(this._playerLabel,this._player);
+      this._cardPicker=make("section","card-picker");this._cardPicker.hidden=true;
+      const stationLabel=make("label","muted"),selection=make("div","card-station-row");
+      this._cardStationLabel=make("span");this._cardStation=make("select","select");this._cardStation.id="nlradio-card-station";stationLabel.htmlFor=this._cardStation.id;stationLabel.append(this._cardStationLabel);
+      this._cardSearch=make("input","card-search");this._cardSearch.type="text";this._cardSearch.inputMode="search";this._cardSearch.setAttribute("role","searchbox");this._cardSearch.addEventListener("input",()=>this._renderCardPicker());
+      this._cardStation.addEventListener("change",()=>{const key=this._cardStation.value;if(key)return this._chooseCardStation(key);this._cardStation.value=this._prefs.station||"";});
+      this._cardFavorite=this._button("★",()=>this._toggleCardFavorite());this._cardFavorite.classList.add("card-favorite");
+      selection.append(this._cardStation,this._cardFavorite);this._cardFavoriteLabel=make("div","muted");this._cardFavorites=make("div","card-favorites");
+      this._cardPicker.append(stationLabel,this._cardSearch,selection,this._cardFavoriteLabel,this._cardFavorites);
       this._speakerPicker=make("details","speaker-picker");this._speakerSummary=make("summary");this._speakerChoices=make("div","speaker-choices");this._speakerPicker.append(this._speakerSummary,this._speakerChoices);pbox.append(this._speakerPicker);
       this._speakerVolumes=make("details","speaker-volumes");this._speakerVolumeSummary=make("summary");this._speakerVolumeRows=make("div");this._speakerVolumes.append(this._speakerVolumeSummary,this._speakerVolumeRows);
-      this._volumeLabel=make("label","muted");this._volume=make("input");this._volume.type="range";this._volume.min="0";this._volume.max="100";this._volume.id="nlradio-volume";this._volumeLabel.htmlFor=this._volume.id;this._volume.addEventListener("change",()=>this._call("media_player","volume_set",{volume_level:Number(this._volume.value)/100}));this._volumeValue=make("span","muted");const volrow=make("div","volrow");volrow.append(this._volume,this._volumeValue);vbox.append(this._volumeLabel,volrow,this._speakerVolumes);cg.append(pbox,vbox);
-      const buttons=make("div","controls");this._play=this._button("",()=>this._call("nl_radio","play_station",{station:this._prefs.station}),"mdi:play");this._play.classList.add("primary");this._pause=this._button("",()=>this._call("media_player",this._allPaused()?"media_play":"media_pause"),"mdi:pause");this._stop=this._button("",()=>this._call("media_player","media_stop"),"mdi:stop");this._mute=this._button("",()=>this._call("media_player","volume_mute",{is_volume_muted:!this._allMuted()}),"mdi:volume-off");buttons.append(this._play,this._pause,this._stop,this._mute);this._status=make("div","muted status-line");this._error=make("div","notice");this._error.setAttribute("role","status");this._controlTitle=make("h2","section-title");this._playingStation=this._button("",()=>{const station=this._activeStation();if(station){this._prefs.station=station.key;this._day="";this._save(["station"]);this._render();}},"mdi:radio-tower");this._playingStation.classList.add("playing-station");controls.append(this._controlTitle,cg,buttons,this._status,this._playingStation,this._error);
+      this._volumeLabel=make("label","muted");this._volume=make("input");this._volume.type="range";this._volume.min="0";this._volume.max="100";this._volume.id="nlradio-volume";this._volumeLabel.htmlFor=this._volume.id;this._volume.addEventListener("change",()=>this._call("media_player","volume_set",{volume_level:Number(this._volume.value)/100}));volumeWheel(this._volume,percent=>this._call("media_player","volume_set",{volume_level:percent/100}));this._volumeValue=make("span","muted");const volrow=make("div","volrow");volrow.append(this._volume,this._volumeValue);vbox.append(this._volumeLabel,volrow,this._speakerVolumes);cg.append(pbox,vbox);
+      const buttons=make("div","controls");this._play=this._button("",()=>this._call("nl_radio","play_station",{station:this._prefs.station}),"mdi:play");this._play.classList.add("primary");this._pause=this._button("",()=>this._call("media_player",this._allPaused()?"media_play":"media_pause"),"mdi:pause");this._stop=this._button("",()=>this._call("media_player","media_stop"),"mdi:stop");this._mute=this._button("",()=>this._call("media_player","volume_mute",{is_volume_muted:!this._allMuted()}),"mdi:volume-off");buttons.append(this._play,this._pause,this._stop,this._mute);this._status=make("div","muted status-line");this._error=make("div","notice");this._error.setAttribute("role","status");this._controlTitle=make("h2","section-title");this._playingStation=this._button("",()=>{const station=this._activeStation();if(station){this._prefs.station=station.key;this._day="";this._save(["station"]);this._render();}},"mdi:radio-tower");this._playingStation.classList.add("playing-station");controls.append(this._controlTitle,this._cardPicker,cg,buttons,this._status,this._playingStation,this._error);
       this._timer=make("div","timer");this._timerLabel=make("label","muted");this._timerInput=make("input");this._timerInput.type="number";this._timerInput.min="1";this._timerInput.max="180";this._timerInput.value="30";this._timerInput.id="nlradio-timer";this._timerLabel.htmlFor=this._timerInput.id;
       this._timerStart=this._button("",()=>{const min=Number(this._timerInput.value);if(Number.isInteger(min)&&min>=1&&min<=180)this._call("nl_radio","sleep_timer",{minutes:min});});this._timerCancel=this._button("",()=>this._call("nl_radio","cancel_sleep_timer"));this._timerStatus=make("div","muted");this._timer.append(this._timerLabel,this._timerInput,this._timerStart,this._timerCancel,this._timerStatus);this._timerDetails=make("details","timer-details");this._timerSummary=make("summary","muted");this._timerDetails.append(this._timerSummary,this._timer);controls.append(this._timerDetails);
       this._schedule=make("section","box");this._history=make("section","box");this._tracks=make("section","box");this._statistics=make("section","box");this._diagnostics=make("section","box");this._sonos=make("section","box sonos");this._sections={hero:this._hero,controls,schedule:this._schedule,history:this._history,tracks:this._tracks,statistics:this._statistics,diagnostics:this._diagnostics,sonos:this._sonos};this._detailTabs=make("nav","detail-tabs");this._tabButtons={};for(const key of detailKeys){const b=this._button("",()=>{this._detail=key;this._applyLayout();},detailIcons[key]);this._tabButtons[key]=b;this._detailTabs.append(b);this._sections[key].classList.add("detail-pane");}main.append(this._hero,controls,this._detailTabs,...detailKeys.map(k=>this._sections[k]));wrap.append(finder,main);this.shadowRoot.append(style,bar,this._settings,wrap);
       this.addEventListener("keydown",e=>{if(e.key==="Escape"&&this._full)this._leaveFull();else if(e.key==="Escape"&&this._mobileFinder){this._mobileFinder=false;this._applyLayout();this._stationToggle.focus?.();}});
     }
     _selectedPlayer(){return this._data?.players.find(p=>p.id===this._prefs.player);}
-    _selectionIds(preset=this._prefs){return [preset.player,...(!this._embed?extraPlayers(preset.extraPlayers,preset.player):[])].filter(validPlayer);}
+    _cardStationPickerEnabled(){return this._embed?.kind==="playback"&&!this._embed.station;}
+    _allowsMulti(){return !this._embed||(this._embed.kind==="playback"&&this._embed.multiple_players===true&&!this._embed.media_player);}
+    _selectionIds(preset=this._prefs){return [preset.player,...(this._allowsMulti()?extraPlayers(preset.extraPlayers,preset.player):[])].filter(validPlayer);}
     _selectedPlayers(preset=this._prefs){return this._selectionIds(preset).map(id=>this._data?.players.find(p=>p.id===id)).filter(Boolean);}
     _completeSelection(preset=this._prefs){const ids=this._selectionIds(preset);return !!preset.player&&ids.length>0&&this._selectedPlayers(preset).length===ids.length;}
     _allPaused(){const p=this._selectedPlayers();return p.length>0&&p.every(x=>x.s.state==="paused");}
@@ -623,7 +660,8 @@
       this._followPlaying();this._renderList();this._renderQuick();this._renderDetails();this._renderControls();this._renderExtras();this._renderSonos();this._applyLayout();if(!this._settings.hidden)this._renderSettings();
     }
     _followPlaying(){
-      if(this._embed||!this._prefs.followRadio){this._followSignature=null;return;}
+      const enabled=this._embed?this._cardStationPickerEnabled()&&this._embed.follow_playing===true:this._prefs.followRadio;
+      if(!enabled){this._followSignature=null;return;}
       const playing=this._activeStation();
       const signature=JSON.stringify([this._prefs.player,playing?.key||""]);
       if(this._followSignature===signature)return;
@@ -795,19 +833,51 @@
       const scheduleSig=JSON.stringify([key,schedule,p.programme,this._lang,days,this._day]);if(scheduleSig!==this._scheduleSig){this._scheduleSig=scheduleSig;renderRows(this._schedule,t.schedule,schedule,t.noSchedule,r=>{const line=make("div","line"+(r.programme===p.programme&&r.start===p.started_at?" current":""));const info=make("div");info.append(make("strong","",text(r.programme)),make("div","muted",distinctPresenters(r.presenters,r.programme).join(", ")));line.append(make("div","muted",clock(r.start,this._lang)+" – "+clock(r.end,this._lang)),info);return line;});const pick=make("select","select daypick");pick.setAttribute("aria-label",t.scheduleDay);for(const d of days)pick.append(new Option(dayLabel(d,this._lang),d));pick.value=this._day;pick.onchange=()=>{this._day=pick.value;this._renderDetails();};this._schedule.insertBefore(pick,this._schedule.children[1]||null);if(key==="bnr_nieuwsradio"){const source=make("div","muted",this._lang==="nl"?"Bron: Oorboekje (geplande programmering)":"Source: Oorboekje (published schedule)");this._schedule.append(source);}}
       const hs=JSON.stringify([history,this._lang,this._prefs.tracks]);if(hs!==this._historySig){this._historySig=hs;renderRows(this._history,t.history,history,t.noHistory,r=>{const line=make("div","line"),info=make("div");info.append(make("strong","",text(r.title)),make("div","muted",text(r.artist)));const fav=this._button(this._prefs.tracks.some(x=>trackKey(x)===trackKey(r))?"♥":"♡",()=>this._toggleTrack({...r,station:s?.name}));fav.title=t.saveTrack;fav.setAttribute("aria-label",t.saveTrack+": "+text(r.title));line.classList.add("history-line");line.append(make("span","muted",(r.started_at?"":"~ ")+clock(r.started_at||r.observed_at,this._lang)),info,fav);return line;});}
     }
+    _renderCardPicker(){
+      if(!this._cardPicker)return;
+      const enabled=this._cardStationPickerEnabled();this._cardPicker.hidden=!enabled;if(!enabled)return;
+      const t=this._t,key=this._prefs.station,stations=this._data.stations,selected=stations.find(s=>s.key===key);
+      const q=searchable(this._cardSearch.value||"").trim(),matches=stations.filter(s=>s.key===key||searchable(s.name+" "+s.brand).includes(q));
+      this._cardStationLabel.textContent=t.cardStation;this._cardSearch.placeholder=t.cardSearch;this._cardSearch.setAttribute("aria-label",t.cardSearch);
+      const sig=JSON.stringify([matches.map(s=>[s.key,s.name,s.brand]),key,this._lang]);
+      if(this._cardStationSig!==sig){
+        this._cardStationSig=sig;this._cardStation.replaceChildren(new Option(t.cardChoose,""));
+        if(key&&!selected)this._cardStation.append(new Option(t.stationUnavailable,key));
+        const groups=new Map();for(const s of matches){if(!groups.has(s.brand)){const group=make("optgroup");group.label=s.brand;groups.set(s.brand,group);this._cardStation.append(group);}groups.get(s.brand).append(new Option(s.name,s.key));}
+      }
+      this._cardStation.value=key||"";this._cardStation.disabled=this._busy||!stations.length;
+      const starred=this._prefs.favorites.includes(key);this._cardFavorite.querySelector("span").textContent=starred?"★":"☆";this._cardFavorite.setAttribute("aria-pressed",String(starred));this._cardFavorite.setAttribute("aria-label",t.star+(selected?": "+selected.name:""));this._cardFavorite.title=t.star;this._cardFavorite.disabled=this._busy||!selected;
+      const favorites=this._prefs.favorites.map(id=>stations.find(s=>s.key===id)).filter(Boolean);
+      this._cardFavoriteLabel.textContent=t.cardFavorites;this._cardFavoriteLabel.hidden=this._cardFavorites.hidden=!favorites.length;
+      const fsig=JSON.stringify([favorites,key,this._lang,this._busy]);if(fsig!==this._cardFavoritesSig){
+        this._cardFavoritesSig=fsig;this._cardFavorites.replaceChildren();
+        for(const s of favorites){const b=make("button","card-preset");b.type="button";b.setAttribute("aria-label",s.name);b.setAttribute("aria-pressed",String(s.key===key));b.disabled=this._busy;b.append(image(s.logo,"",""),make("span","",s.name));b.addEventListener("click",()=>this._chooseCardStation(s.key));this._cardFavorites.append(b);}
+      }
+    }
+    _toggleCardFavorite(){
+      if(!this._cardStationPickerEnabled()||this._busy||!this._data.stations.some(s=>s.key===this._prefs.station))return;
+      const key=this._prefs.station,f=this._prefs.favorites;this._prefs.favorites=f.includes(key)?f.filter(id=>id!==key):[...f,key];this._save(["favorites"]);this._render();
+    }
+    async _chooseCardStation(key){
+      if(!this._cardStationPickerEnabled()||this._busy||this._groupBusy||!this._data.stations.some(s=>s.key===key)){this._renderCardPicker();return;}
+      this._cardSearch.value="";this._pickStation(key);
+      // Opt-in only on a user-initiated selection, never on refresh, favorites
+      // updates, followed radio or configuration changes.
+      if(this._embed.play_on_select===true&&!this._play.disabled)await this._call("nl_radio","play_station",{station:key});
+    }
     _renderSpeakerPicker(){
       const t=this._t,ids=this._selectionIds(),players=this._selectedPlayers(),extras=this._prefs.extraPlayers;
-      this._speakerPicker.hidden=!!this._embed||!this._prefs.player;
+      this._speakerPicker.hidden=!this._allowsMulti()||!this._prefs.player;
       this._speakerSummary.textContent=t.extraSpeakers+(ids.length>1?" · "+ids.length+" "+t.selectedSpeakers:"");
       const choices=[...this._data.players.filter(p=>p.id!==this._prefs.player),...extras.filter(id=>!this._data.players.some(p=>p.id===id)).map(id=>({id,name:id+" · "+t.missingSpeakers}))];
-      const sig=JSON.stringify([this._lang,choices.map(p=>[p.id,p.name]),extras,this._prefs.autoGroup,this._busy,this._prefs.player,!!this._embed]);
+      const sig=JSON.stringify([this._lang,choices.map(p=>[p.id,p.name]),extras,this._prefs.autoGroup,this._busy,this._prefs.player,this._allowsMulti()]);
       if(this._speakerSig!==sig){this._speakerSig=sig;this._speakerChoices.replaceChildren(make("div","muted",t.multiHelp));
         for(const p of choices){const row=make("label","speaker-option"),cb=make("input");cb.type="checkbox";cb.checked=extras.includes(p.id);cb.disabled=this._busy||(!cb.checked&&extras.length>=20);cb.onchange=()=>{this._prefs.extraPlayers=extraPlayers(cb.checked?[...this._prefs.extraPlayers,p.id]:this._prefs.extraPlayers.filter(id=>id!==p.id),this._prefs.player);this._save(["extraPlayers"]);this._render();};row.append(cb,make("span","",p.name));this._speakerChoices.append(row);}
         if(ids.length>1){const row=make("label","speaker-option"),cb=make("input");cb.type="checkbox";cb.checked=this._prefs.autoGroup;cb.disabled=this._busy;cb.onchange=()=>{this._prefs.autoGroup=cb.checked;this._save(["autoGroup"]);this._render();};row.append(cb,make("span","",t.groupAuto));this._speakerChoices.append(row,make("div","muted",t.groupAutoHelp),make("div","muted",t.multiTimer));}
       }
-      this._speakerVolumes.hidden=!!this._embed||ids.length<2;this._speakerVolumeSummary.textContent=t.individualVolume;
+      this._speakerVolumes.hidden=!this._allowsMulti()||ids.length<2;this._speakerVolumeSummary.textContent=t.individualVolume;
       const vs=JSON.stringify([this._lang,players.map(p=>[p.id,p.name,supported(p,4)]),this._busy]);
-      if(this._speakerVolumeSig!==vs){this._speakerVolumeSig=vs;this._speakerVolumeInputs=new Map();this._speakerVolumeRows.replaceChildren();if(ids.length>1)for(const p of players){const row=make("label","speaker-volume"),volume=make("input"),value=make("span","muted");volume.type="range";volume.min="0";volume.max="100";volume.disabled=this._busy||!supported(p,4);volume.setAttribute("aria-label",t.volume+": "+p.name);volume.addEventListener("input",()=>{value.textContent=volume.value+"%";});volume.addEventListener("change",()=>this._setSelectedVolume(p.id,Number(volume.value)));row.append(make("span","",p.name),volume,value);this._speakerVolumeRows.append(row);this._speakerVolumeInputs.set(p.id,{volume,value});}}
+      if(this._speakerVolumeSig!==vs){this._speakerVolumeSig=vs;this._speakerVolumeInputs=new Map();this._speakerVolumeRows.replaceChildren();if(ids.length>1)for(const p of players){const row=make("label","speaker-volume"),volume=make("input"),value=make("span","muted");volume.type="range";volume.min="0";volume.max="100";volume.disabled=this._busy||!supported(p,4);volume.setAttribute("aria-label",t.volume+": "+p.name);volume.addEventListener("input",()=>{value.textContent=volume.value+"%";});volume.addEventListener("change",()=>this._setSelectedVolume(p.id,Number(volume.value)));volumeWheel(volume,percent=>this._setSelectedVolume(p.id,percent));row.append(make("span","",p.name),volume,value);this._speakerVolumeRows.append(row);this._speakerVolumeInputs.set(p.id,{volume,value});}}
       for(const p of players){const v=this._speakerVolumeInputs?.get(p.id);if(v&&this.shadowRoot.activeElement!==v.volume){v.volume.value=Math.round((p.s.attributes.volume_level??0)*100);v.value.textContent=v.volume.value+"%";}}
     }
     async _setSelectedVolume(id,percent){
@@ -820,14 +890,14 @@
       this._player.value=p?.id||"";this._player.disabled=!!this._embed?.media_player||this._busy;this._controlTitle.textContent=t.playbackTitle;this._controlTitle.hidden=!!this._embed;const chosen=this._selectedPlayers(),multi=this._selectionIds().length>1,complete=this._completeSelection(),vols=chosen.map(x=>Math.round((x.s.attributes.volume_level??0)*100));this._playerLabel.textContent=multi?t.mainSpeaker:t.player;this._volumeLabel.textContent=multi?t.multiVolume:t.volume;
       if(this.shadowRoot.activeElement!==this._volume)this._volume.value=chosen.length?Math.round(vols.reduce((a,b)=>a+b,0)/vols.length):0;
       this._volumeValue.textContent=p?(multi&&new Set(vols).size>1?t.mixedVolume:this._volume.value+"%"):"—";
-      this._volume.disabled=this._busy||!chosen.some(x=>supported(x,4));this._play.disabled=this._busy||!complete||(multi&&this._prefs.autoGroup&&!this._groupPlan(this._prefs))||!this._data.stations.some(s=>s.key===this._prefs.station)||!this._hass.services?.nl_radio?.play_station;
+      this._volume.disabled=this._busy||this._groupBusy||!chosen.some(x=>supported(x,4));this._play.disabled=this._busy||!complete||(multi&&this._prefs.autoGroup&&!this._groupPlan(this._prefs))||!this._data.stations.some(s=>s.key===this._prefs.station)||!this._hass.services?.nl_radio?.play_station;
       this._pause.disabled=this._busy||!chosen.some(x=>supported(x,this._allPaused()?16384:1));this._stop.disabled=this._busy||!chosen.some(x=>supported(x,4096));this._mute.disabled=this._busy||!chosen.some(x=>supported(x,8));
       for(const [b,name] of [[this._play,t.play],[this._pause,this._allPaused()?t.resume:t.pause],[this._stop,t.stop],[this._mute,t.mute]])b.querySelector("span").textContent=name;
       this._mute.setAttribute("aria-pressed",String(this._allMuted()));
       this._timerLabel.textContent=t.minutes;this._timerStart.querySelector("span").textContent=t.startTimer;this._timerCancel.querySelector("span").textContent=t.cancelTimer;const until=this._data.listening.sleep_timers?.[p?.id];this._timerStart.disabled=this._busy||!p||p.s.state!=="playing"||!p.s.attributes.media_content_id||!this._hass.services?.nl_radio?.sleep_timer;this._timerCancel.disabled=this._busy||!until||!this._hass.services?.nl_radio?.cancel_sleep_timer;this._timerStatus.textContent=until?t.timerUntil+" "+clock(until,this._lang):"";
       this._timerSummary.textContent=until?t.showTimer+" · "+t.timerUntil+" "+clock(until,this._lang):t.showTimer;
       const playing=this._activeStation();this._status.textContent=p?t.playerStatus+": "+p.s.state+(playing?" · "+playing.name:""):this._data.restricted&&!this._data.players.length?t.noVisiblePlayers:t.noPlayer;
-      this._playingStation.hidden=!playing||playing.key===this._prefs.station||!!this._embed?.station;this._playingStation.querySelector("span").textContent=playing?t.showPlaying+": "+playing.name:t.showPlaying;this._error.textContent=this._failed?(multi?t.partialError:t.error):multi&&!complete?t.missingSpeakers:multi&&this._prefs.autoGroup&&!this._groupPlan(this._prefs)?t.groupUnsafe:"";this._renderSpeakerPicker();
+      this._playingStation.hidden=!playing||playing.key===this._prefs.station||!!this._embed?.station;this._playingStation.querySelector("span").textContent=playing?t.showPlaying+": "+playing.name:t.showPlaying;this._error.textContent=this._failed?(multi?t.partialError:t.error):multi&&!complete?t.missingSpeakers:multi&&this._prefs.autoGroup&&!this._groupPlan(this._prefs)?t.groupUnsafe:"";this._renderSpeakerPicker();this._renderCardPicker();
     }
     _nativeElement(){return document.fullscreenElement||document.webkitFullscreenElement||null;}
     _ownsNativeFullscreen(){
@@ -938,7 +1008,7 @@
           row.append(b);
         }
         if(supported(p,4)&&Number.isFinite(p.s.attributes.volume_level)&&services.volume_set){
-          const box=make("label","sonos-volume"),slider=make("input"),value=make("span","muted");slider.type="range";slider.min="0";slider.max="100";slider.step="1";slider.setAttribute("aria-label",t.volume+": "+p.name);slider.addEventListener("input",()=>{value.textContent=slider.value+"%";slider._editing=true;});slider.addEventListener("change",()=>{slider._editing=false;this._setSonosVolume(p.id,Number(slider.value));});slider.addEventListener("blur",()=>{slider._editing=false;this._refreshSonosVolumes();});box.append(slider,value);row.append(box);this._sonosVolumeInputs.set(p.id,{slider,value});
+          const box=make("label","sonos-volume"),slider=make("input"),value=make("span","muted");slider.type="range";slider.min="0";slider.max="100";slider.step="1";slider.setAttribute("aria-label",t.volume+": "+p.name);slider.addEventListener("input",()=>{value.textContent=slider.value+"%";slider._editing=true;});slider.addEventListener("change",()=>{slider._editing=false;this._setSonosVolume(p.id,Number(slider.value));});volumeWheel(slider,percent=>{slider._editing=false;return this._setSonosVolume(p.id,percent);});slider.addEventListener("blur",()=>{slider._editing=false;this._refreshSonosVolumes();});box.append(slider,value);row.append(box);this._sonosVolumeInputs.set(p.id,{slider,value});
         }
         this._sonos.append(row);
       }
@@ -1063,6 +1133,7 @@
     }
   }
   customElements.define(PANEL_TAG,NLRadioPanel);
+  if(!customElements.get("nl-radio-panel-v112"))customElements.define("nl-radio-panel-v112",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110"))customElements.define("nl-radio-panel-v110",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110b2"))customElements.define("nl-radio-panel-v110b2",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v110b1"))customElements.define("nl-radio-panel-v110b1",class extends NLRadioPanel {});
@@ -1082,10 +1153,15 @@
           const row=make("label"),select=make("select");row.append(make("span","",label),select);select.append(new Option(placeholder,""));
           const value=text(this._config[key]);if(value&&!items.some(x=>x.key===value))select.append(new Option(key==="media_player"&&data.restricted?value+" ("+(t===strings.nl?"niet beschikbaar":"unavailable")+")":value,value));
           const groups=new Map();for(const x of items){let parent=select;if(grouped){if(!groups.has(x.brand)){const group=make("optgroup");group.label=x.brand;groups.set(x.brand,group);select.append(group);}parent=groups.get(x.brand);}parent.append(new Option(x.name,x.key));}
-          select.value=value;select.addEventListener("change",()=>{const next={...this._config};if(select.value)next[key]=select.value;else delete next[key];this._config=next;this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:next},bubbles:true,composed:true}));});root.append(row);
+          select.value=value;select.addEventListener("change",()=>{const next={...this._config};if(select.value)next[key]=select.value;else delete next[key];this._config=next;this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:next},bubbles:true,composed:true}));this._render();});root.append(row);
         };
         if(!["stations","favorites","statistics","status"].includes(kind))field("station",t.stationFixed,t.followSelection,data.stations,true);
-        if(kind==="playback")field("media_player",t.playerFixed,t.followPlayer,data.players.map(p=>({key:p.id,name:p.name})));
+        if(kind==="playback"){
+          field("media_player",t.playerFixed,t.followPlayer,data.players.map(p=>({key:p.id,name:p.name})));
+          for(const [key,label,disabled] of [["play_on_select",t.cardAutoPlay,!!this._config.station],["follow_playing",t.cardFollow,!!this._config.station],["multiple_players",t.cardMulti,!!this._config.media_player]]){
+            const row=make("label","toggle"),cb=make("input");cb.type="checkbox";cb.checked=this._config[key]===true;cb.disabled=disabled;cb.setAttribute("aria-label",label);cb.addEventListener("change",()=>{const next={...this._config,[key]:cb.checked};this._config=next;this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:next},bubbles:true,composed:true}));});row.append(cb,make("span","",label));root.append(row);
+          }
+        }
         if(root.children.length===1)root.append(make("span","",t.followSelection));
       }
     }
