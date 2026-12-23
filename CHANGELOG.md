@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.3
+
+- Browse Spotify playlists and albums, drill into artist albums, and open the Music Assistant library by playlists, albums, artists or tracks. Preserve playlist order and show unavailable items without silently substituting tracks.
+- Preserve the exact Music Assistant library URI when a Spotify provider mapping is present; offer an explicit same-item Spotify-link retry on playback errors. No automatic retry or fuzzy playback.
+
 ## 1.2.0-beta.2
 
 - Add a dedicated tab customization page and shortcut on the tab bar for visibility, order and resetting tab order independently of other layout settings.
