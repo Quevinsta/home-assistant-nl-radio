@@ -44,7 +44,7 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
 }};
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
-const panel=new(registered.get("nl-radio-panel-v120b2"))();
+const panel=new(registered.get("nl-radio-panel-v120b3"))();
 const installedVersion=JSON.parse(fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/manifest.json"),"utf8")).version;
 panel.panel={config:{version:installedVersion}};
 panel.hass=hass;
@@ -66,7 +66,7 @@ assert.equal(panel._prefs.player,"media_player.room");
 assert.equal(panel._detailTabs.hidden,false);
 assert.equal(panel.shadowRoot.querySelector("header").querySelector("img").src,"/nl_radio/brand-nl-v15.png","header uses the new cache-independent asset");
 // Appearance is stored separately from layout and follows effective HA dark mode.
-const stylePanel=new(registered.get("nl-radio-panel-v120b2"))();
+const stylePanel=new(registered.get("nl-radio-panel-v120b3"))();
 const styleHass={...hass,user:{id:"appearance"},themes:{darkMode:false}};
 const styleKey="nl-radio-panel-v1:appearance";
 stylePanel.hass=styleHass;
@@ -94,7 +94,7 @@ assert.equal(stylePanel.getAttribute("data-theme"),"night");
 stylePanel._full=true;stylePanel._applyLayout();
 assert.equal(stylePanel.getAttribute("data-theme"),"night");
 stylePanel._full=false;stylePanel._applyLayout();
-const restoredStyle=new(registered.get("nl-radio-panel-v120b2"))();restoredStyle.hass=styleHass;
+const restoredStyle=new(registered.get("nl-radio-panel-v120b3"))();restoredStyle.hass=styleHass;
 assert.equal(restoredStyle.getAttribute("data-theme"),"night");
 assert.equal(restoredStyle._prefs.appearance.primary,"#e05000");
 settingButton("Herstel standaardkleuren").click();
@@ -107,13 +107,13 @@ settingButton("Indeling").click();
 assert.ok(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Tonen Recent afgespeeld"));
 assert.equal(findBy(stylePanel._settings,n=>n.type==="color"),null);
 storage.set(styleKey,JSON.stringify({appearance:{mode:"bad",primary:"url(evil)",background:"#fff",secondary:"#FF00AA"}}));
-const corrupt=new(registered.get("nl-radio-panel-v120b2"))();corrupt.hass=styleHass;
+const corrupt=new(registered.get("nl-radio-panel-v120b3"))();corrupt.hass=styleHass;
 assert.equal(corrupt._prefs.appearance.mode,"system");
 assert.equal(corrupt._prefs.appearance.primary,"#78b3ff");
 assert.equal(corrupt._prefs.appearance.secondary,"#ff00aa");
 const media={matches:false,addEventListener(_,fn){this.listener=fn;},removeEventListener(_,fn){if(this.listener===fn)this.listener=null;}};
 context.window.matchMedia=()=>media;
-const osPanel=new(registered.get("nl-radio-panel-v120b2"))();
+const osPanel=new(registered.get("nl-radio-panel-v120b3"))();
 osPanel.hass={...hass,user:{id:"os"}};
 osPanel.connectedCallback();
 assert.equal(osPanel.getAttribute("data-theme"),"day");
@@ -121,7 +121,7 @@ media.matches=true;media.listener();
 assert.equal(osPanel.getAttribute("data-theme"),"night");
 osPanel.disconnectedCallback();assert.equal(media.listener,null);
 delete context.window.matchMedia;
-const embedded=new(registered.get("nl-radio-panel-v120b2"))();
+const embedded=new(registered.get("nl-radio-panel-v120b3"))();
 embedded.widget={kind:"now"};embedded.hass=styleHass;
 assert.equal(embedded.getAttribute("data-theme"),null);
 assert.equal(embedded.style["--studio-bg"],undefined);
@@ -231,7 +231,7 @@ vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,"../custom_components/
   ...context,customElements:{get:name=>oldRegistry.get(name),define:(name,cls)=>oldRegistry.set(name,cls)},window:{...context.window,customCards:[]}
 });
 assert.equal(oldRegistry.get("nl-radio-panel"),stale);
-assert.notEqual(oldRegistry.get("nl-radio-panel-v120b2"),undefined);
+assert.notEqual(oldRegistry.get("nl-radio-panel-v120b3"),undefined);
 assert.equal(oldRegistry.get("nl-radio-panel-v112"),stale);
 assert.equal(oldRegistry.get("nl-radio-panel-v110b1"),stale);
 assert.equal(oldRegistry.get("nl-radio-panel-v110b2"),stale);
@@ -245,7 +245,7 @@ const orderedRows=[
   ["npo_radio5","NPO Radio 5","NPO",4],["npo_funx","NPO FunX","NPO",5],["npo_blend","NPO Blend","NPO",6]
 ];
 const orderStates=Object.fromEntries([...orderedRows].reverse().map(([id,name,brand,order])=>["sensor."+id,{state:"https://radio.example/"+id,attributes:{station_key:id,station:name,brand_name:brand,nl_radio_kind:"stream",station_order:order,stream_url:"https://radio.example/"+id}}]));
-const orderedPanel=new(registered.get("nl-radio-panel-v120b2"))();
+const orderedPanel=new(registered.get("nl-radio-panel-v120b3"))();
 orderedPanel.hass={...hass,user:{id:"ordering"},states:orderStates};
 const expectedOrder=["npo_radio1","npo_radio2","npo_3fm","npo_klassiek","npo_radio5","npo_funx","npo_blend","radio_538","radio_538_dance_department","radio_538_hitzone"];
 assert.deepEqual(Array.from(orderedPanel._data.stations,s=>s.key),expectedOrder);
@@ -260,7 +260,7 @@ orderedPanel._brand="Unknown";orderedPanel._renderList();assert.equal(orderedPan
 orderedPanel._filter=false;orderedPanel._query="eEN";orderedPanel._data.stations=[{key:"one",name:"Één",brand:"Test"}];orderedPanel._renderList();assert.equal(orderedPanel._list.children.filter(n=>n.className.startsWith("station")).length,1);
 // Leaving and reopening the Control Center restores the exact selected station,
  // even if HA initially supplies only a partial state snapshot.
-const newPanel=()=>new(registered.get("nl-radio-panel-v120b2"))();
+const newPanel=()=>new(registered.get("nl-radio-panel-v120b3"))();
 // Favorites filter survives recreation; all-stations resets it, per user.
 const filterHass={...hass,user:{id:"filter-user"},states:orderStates};
 const firstFilter=newPanel();firstFilter.hass=filterHass;
@@ -320,7 +320,7 @@ context.localStorage.getItem=()=>{throw Error("Storage blocked");};
 const blockedReturn=newPanel();blockedReturn.hass=returnHass;
 assert.equal(blockedReturn._prefs.station,"radio_538");
 context.localStorage.setItem=originalSet;context.localStorage.getItem=originalGet;
-const activePanel=new(registered.get("nl-radio-panel-v120b2"))();
+const activePanel=new(registered.get("nl-radio-panel-v120b3"))();
 const activeHass={...hass,user:{id:"active-player"},states:{...orderStates,
   "media_player.room":{state:"playing",attributes:{friendly_name:"Room"}},
   "sensor.listening":{state:"0",attributes:{nl_radio_kind:"listening",active_players:{"media_player.room":{station_key:"radio_538"}}}}
@@ -526,7 +526,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   assert.equal(panel._hero.hidden,true);assert.equal(panel._controls.hidden,true);
 
   // Period selection uses the calendar data, not the pre-beta lifetime totals.
-  const statisticsPanel=new(registered.get("nl-radio-panel-v120b2"))();
+  const statisticsPanel=new(registered.get("nl-radio-panel-v120b3"))();
   const statHass={...hass,user:{id:"periods"},states:{...hass.states,
     "sensor.listening":{state:"4000",attributes:{...hass.states["sensor.listening"].attributes,
     periods:{today:{joe:{seconds:60,sessions:1}}},listening_history:[{station:"joe",seconds:60,started:"2026-12-21T11:00:00Z"}]}}}};
@@ -549,7 +549,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
     if(msg.type==="frontend/get_user_data")return {value:remote};
     if(msg.type==="frontend/set_user_data")remote=JSON.parse(JSON.stringify(msg.value));
   }};
-  const syncPanel=new(registered.get("nl-radio-panel-v120b2"))();
+  const syncPanel=new(registered.get("nl-radio-panel-v120b3"))();
   syncPanel.hass=syncHass;await new Promise(setImmediate);
   assert.equal(syncPanel._syncState,"off");assert.equal(remote,null);
   syncPanel._prefs.favorites=["joe"];syncPanel._save(["favorites"]);
@@ -558,13 +558,13 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   syncPanel._prefs.appearance.primary="#112233";syncPanel._prefs.appearance.holidayMode="eve";syncPanel._save(["appearance"]);await syncPanel._syncQueue;
   assert.equal(remote.prefs.appearance.primary,"#112233");
   storage.delete("nl-radio-panel-v1:sync");
-  const secondDevice=new(registered.get("nl-radio-panel-v120b2"))();
+  const secondDevice=new(registered.get("nl-radio-panel-v120b3"))();
   secondDevice.hass=syncHass;await new Promise(setImmediate);
   assert.equal(secondDevice._syncState,"on");assert.equal(secondDevice._prefs.appearance.primary,"#112233");assert.equal(secondDevice._prefs.appearance.holidayMode,"eve");
   assert.equal(secondDevice._prefs.favorites[0],"joe");
   await secondDevice._toggleSync();assert.equal(remote.enabled,false);
   assert.equal(secondDevice._prefs.favorites[0],"joe");
-  const rejected=new(registered.get("nl-radio-panel-v120b2"))();
+  const rejected=new(registered.get("nl-radio-panel-v120b3"))();
   rejected.hass={...hass,user:{id:"sync-error"},callWS:async()=>{throw Error("offline");}};
   await new Promise(setImmediate);assert.equal(rejected._syncState,"error");
   // Beta 28: quick presets, follow playback, actual recent listening, colors,
@@ -733,11 +733,21 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   assert.deepEqual(Array.from(tabPanel._prefs.order),orderBefore);
   // Spotify: service/visible-player gating, exact provider URI, explicit playback,
   // config-entry fallback, failed searches and stale responses after account change.
-  const sp=newPanel(),spCalls=[],spPlayer="media_player.spotify_test",spState={...hass.states,[spPlayer]:{state:"idle",attributes:{friendly_name:"Spotify speaker",supported_features:512}}};
+  const sp=newPanel(),spCalls=[],spPlayer="media_player.spotify_test",spState={...hass.states,[spPlayer]:{state:"idle",attributes:{friendly_name:"Spotify speaker",supported_features:512|131072}}};
   const spHass={...hass,user:{id:"spotify-test"},states:spState,entities:{[spPlayer]:{platform:"music_assistant"}},services:{...hass.services,music_assistant:{search:{},play_media:{}}},callWS:async msg=>{
     if(msg.type==="frontend/get_user_data")return {};
     spCalls.push(JSON.parse(JSON.stringify(msg)));
     if(msg.type==="config/entity_registry/get")return {config_entry_id:"ma-entry"};
+    if(msg.type==="media_player/browse_media"){
+      if(msg.media_content_id==="playlists")return {children:[{title:"My playlist",media_class:"playlist",media_content_id:"library://playlist/7",can_play:true,can_expand:true}]};
+      if(msg.media_content_id==="library://playlist/7")return {children:[
+        {title:"Artist - First",media_class:"track",media_content_id:"library://track/42",can_play:true},
+        {title:"Artist - Second",media_class:"track",media_content_id:"spotify://track/1234567890123456789012",can_play:true},
+        {title:"Artist - First",media_class:"track",media_content_id:"library://track/42",can_play:true},
+        {title:"Other provider track",media_class:"track",media_content_id:"deezer://track/123",can_play:true}
+      ]};
+      throw Error("not found");
+    }
     return {response:{tracks:[{name:"Track",uri:"spotify://track/1234567890123456789012"},{name:"Instance",uri:"spotify--abc123://track/zyxwvutsrqponmlkjihgfe"},{name:"Library",uri:"library://track/55"},{name:"Other",uri:"deezer://track/1234567890123456789012"},{name:"Mapped",uri:"library://track/99",provider_mappings:[{provider_domain:"spotify",item_id:"abcdefghijklmnopqrstuv"}]},{name:"Wrong type",uri:"spotify://album/1234567890123456789012"}]}};
   },callService:async(...args)=>spCalls.push(JSON.parse(JSON.stringify(args)))};
   sp.hass=spHass;
@@ -749,10 +759,24 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   assert.equal(sp._spotifyModel().results.length,4);
   assert.equal(sp._spotifyModel().results[1].uri,"spotify--abc123://track/zyxwvutsrqponmlkjihgfe");
   assert.equal(sp._spotifyModel().results[3].uri,"library://track/55");
-  assert.equal(sp._spotifyModel().results[2].uri,"spotify://track/abcdefghijklmnopqrstuv");
+  assert.equal(sp._spotifyModel().results[2].uri,"library://track/99");assert.equal(sp._spotifyModel().results[2].spotify,"spotify://track/abcdefghijklmnopqrstuv");
   await sp._playSpotify({uri:"spotify://track/1234567890123456789012",kind:"track"});assert.equal(spCalls.length,2);
   await sp._playSpotify(sp._spotifyModel().results[0]);
   assert.deepEqual(spCalls[2],["music_assistant","play_media",{entity_id:spPlayer,media_id:"spotify://track/1234567890123456789012",media_type:"track",enqueue:"replace"}]);
+  await sp._playSpotify(sp._spotifyModel().results[2]);assert.equal(spCalls[3][2].media_id,"library://track/99");
+  sp.hass={...spHass,callService:async(...args)=>{spCalls.push(JSON.parse(JSON.stringify(args)));if(!args[2].media_id.startsWith("https://"))throw Error("media not found");}};
+  const failed=sp._spotifyModel().results[0];await sp._playSpotify(failed);assert.equal(sp._spotifyModel().retry,failed);assert.equal(spCalls.length,5);
+  await sp._playSpotify(failed,true);assert.equal(spCalls[5][2].media_id,"https://open.spotify.com/track/1234567890123456789012");assert.equal(sp._spotifyModel().status,"spotifySent");
+  sp.hass=spHass;sp._spotifyModel().mode="library";
+  await sp._loadMusicLibrary();
+  assert.deepEqual(spCalls[6],{type:"media_player/browse_media",entity_id:spPlayer,media_content_type:"playlist",media_content_id:"playlists"});
+  const playlist=sp._spotifyModel().library[0];assert.equal(playlist.name,"My playlist");
+  await sp._openMusicCollection(playlist);assert.equal(spCalls[7].media_content_id,"library://playlist/7");
+  const items=sp._spotifyModel().detail[0].items;
+  assert.deepEqual(Array.from(items,x=>x.name),["Artist - First","Artist - Second","Artist - First","Other provider track"]);
+  assert.equal(items[3].canPlay,false);assert.equal(spCalls.length,8);
+  await sp._playSpotify(items[0]);assert.equal(spCalls[8][2].media_id,"library://track/42");
+  await sp._playSpotify(playlist);assert.equal(spCalls[9][2].media_id,"library://playlist/7");
   const savedRadio=sp._prefs.station;sp._setMusicPage(false);assert.equal(sp._wrap.hidden,false);assert.equal(sp._spotify.hidden,true);
   sp.hass={...spHass,callWS:async()=>{throw Error("unavailable");}};
   await sp._searchSpotify();assert.equal(sp._spotifyModel().status,"spotifyError");assert.equal(sp._spotifyModel().results.length,0);
