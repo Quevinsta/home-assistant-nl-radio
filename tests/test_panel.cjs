@@ -30,9 +30,9 @@ const path=require("node:path");
       }};
       const today=new Date(),tomorrow=new Date(today.getTime()+86400000);
       hass.states["sensor.programme"].attributes.available_schedule=[{programme:"Today show",presenters:["DJ"],start:today.toISOString(),end:new Date(today.getTime()+3600000).toISOString()},{programme:"Tomorrow show",presenters:["Tomorrow DJ"],start:tomorrow.toISOString(),end:new Date(tomorrow.getTime()+3600000).toISOString()}];
-      window.panel=document.createElement("nl-radio-panel-v120b4");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
+      window.panel=document.createElement("nl-radio-panel-v120b5");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
-    const panel=page.locator("body > nl-radio-panel-v120b4");
+    const panel=page.locator("body > nl-radio-panel-v120b5");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
     assert.equal(await panel.locator(".version").textContent(),"v1.0.0");
@@ -100,7 +100,7 @@ const path=require("node:path");
     await panel.locator(".star").first().click();
     await panel.getByRole("button",{name:"Favorieten",exact:true}).click();
     assert.equal(await panel.locator(".station").count(),1);
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v120b4");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v120b5");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
     assert.equal(await panel.getByRole("button",{name:"Favorieten",exact:true}).getAttribute("aria-pressed"),"true");
     assert.equal(await panel.locator(".station").count(),1);
     await panel.locator(".controlgrid select").selectOption("media_player.room");
@@ -154,10 +154,10 @@ const path=require("node:path");
     // Reproduce the actual Home Assistant structure: panel nested inside a shadow root.
     await page.evaluate(()=>{
       const host=document.createElement("div");host.id="ha-shadow-fixture";
-      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v120b4");
+      const shadow=host.attachShadow({mode:"open"});const p=document.createElement("nl-radio-panel-v120b5");
       p.hass=hass;shadow.append(p);document.body.append(host);
     });
-    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v120b4");
+    const nested=page.locator("#ha-shadow-fixture nl-radio-panel-v120b5");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>document.querySelector("#ha-shadow-fixture").shadowRoot.fullscreenElement!==null);
     assert.ok(await nested.evaluate(e=>document.fullscreenElement!==e && e.getRootNode().fullscreenElement===e));
@@ -167,7 +167,7 @@ const path=require("node:path");
     await nested.getByRole("button",{name:"Fullscreen",exact:true}).click();
     await page.waitForFunction(()=>!!document.fullscreenElement);
     await page.evaluate(()=>document.exitFullscreen());
-    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v120b4").hasAttribute("full"));
+    await page.waitForFunction(()=>!document.querySelector("#ha-shadow-fixture").shadowRoot.querySelector("nl-radio-panel-v120b5").hasAttribute("full"));
     await page.evaluate(()=>document.querySelector("#ha-shadow-fixture").remove());
 
     await page.evaluate(()=>{for(const kind of ["now","cover","programme","stations","schedule","history","favorites","playback","statistics","status"]){const card=document.createElement("nl-radio-"+kind+"-card");card.setConfig({station:"joe",media_player:"media_player.room"});card.hass=hass;document.body.append(card);}});
@@ -208,7 +208,7 @@ const path=require("node:path");
     assert.equal(await quick.getByRole("button",{name:"Afspelen",exact:true}).isVisible(),true);
     assert.equal(await quick.getByRole("button",{name:"Pauzeren",exact:true}).isVisible(),false);
     assert.ok(await quick.locator(".card-picker").evaluate(e=>e.scrollWidth<=e.clientWidth+2),"compact station picker fits mobile card");
-    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v120b4)"))card.remove();});
+    await page.evaluate(()=>{for(const card of document.querySelectorAll("body> :not(nl-radio-panel-v120b5)"))card.remove();});
     await panel.getByRole("button",{name:"Alle zenders",exact:true}).click();
     await panel.locator("input[type=search]").fill("Utrecht");
     await panel.locator(".stationpick").click();
@@ -216,7 +216,7 @@ const path=require("node:path");
     assert.equal(await panel.locator(".hero .cover").evaluate(e=>getComputedStyle(e).objectFit),"scale-down","station image never stretches a favicon");
     assert.equal(await panel.locator(".station").count(),1);
     // Route navigation can create a fresh element before all HA sensors arrive.
-    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v120b4");panel.hass={...hass,states:{"sensor.stream":hass.states["sensor.stream"]}};document.body.append(panel);});
+    await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v120b5");panel.hass={...hass,states:{"sensor.stream":hass.states["sensor.stream"]}};document.body.append(panel);});
     assert.match(await panel.locator(".hero").textContent(),/Gekozen station niet beschikbaar/);
     assert.equal(await panel.getByRole("button",{name:"Afspelen",exact:true}).isDisabled(),true);
     await page.evaluate(()=>{panel.hass=hass;});
@@ -226,7 +226,7 @@ const path=require("node:path");
     // Populate enough earlier stations to force an actual scroll on return.
     await page.evaluate(()=>{
       for(let i=0;i<24;i++)hass.states["sensor.extra_"+i]={state:"stream",attributes:{station_key:"extra_"+i,station:"Extra "+i,brand_name:"AAA",nl_radio_kind:"stream"}};
-      panel.remove();window.panel=document.createElement("nl-radio-panel-v120b4");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
+      panel.remove();window.panel=document.createElement("nl-radio-panel-v120b5");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);
     });
     const selectionVisible=()=>panel.evaluate(e=>{const list=e.shadowRoot.querySelector(".station-list"),row=e.shadowRoot.querySelector(".station.selected"),a=list.getBoundingClientRect(),b=row.getBoundingClientRect();return b.top>=a.top-1&&b.bottom<=a.bottom+1;});
     assert.ok(await selectionVisible(),"restored station scrolled into the station list viewport");
@@ -433,6 +433,49 @@ const path=require("node:path");
     await page.evaluate(()=>{hass.states["media_player.kitchen"].state="unavailable";panel.hass={...hass};});
     assert.equal(await panel.locator(".music-detail").getByRole("button",{name:"Shuffle afspelen"}).isDisabled(),true);
     await page.evaluate(()=>{hass.states["media_player.kitchen"].state="playing";panel.hass={...hass};});
+    // Large library: same-size tiles, missing art, long names, and scroll retention
+    // through pending and completed commands, refresh, and drill-down/back.
+    await page.evaluate(()=>{
+      const previous=hass.callWS;
+      hass.callWS=async msg=>{
+        if(msg.type==="media_player/browse_media"&&msg.media_content_id==="playlists")
+          return {children:Array.from({length:32},(_,i)=>({title:"Playlist "+i+" — A very long collection title that should not squeeze the text",media_class:"playlist",media_content_id:"library://playlist/"+(100+i),can_play:true,can_expand:true,...(i%2?{thumbnail:"/api/image_proxy/image.cover?token=abc"}:{})}))};
+        if(msg.type==="media_player/browse_media"&&msg.media_content_id.startsWith("library://playlist/"))
+          return {children:Array.from({length:60},(_,i)=>({title:"Track "+i,media_class:"track",media_content_id:"library://track/"+(100+i),can_play:true}))};
+        return previous(msg);
+      };
+      panel.hass={...hass};
+      panel._spotifyModel().detail=[];panel._spotifyModel().libraryLoaded=false;panel._spotifyModel().library=[];
+      panel._loadMusicLibrary();
+    });
+    await panel.locator(".music-tile").last().waitFor();
+    assert.equal(await panel.locator(".music-tile").count(),32);
+    for(const width of [1200,390]){
+      await page.setViewportSize({width,height:900});
+      const geometry=await panel.evaluate(e=>{const tiles=[...e.shadowRoot.querySelectorAll(".music-tile")],rect=n=>n.getBoundingClientRect();return {overflow:e.scrollWidth>e.clientWidth+1,infoWidths:tiles.map(n=>rect(n.querySelector(".spotify-info")).width),artWidths:tiles.map(n=>rect(n.querySelector(".music-artwork")).width)};});
+      assert.equal(geometry.overflow,false);
+      assert.ok(geometry.infoWidths.every(w=>w>=100),"titles retain a usable width");
+      assert.ok(geometry.artWidths.every(w=>w>=100),"missing and present art have reserved space");
+    }
+    const lateTile=panel.locator(".music-tile").nth(24),latePlay=lateTile.getByRole("button",{name:"Afspelen",exact:true});
+    await latePlay.scrollIntoViewIfNeeded();
+    const scrollBefore=await panel.evaluate(e=>e.scrollTop);
+    assert.ok(scrollBefore>300);
+    await latePlay.click();
+    await panel.locator(".spotify").getByText("Afspeelopdracht verzonden").waitFor();
+    assert.ok(Math.abs((await panel.evaluate(e=>e.scrollTop))-scrollBefore)<15,"playback preserves scroll");
+    await page.evaluate(()=>panel._loadMusicLibrary());
+    assert.ok(Math.abs((await panel.evaluate(e=>e.scrollTop))-scrollBefore)<15,"refresh preserves scroll");
+    const openLate=lateTile.getByRole("button",{name:"Openen",exact:true});await openLate.scrollIntoViewIfNeeded();
+    const parentScroll=await panel.evaluate(e=>e.scrollTop);await openLate.click();
+    await panel.locator(".music-track-row").last().waitFor();
+    assert.equal(await panel.locator(".music-track-row").count(),50);
+    const lateTrack=panel.locator(".music-track-row").nth(40).getByRole("button",{name:"Afspelen",exact:true});await lateTrack.scrollIntoViewIfNeeded();
+    const trackScroll=await panel.evaluate(e=>e.scrollTop);await lateTrack.click();
+    await panel.locator(".spotify").getByText("Afspeelopdracht verzonden").waitFor();
+    assert.ok(Math.abs((await panel.evaluate(e=>e.scrollTop))-trackScroll)<15,"track playback preserves scroll");
+    await panel.getByRole("button",{name:"Terug",exact:true}).click();
+    assert.ok(Math.abs((await panel.evaluate(e=>e.scrollTop))-parentScroll)<15,"back restores collection scroll");
     await panel.getByRole("button",{name:"Radio",exact:true}).click();
     assert.equal(await panel.locator(".wrap").isVisible(),true);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("nl-radio-panel-v1:test")).musicPage),"radio");

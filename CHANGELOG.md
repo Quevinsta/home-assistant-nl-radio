@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.5
+
+- Redesign playlists, albums and artists as responsive cover grids, and tracks as compact rows with accessible icon actions. Group mixed search results by media type.
+- Preserve the music page scroll position during playback, shuffle, refresh and other rerenders; restore the previous collection position and loaded page size when navigating back.
+
 ## 1.2.0-beta.4
 
 - Add shuffle controls to the music player and playlist cards/details using the Music Assistant player queue.
