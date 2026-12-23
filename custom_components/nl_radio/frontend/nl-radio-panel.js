@@ -624,9 +624,9 @@
         .spotify .spotify-list.music-rows{grid-template-columns:minmax(0,1fr);gap:4px}
         .spotify .music-result-group{margin:18px 0 8px;font-size:17px}
         .spotify .favorite-row.music-tile{display:grid;grid-template-rows:auto minmax(64px,1fr) auto;gap:8px;align-items:start;justify-content:stretch;background:var(--studio-field);padding:10px}
-        .spotify .music-artwork{display:grid;place-items:center;aspect-ratio:1;min-width:0;overflow:hidden;border-radius:8px;background:var(--studio-raised);color:var(--studio-muted)}
+        .spotify .music-artwork{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;overflow:hidden;border-radius:8px;background:var(--studio-raised);color:var(--studio-muted)}
         .spotify .music-artwork>*{grid-area:1/1}.spotify .music-artwork ha-icon{--mdc-icon-size:38px}
-        .spotify .music-artwork .spotify-cover{display:block;width:100%;height:100%;object-fit:cover}
+        .spotify .music-artwork .spotify-cover{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
         .spotify .music-tile.artist-tile .music-artwork{border-radius:50%}
         .spotify .music-tile .spotify-info{align-self:start;min-width:0}
         .spotify .spotify-info strong,.spotify .spotify-info .muted{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.35}
@@ -644,14 +644,14 @@
         .spotify .music-detail h3{overflow-wrap:anywhere}
         .spotify .music-error{min-height:20px}
         .spotify .music-detail-actions{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
-        @media(max-width:520px){.spotify.box{width:calc(100% - 16px);margin:8px auto}.spotify .spotify-list:not(.music-rows){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spotify .favorite-row.music-tile{padding:8px}.spotify .music-item-actions .button{width:32px;min-width:32px}.spotify .music-track-row{gap:6px}.spotify .music-track-row .music-artwork{width:34px}.spotify .music-track-row .music-index{min-width:15px}.spotify .music-detail-info{flex:1;min-width:0}.spotify .music-detail-actions{width:100%}}
+        @media(max-width:520px){.spotify .spotify-list:not(.music-rows){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spotify .favorite-row.music-tile{padding:8px}.spotify .music-item-actions .button{width:32px;min-width:32px}.spotify .music-track-row{gap:6px}.spotify .music-track-row .music-artwork{width:34px}.spotify .music-track-row .music-index{min-width:15px}.spotify .music-detail-info{flex:1;min-width:0}.spotify .music-detail-actions{width:100%}}
         :host([music-view]){overflow-anchor:none}
         .spotify .music-player-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center;padding:18px;margin:18px 0;background:linear-gradient(135deg,var(--studio-raised),var(--studio-card));border:1px solid var(--studio-line);border-top:3px solid var(--studio-blue);border-radius:14px}
         .spotify .music-player-identity{display:flex;gap:14px;align-items:center;min-width:0}.spotify .music-player-art{width:clamp(72px,10vw,128px);aspect-ratio:1;flex:none;border-radius:10px;background:var(--studio-field);display:grid;place-items:center;overflow:hidden}.spotify .music-player-art img{width:100%;height:100%;object-fit:contain}.spotify .music-player-art ha-icon{--mdc-icon-size:38px;color:var(--studio-blue)}.spotify .music-player-info{min-width:0;overflow-wrap:anywhere}.spotify .music-player-info h3{margin:4px 0;font-size:clamp(18px,2.1vw,25px);line-height:1.2}.spotify .music-player-label{font-size:11px;font-weight:700;color:var(--studio-blue);text-transform:uppercase;letter-spacing:.07em}.spotify .music-player-info .muted{margin:3px 0}
         .spotify .music-player-actions{display:grid;gap:12px;min-width:0}.spotify .music-transport{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.spotify .music-seek,.spotify .music-volume{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;font-variant-numeric:tabular-nums}.spotify .music-seek input,.spotify .music-volume input{width:100%;min-width:0;accent-color:var(--studio-blue)}.spotify .music-player-card .notice:empty{display:none}.spotify .music-transport .button[aria-pressed="true"],.spotify .music-transport .button[aria-pressed="mixed"]{border-color:var(--studio-blue);background:var(--studio-selected);color:var(--studio-text);font-weight:700}.spotify .music-speaker-picker .select{width:100%;margin:4px 0}.spotify .music-speaker-picker details{margin:4px 0}.spotify .music-speaker-picker .speaker-option{margin:4px 0}
         @media(max-width:850px){.spotify .music-player-card{grid-template-columns:1fr;padding:12px;gap:12px}.spotify .music-transport .button{flex:1 1 auto}.spotify .music-player-art{width:84px}}
         .page-nav[hidden],.spotify[hidden],.wrap[hidden]{display:none!important}
-        @media(max-width:850px){.spotify.box{margin:12px;padding:14px}.page-nav{padding:8px 12px 0}.page-nav .button{flex:1;min-width:0}.spotify .spotify-head .select{min-width:0;width:100%}}
+        @media(max-width:850px){.spotify.box{width:calc(100% - 24px);margin:12px;padding:14px}.page-nav{padding:8px 12px 0}.page-nav .button{flex:1;min-width:0}.spotify .spotify-head .select{min-width:0;width:100%}}
         .holiday-greeting[hidden]{display:none}
         @media(prefers-reduced-motion:reduce){:host([data-holiday-motion]) .holiday-particle{animation:none!important;top:var(--y)!important}}
         @media(max-width:850px){.holiday-particle:nth-child(even){display:none}.holiday-greeting{font-size:10px}}
@@ -1111,7 +1111,7 @@
         for(const [index,row] of group.items.entries()){
           const track=group.kind==="track"||row.kind==="track",line=make("div","favorite-row "+(track?"music-track-row":"music-tile"+(row.kind==="artist"?" artist-tile":""))),info=make("div","spotify-info"),spotify=row.spotify||spotifyUri(row,row.kind);
           if(current&&current.row.kind!=="artist")line.append(make("div","music-index",String(index+1)));
-          const name=make("strong","",row.name),sub=[row.artist,titles[row.kind],spotify?"Spotify":t.spotifyLibrary].filter(Boolean).join(" · ");
+          const name=make("strong","",row.name),sub=[row.artist,titles[row.kind],spotify?"Spotify":t.spotifyLibrary,!row.uri?t.musicUnsupported:""].filter(Boolean).join(" · ");
           name.title=row.name;const meta=make("div","muted",sub);meta.title=sub;info.append(name,meta);
           line.append(this._musicArtwork(row),info);
           const actions=make("div","music-item-actions"),action=(label,fn,ico,disabled=false)=>{const button=this._button(label,fn,ico);button.title=label;button.setAttribute("aria-label",label);button.disabled=disabled;actions.append(button);return button;};
