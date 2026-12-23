@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.4
+
+- Add shuffle controls to the music player and playlist cards/details using the Music Assistant player queue.
+- Select additional visible Music Assistant players in the music player, remember them independently of radio, and avoid duplicate transport calls to existing groups. Independent players are not automatically synchronized.
+
 ## 1.2.0-beta.3
 
 - Separate layout and tab settings: main card visibility, order and width are managed only in Layout, while detail tabs are managed only in Tabs, with independent resets.
