@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0-beta.2
+
+- Add a dedicated tab customization page and shortcut on the tab bar for visibility, order and resetting tab order independently of other layout settings.
+
+- Replace the Spotify detail tab with a standalone Radio / Spotify page; preserve station selection and provide multi-category search, artwork, and player controls.
+- Accept Spotify instance-specific URIs and clearly labeled Music Assistant library items, since Home Assistant can omit provider mappings in its search response. The radio track shortcut searches immediately, never plays automatically.
+
 ## 1.2.0-beta.1
 
 - Add an optional Spotify tab using the existing Music Assistant search and playback actions. Search tracks, artists, albums and playlists; show only explicitly identified Spotify catalog results and play exact URIs on a chosen visible Music Assistant speaker. No Spotify credentials or new dependency.
