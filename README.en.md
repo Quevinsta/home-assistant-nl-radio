@@ -67,13 +67,14 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## Development: v1.2.0 beta 1 — Spotify
+## Development: v1.2.0 beta 2 — Spotify and tabs
 
 This is an experimental prerelease; the stable release remains v1.1.4.
 
 - Configure the [Spotify provider in Music Assistant](https://www.music-assistant.io/music-providers/spotify/) (Spotify Premium required), and expose a Music Assistant speaker in NL Radio's visible players.
-- The **Spotify** tab appears when the Music Assistant search and play actions and a compatible visible player are available. Choose that speaker, select tracks, artists, albums or playlists, and search. Only explicitly identified Spotify results are shown. Click Play to replace audio on the chosen speaker; opening or searching the tab never starts playback.
-- **Find on Spotify** beside a current, recent or favorite radio track pre-fills its title and artist. Search is explicit. No Spotify authentication or server is added to NL Radio.
+- Switch between **Radio** and a dedicated **Spotify** page using the navigation at the top. Search all categories or filter by track, artist, album or playlist. Confirmed Spotify matches and recognizable Music Assistant library items are labeled separately. Explicitly choose Play to replace audio on the selected speaker.
+- **Find on Spotify** beside a current, recent or favorite radio track opens the Spotify page and searches immediately; playback remains a separate action. No Spotify authentication or server is added to NL Radio.
+- Use **Settings → Tabs** or the edit icon beside the detail tabs to customize order and visibility. Preferences are saved per user.
 - Provider connection failures or missing entity-registry permissions may prevent search. Native Spotify Connect, editing playlists and separate music statistics are not included yet. Radio remains independent.
 
 ## New in v1.1.4
