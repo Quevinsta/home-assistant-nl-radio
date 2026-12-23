@@ -343,7 +343,7 @@ const path=require("node:path");
     await panel.getByRole("button",{name:"Spotify",exact:true}).click();
     assert.equal(await page.evaluate(()=>spotifyCalls.length),0);
     await panel.getByRole("searchbox",{name:"Zoek op nummer, artiest, album of playlist"}).fill("Song");
-    await panel.locator(".spotify").getByRole("button",{name:"Zoeken",exact:true}).click();
+    await panel.locator(".spotify-form").getByRole("button",{name:"Zoeken",exact:true}).click();
     await panel.locator(".spotify").getByText("Exact track",{exact:true}).waitFor();
     assert.equal(await panel.locator(".spotify .favorite-row").count(),3);
     assert.equal(await panel.locator(".wrap").isVisible(),false);
