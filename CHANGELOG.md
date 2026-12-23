@@ -2,6 +2,10 @@
 
 ## 1.2.0-beta.3
 
+- Separate layout and tab settings: main card visibility, order and width are managed only in Layout, while detail tabs are managed only in Tabs, with independent resets.
+
+- Dedicated Spotify music player with live metadata, cover, transport, seek and volume controls where supported. Restore the last Radio/Spotify page and Spotify speaker per browser/user. Keep station colors confined to the radio view, with independent green music accents and stable global navigation/settings.
+
 - Browse Spotify playlists and albums, drill into artist albums, and open the Music Assistant library by playlists, albums, artists or tracks. Preserve playlist order and show unavailable items without silently substituting tracks.
 - Preserve the exact Music Assistant library URI when a Spotify provider mapping is present; offer an explicit same-item Spotify-link retry on playback errors. No automatic retry or fuzzy playback.
 
