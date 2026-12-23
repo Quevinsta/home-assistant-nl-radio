@@ -67,9 +67,9 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
-## Ontwikkeling: v1.2.0 beta 2 — Spotify en tabbladen
+## Spotify en tabbladen
 
-Dit is een experimentele prerelease; de stabiele versie blijft v1.1.4.
+Beschikbaarheid is afhankelijk van de geïnstalleerde versie.
 
 - Configureer de [Spotify-provider in Music Assistant](https://www.music-assistant.io/music-providers/spotify/) (Spotify Premium vereist) en maak een Music Assistant-speaker zichtbaar in NL Radio.
 - Via de navigatie bovenaan wissel je tussen **Radio** en een zelfstandige **Spotify**-pagina. Zoek direct in alle categorieën of kies nummer, artiest, album of playlist. Bevestigde Spotify-resultaten en herkenbare Music Assistant-bibliotheekitems worden afzonderlijk gelabeld. Kies bewust Afspelen om de audio op de speaker te vervangen.
