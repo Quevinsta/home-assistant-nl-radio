@@ -104,7 +104,9 @@ settingButton("Volg systeem").click();
 stylePanel.hass=styleHass;
 assert.equal(stylePanel.getAttribute("data-theme"),"day");
 settingButton("Indeling").click();
-assert.ok(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Tonen Recent afgespeeld"));
+assert.equal(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Tonen Geschiedenis"),null);
+settingButton("Tabbladen").click();
+assert.ok(findBy(stylePanel._settings,n=>n.getAttribute("aria-label")==="Tonen Geschiedenis"));
 assert.equal(findBy(stylePanel._settings,n=>n.type==="color"),null);
 storage.set(styleKey,JSON.stringify({appearance:{mode:"bad",primary:"url(evil)",background:"#fff",secondary:"#FF00AA"}}));
 const corrupt=new(registered.get("nl-radio-panel-v120b3"))();corrupt.hass=styleHass;
@@ -481,7 +483,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   // A Music Assistant installation with no actual Sonos hardware must not show the tab.
   sonosPanel.hass={...groupHass,entities:{[ids.nonSonos]:registry[ids.nonSonos]},states:{[ids.nonSonos]:groupStates[ids.nonSonos]}};
   assert.equal(sonosPanel._tabButtons.sonos.hidden,true);
-  sonosPanel._settingsTab="layout";sonosPanel._renderSettings();
+  sonosPanel._settingsTab="tabs";sonosPanel._renderSettings();
   assert.equal(findBy(sonosPanel._settings,n=>n.getAttribute("aria-label")==="Tonen Sonos"),null);
   // Sonos via MA only is recognized by device manufacturer or native identifier.
   sonosPanel.hass={...groupHass,entities:{[ids.main]:registry[ids.main],[ids.room]:registry[ids.room]}};
@@ -731,6 +733,20 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   const reopened=newPanel();reopened.hass={...hass,user:{id:"tab-order-test"}};assert.equal(reopened._prefs.order[2],"history");
   findBy(tabPanel._settings,n=>n.tag==="button"&&n.textContent===tabPanel._t.resetTabs).click();
   assert.deepEqual(Array.from(tabPanel._prefs.order),orderBefore);
+  const historyLabel=tabPanel._t.show+" "+tabPanel._t.recentTab;
+  const tabVisibility=findBy(tabPanel._settings,n=>n.getAttribute("aria-label")===historyLabel);
+  assert.ok(tabVisibility);tabVisibility.checked=false;tabVisibility.onchange();
+  tabPanel._settingsTab="layout";tabPanel._renderSettings();
+  assert.equal(findBy(tabPanel._settings,n=>n.getAttribute("aria-label")===historyLabel),null);
+  const mainVisibility=findBy(tabPanel._settings,n=>n.getAttribute("aria-label")===tabPanel._t.show+" "+tabPanel._t.now);
+  assert.ok(mainVisibility);mainVisibility.checked=false;mainVisibility.onchange();
+  findBy(tabPanel._settings,n=>n.tag==="button"&&n.textContent===tabPanel._t.reset).click();
+  assert.equal(tabPanel._prefs.hidden.includes("history"),true);assert.equal(tabPanel._prefs.hidden.includes("hero"),false);
+  tabPanel._prefs.hidden.push("hero");tabPanel._settingsTab="tabs";tabPanel._renderSettings();
+  assert.equal(findBy(tabPanel._settings,n=>n.getAttribute("aria-label")===tabPanel._t.show+" "+tabPanel._t.now),null);
+  findBy(tabPanel._settings,n=>n.tag==="button"&&n.textContent===tabPanel._t.resetTabs).click();
+  assert.equal(tabPanel._prefs.hidden.includes("history"),false);assert.equal(tabPanel._prefs.hidden.includes("hero"),true);
+
   // Spotify: service/visible-player gating, exact provider URI, explicit playback,
   // config-entry fallback, failed searches and stale responses after account change.
   const sp=newPanel(),spCalls=[],spPlayer="media_player.spotify_test",spState={...hass.states,[spPlayer]:{state:"idle",attributes:{friendly_name:"Spotify speaker",supported_features:512|131072}}};
@@ -783,6 +799,34 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   assert.equal(sp._prefs.station,savedRadio);
   sp.hass={...spHass,services:hass.services};assert.equal(sp._pageNav.hidden,true);assert.equal(sp._wrap.hidden,false);
   assert.equal(sp._spotifyState,null);
+  // Music page and speaker are browser/user preferences, not radio selection.
+  const playing={...spHass,states:{...spHass.states,[spPlayer]:{state:"playing",attributes:{friendly_name:"Spotify speaker",supported_features:512|131072|1|2|4|8|16|32|4096|16384,media_title:"Current music",media_artist:"Artist",media_album_name:"Album",entity_picture:"https://example.com/album.jpg",media_duration:200,media_position:30,media_position_updated_at:"2026-12-21T11:59:50Z",volume_level:.4}}}};
+  playing.states["sensor.stream"]={...playing.states["sensor.stream"],attributes:{...playing.states["sensor.stream"].attributes,station_color:[255,0,0]}};
+  sp.hass=playing;sp._prefs.stationColors=true;sp._save(["stationColors"]);sp._render();
+  const radioAccent=sp.style["--studio-blue"],navAccent=sp._bar.style["--studio-blue"];
+  assert.notEqual(radioAccent,navAccent);
+  await sp._setMusicPage(true);
+  const musicAccent=sp.style["--studio-blue"];
+  assert.notEqual(musicAccent,radioAccent);assert.equal(sp._bar.style["--studio-blue"],navAccent);
+  assert.equal(sp._musicControls.title.textContent,"Current music");assert.equal(sp._musicControls.artist.textContent,"Artist");
+  assert.equal(sp._musicControls.position.value,"40");assert.equal(sp._musicControls.duration.textContent,"3:20");
+  assert.equal(sp._musicControls.volume.value,"40");assert.equal(sp._musicControls.buttons.next.disabled,false);
+  const c0=spCalls.length;
+  await sp._musicTransport("next");await sp._musicTransport("previous");await sp._musicTransport("play");await sp._musicTransport("volume",55);await sp._musicTransport("seek",100);await sp._musicTransport("mute");
+  assert.deepEqual(spCalls.slice(c0),[
+    ["media_player","media_next_track",{entity_id:spPlayer}],["media_player","media_previous_track",{entity_id:spPlayer}],["media_player","media_pause",{entity_id:spPlayer}],["media_player","volume_set",{entity_id:spPlayer,volume_level:.55}],["media_player","media_seek",{entity_id:spPlayer,seek_position:100}],["media_player","volume_mute",{entity_id:spPlayer,is_volume_muted:true}]
+  ]);
+  const changed={...playing,states:{...playing.states,"sensor.stream":{...playing.states["sensor.stream"],attributes:{...playing.states["sensor.stream"].attributes,station_color:[0,0,255]}}}};
+  sp.hass=changed;assert.equal(sp.style["--studio-blue"],musicAccent);assert.equal(sp._bar.style["--studio-blue"],navAccent);
+  const reopenedMusic=newPanel();reopenedMusic.hass=changed;assert.equal(reopenedMusic._spotify.hidden,false);assert.equal(reopenedMusic._radioPageButton.getAttribute("aria-pressed"),"false");
+  reopenedMusic.hass={...changed,services:hass.services};assert.equal(reopenedMusic._wrap.hidden,false);
+  reopenedMusic.hass=changed;assert.equal(reopenedMusic._spotify.hidden,false,"restore music after temporary service outage");
+  await reopenedMusic._setMusicPage(false);const reopenedRadio=newPanel();reopenedRadio.hass=changed;assert.equal(reopenedRadio._spotify.hidden,true);assert.notEqual(reopenedRadio.style["--studio-blue"],musicAccent);
+  const otherAccount=newPanel();otherAccount.hass={...changed,user:{id:"spotify-other-account"}};assert.equal(otherAccount._spotify.hidden,true);
+  const controls=reopenedRadio._musicControls;
+  reopenedRadio.hass={...changed,states:{...changed.states,[spPlayer]:{state:"idle",attributes:{friendly_name:"Spotify speaker",supported_features:512|131072,media_title:"Stale title"}}}};
+  assert.equal(reopenedRadio._musicControls.title.textContent,"Er wordt niets afgespeeld");assert.equal(reopenedRadio._musicControls.seekRow.hidden,true);assert.equal(reopenedRadio._musicControls.buttons.next.disabled,true);
+  const noAction=spCalls.length;await reopenedRadio._musicTransport("next");assert.equal(spCalls.length,noAction);
   // Date cutovers follow Amsterdam time; reduced-motion and manual off are independent.
   const holiday=newPanel();holiday.hass={...hass,user:{id:"holiday"},themes:{darkMode:true}};
   const baseColor=holiday._prefs.appearance.primary,baseTone=holiday.style["--studio-blue"];
