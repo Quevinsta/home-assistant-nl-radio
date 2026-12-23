@@ -12,11 +12,11 @@
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.1.4](#new-in-v114) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
+[New in v1.1.5](#new-in-v115) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.1.4**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.4). Runs entirely inside Home Assistant without a separate server app, account or API key. Not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.1.5**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.5). Runs entirely inside Home Assistant without a separate server app, account or API key. Not every hardware combination has been individually tested.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
@@ -67,13 +67,13 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## New in v1.1.4
+## New in v1.1.5
 
-- Adjust volume with the mouse wheel over a volume slider in one-percentage-point steps. Supports shared and individual speaker controls, Sonos tab and standalone playback card. Scrolling outside the slider is unchanged.
+- Customize the standalone playback card: hide the sleep timer, station search, player status or single-player selector; optionally show playback buttons depending on player state.
+- On the general radio dashboard card, optionally play immediately when choosing a station, hide the single-player selector and hide playback controls.
+- Configure these preferences in the visual card editor. Existing cards keep their defaults. Thanks to Rob Geerts for the feedback.
 
-- Switch stations directly on the dashboard using the playback card: station search, favorites and optional instant playback, multiple speakers and follow playing station. (Thanks to Rob Geerts for the feedback.)
-
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.4) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.5) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 

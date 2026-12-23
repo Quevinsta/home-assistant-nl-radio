@@ -12,11 +12,11 @@
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[Nieuw in v1.1.4](#nieuw-in-v114) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
+[Nieuw in v1.1.5](#nieuw-in-v115) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
 
 </div>
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.4**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.4). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. Niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.5**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.5). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. Niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
@@ -67,13 +67,13 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
-## Nieuw in v1.1.4
+## Nieuw in v1.1.5
 
-- Regel het volume met het muiswieltje boven de volumeschuif: omhoog of omlaag in stappen van één procentpunt. Werkt voor gezamenlijke en individuele speakerregelaars, de Sonos-tab en de losse afspeelbedieningskaart. Scrollen buiten de volumeschuif blijft ongewijzigd.
+- Maak de afspeelbedieningskaart compacter: verberg optioneel de slaaptimer, zenderzoekbalk, spelerstatus of selectie bij één mediaspeler. Laat bedieningsknoppen automatisch wisselen op basis van de afspeelstatus.
+- Kies op de algemene radiokaart optioneel direct afspelen bij zenderkeuze, verbergen van de spelerselectie bij één beschikbare speler en verbergen van afspeelknoppen.
+- Stel alles in via de visuele kaarteditor. Bestaande kaarten behouden hun standaardinstellingen. Dank aan Rob Geerts voor zijn feedback.
 
-- Wissel direct van radiozender op je dashboard met de afspeelbedieningskaart: zoekfunctie, zenderkeuze, favoriete zenders en optioneel direct afspelen, meerdere speakers en de actieve zender volgen. (Dank aan Rob Geerts voor de feedback.)
-
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.4) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.5) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 

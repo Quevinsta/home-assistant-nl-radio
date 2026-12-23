@@ -77,6 +77,13 @@ const path = require("node:path");
     assert.equal(await page.locator("nl-radio-card").evaluate(e=>e.hasAttribute("compact")),true);
     const width=await page.locator("nl-radio-card").evaluate(el=>el.scrollWidth);
     assert.ok(width<=400);
+    await page.evaluate(()=>{window.reject=false;card.setConfig({station:"joe",show_controls:false,play_on_select:true,hide_single_player:true});card.hass=hass;window.beforeAuto=calls.length;});
+    assert.equal(await page.locator("nl-radio-card .buttons").isVisible(),false);
+    assert.equal(await page.locator("nl-radio-card select").nth(1).isVisible(),false);
+    assert.equal(await page.evaluate(()=>calls.length),await page.evaluate(()=>beforeAuto));
+    await page.locator("nl-radio-card select").first().selectOption("kink");
+    await page.waitForFunction(()=>calls.length===beforeAuto+1);
+    assert.deepEqual(await page.evaluate(()=>calls.at(-1)),["nl_radio","play_station",{station:"kink",media_player:"media_player.room"}]);
     console.log("Dashboard browser test passed: grouped stations, renamed entities, escaped metadata, safe artwork, actions, failures, outage, history, translations, editor and mobile layout.");
   } finally {await browser.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
