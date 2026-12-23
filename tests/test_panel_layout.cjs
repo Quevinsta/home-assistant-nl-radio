@@ -336,8 +336,19 @@ activePanel.widget={kind:"statistics"};assert.equal(activePanel._statistics.hidd
 activePanel.widget={kind:"status"};assert.equal(activePanel._diagnostics.hidden,false);
 const editor=new(registered.get("nl-radio-widget-editor"))();
 editor.setConfig({type:"custom:nl-radio-playback-card",station:"radio_538"});editor.hass=activeHass;
-assert.equal(editor.shadowRoot.children.filter(n=>n.tag==="label").length,5);
+assert.equal(editor.shadowRoot.children.filter(n=>n.tag==="label").length,10);
 assert.equal(editor.shadowRoot.querySelector("select").value,"radio_538");
+// Compact controls do not change defaults or launch audio on rendering.
+const compactPanel=new(registered.get("nl-radio-panel-v114"))();
+compactPanel.widget={kind:"playback",hide_single_player:true,dynamic_controls:true,show_station_search:false,show_sleep_timer:false,show_player_status:false};
+const compactHass={...hass,user:{id:"compact-player"},states:{...orderStates,"media_player.room":{state:"playing",attributes:{friendly_name:"Room",supported_features:4109}}}};
+compactPanel.hass=compactHass;
+assert.equal(compactPanel._prefs.player,"media_player.room");assert.equal(compactPanel._playerBox.hidden,true);
+assert.equal(compactPanel._cardSearch.hidden,true);assert.equal(compactPanel._timerDetails.hidden,true);assert.equal(compactPanel._status.hidden,true);
+assert.equal(compactPanel._play.hidden,true);assert.equal(compactPanel._pause.hidden,false);
+compactHass.states["media_player.room"].state="idle";compactPanel.hass=compactHass;
+assert.equal(compactPanel._play.hidden,false);assert.equal(compactPanel._pause.hidden,true);assert.equal(compactPanel._stop.hidden,true);
+compactPanel.widget={kind:"playback"};assert.equal(compactPanel._playerBox.hidden,false);assert.equal(compactPanel._cardSearch.hidden,false);assert.equal(compactPanel._timerDetails.hidden,false);
 // Execute the real collection function used by the legacy Lovelace card and
 // its editor in the isolated test context, without requiring Chromium.
 const cardCode=fs.readFileSync(path.resolve(__dirname,"../custom_components/nl_radio/frontend/nl-radio-card.js"),"utf8");

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.5
+
+- Add optional compact playback dashboard controls: hide the sleep timer, station search and player status, automatically select and hide a single available player, and show transport buttons based on playback state.
+- Add opt-in immediate station playback and single-player selection/hiding to the general radio dashboard card; its existing show-controls option can hide buttons while retaining immediate playback.
+- Keep existing card behavior by default. Thanks to Rob Geerts for the feedback.
+
 ## 1.1.4
 
 - Add mouse-wheel volume adjustment (one percentage point per event) on active shared, individual and Sonos volume sliders, including the standalone playback widget (#8). Keep normal page scrolling, keyboard/drag behavior and existing playback guards.

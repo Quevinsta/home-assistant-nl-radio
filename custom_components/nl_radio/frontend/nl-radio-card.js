@@ -70,7 +70,7 @@
       if (!Number.isInteger(limit) || limit < 0 || limit > 25) throw new Error("history_limit: 0–25");
       if (config.station !== undefined && typeof config.station !== "string") throw new Error("station must be a station ID");
       if (config.media_player !== undefined && (typeof config.media_player !== "string" || !/^media_player\.[a-z0-9_]+$/.test(config.media_player))) throw new Error("media_player must be a media_player entity ID");
-      for(const k of ["compact","show_artwork","show_programme","show_controls"])if(config[k]!==undefined&&typeof config[k]!=="boolean")throw new Error(k+" must be boolean");
+      for(const k of ["compact","show_artwork","show_programme","show_controls","play_on_select","hide_single_player"])if(config[k]!==undefined&&typeof config[k]!=="boolean")throw new Error(k+" must be boolean");
       this._config = {...config, history_limit: limit};this.toggleAttribute("compact",config.compact===true);
       this._station = config.station || "";
       this._player = config.media_player || "";
@@ -130,7 +130,7 @@
       this._stationSelect = element("select"); this._playerSelect = element("select");
       stationLabel.append(this._stationLabel,this._stationSelect); playerLabel.append(this._playerLabel,this._playerSelect);
       controls.append(stationLabel, playerLabel); card.append(controls);
-      this._stationSelect.addEventListener("change", () => {this._autoStation=false;this._station=this._stationSelect.value;this._error=false;this._render();});
+      this._stationSelect.addEventListener("change", () => {this._autoStation=false;this._station=this._stationSelect.value;this._error=false;this._render();if(this._config.play_on_select===true&&this._station)this._action("play",true);});
       this._playerSelect.addEventListener("change", () => {this._player=this._playerSelect.value;this._error=false;this._render();});
       const track = element("div","track"), cover = this._cover=element("div","cover");
       this._image = element("img"); this._image.alt = ""; this._image.referrerPolicy = "no-referrer";
@@ -174,6 +174,7 @@
       if(this._autoStation && !this._station && data.streams.length)this._station=data.streams[0].id;
       const station=data.streams.find(x=>x.id===this._station);
       const players=visiblePlayers(h.states);
+      if(this._config.hide_single_player===true&&!this._config.media_player&&players.length===1)this._player=players[0].id;
       const player=players.find(x=>x.id===this._player);
       this._heading.textContent=this._config.title??"NL Radio";
       this._heading.hidden=this._config.title==="";
@@ -198,7 +199,7 @@
       this._play.disabled=!!this._busy||!station||!player||!h.services?.nl_radio?.play_station;
       this._stop.disabled=!!this._busy||!player||!h.services?.media_player?.media_stop;
       this._status.hidden=!this._error;this._status.textContent=this._error?tr.error:"";
-      this._cover.hidden=this._config.show_artwork===false;this._buttons.hidden=this._playerField.hidden=this._config.show_controls===false;
+      this._cover.hidden=this._config.show_artwork===false;this._buttons.hidden=this._config.show_controls===false;this._playerField.hidden=this._config.show_controls===false||(this._config.hide_single_player===true&&players.length===1&&!!player);
       this._historySection.hidden=this._config.history_limit===0;
       this._historyTitle.textContent=tr.history;
       const hs=station&&data.history.get(station.id);
@@ -211,8 +212,8 @@
           row.append(main,element("span","row-time",(r.started_at?"":"~ ")+time(r.started_at||r.observed_at,lang)));this._historyList.append(row);}
       }
     }
-    async _action(action){
-      if(this._config.show_controls===false||this._busy || (action==="play"&&this._play.disabled) || (action==="stop"&&this._stop.disabled))return;
+    async _action(action,fromSelection=false){
+      if((this._config.show_controls===false&&!fromSelection)||this._busy || (action==="play"&&this._play.disabled) || (action==="stop"&&this._stop.disabled))return;
       this._busy=true;this._error=false;this._render();
       try{
         if(action==="play")await this._hass.callService("nl_radio","play_station",{station:this._station,media_player:this._player});
@@ -259,7 +260,7 @@
       select("media_player",nl?"Standaardmediaspeler":"Default media player",players,nl?"Kies op de kaart":"Choose on the card");
       const limit=element("input");limit.type="number";limit.min="0";limit.max="25";limit.step="1";limit.value=this._config.history_limit??5;
       field("history_limit",nl?"Aantal recente nummers (0 = verbergen)":"Recent tracks (0 = hide)",limit);
-      const tr=translations[nl?"nl":"en"];for(const [key,label,def] of [["compact",tr.compact,false],["show_artwork",tr.artwork,true],["show_programme",tr.programmeVisible,true],["show_controls",tr.controlsVisible,true]]){const check=element("input");check.type="checkbox";check.checked=this._config[key]??def;field(key,label,check);}
+      const tr=translations[nl?"nl":"en"];for(const [key,label,def] of [["compact",tr.compact,false],["show_artwork",tr.artwork,true],["show_programme",tr.programmeVisible,true],["show_controls",tr.controlsVisible,true],["play_on_select",nl?"Direct afspelen bij zenderkeuze":"Play immediately on station selection",false],["hide_single_player",nl?"Mediaspeler verbergen bij één beschikbare speler":"Hide player selector when only one is available",false]]){const check=element("input");check.type="checkbox";check.checked=this._config[key]??def;field(key,label,check);}
 
     }
   }
