@@ -67,9 +67,9 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## Development: v1.2.0 beta 2 — Spotify and tabs
+## Spotify and tabs
 
-This is an experimental prerelease; the stable release remains v1.1.4.
+Availability depends on the installed version.
 
 - Configure the [Spotify provider in Music Assistant](https://www.music-assistant.io/music-providers/spotify/) (Spotify Premium required), and expose a Music Assistant speaker in NL Radio's visible players.
 - Switch between **Radio** and a dedicated **Spotify** page using the navigation at the top. Search all categories or filter by track, artist, album or playlist. Confirmed Spotify matches and recognizable Music Assistant library items are labeled separately. Explicitly choose Play to replace audio on the selected speaker.
