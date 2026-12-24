@@ -329,6 +329,8 @@ const path=require("node:path");
     await page.setViewportSize({width:1200,height:900});
     await page.evaluate(()=>{
       window.spotifyCalls=[];
+      // Explicitly select the optional all-playlists view for the existing library tests.
+      panel._prefs.musicPlaylistSource="all";panel._save(["musicPlaylistSource"]);
       hass.language="nl";
       hass.entities={"media_player.room":{platform:"music_assistant",config_entry_id:"ma-entry"}};
       hass.states["media_player.room"].attributes.supported_features|=512|131072|1|2|4|8|16|32|4096|16384;
@@ -494,8 +496,10 @@ const path=require("node:path");
         return previous(msg);
       };panel.hass={...hass};
     });
-    await panel.getByRole("button",{name:"Alleen Spotify",exact:true}).click();
+    // A user with no saved source opens Spotify-only by default.
+    await page.evaluate(()=>{const key="nl-radio-panel-v1:test",prefs=JSON.parse(localStorage.getItem(key));delete prefs.musicPlaylistSource;localStorage.setItem(key,JSON.stringify(prefs));panel.remove();window.panel=document.createElement("nl-radio-panel-v120b7");panel.hass=hass;document.body.append(panel);});
     await page.waitForFunction(()=>!panel._spotifyModel().busy);
+    assert.equal(await panel.getByRole("button",{name:"Alleen Spotify",exact:true}).getAttribute("aria-pressed"),"true");
     assert.deepEqual(await playlistNames(),["Spotify imported"]);
     assert.equal(await panel.locator(".music-tile .spotify-info .muted").textContent(),"Playlist · Spotify");
     await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v120b7");panel.hass=hass;document.body.append(panel);});

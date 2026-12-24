@@ -777,7 +777,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
     }
     return {response:{tracks:[{name:"Track",uri:"spotify://track/1234567890123456789012"},{name:"Instance",uri:"spotify--abc123://track/zyxwvutsrqponmlkjihgfe"},{name:"Library",uri:"library://track/55"},{name:"Other",uri:"deezer://track/1234567890123456789012"},{name:"Mapped",uri:"library://track/99",provider_mappings:[{provider_domain:"spotify",item_id:"abcdefghijklmnopqrstuv"}]},{name:"Wrong type",uri:"spotify://album/1234567890123456789012"}]}};
   },callService:async(...args)=>spCalls.push(JSON.parse(JSON.stringify(args)))};
-  storage.set("nl-radio-panel-v1:spotify-test",JSON.stringify({musicMode:"search"}));
+  storage.set("nl-radio-panel-v1:spotify-test",JSON.stringify({musicMode:"search",musicPlaylistSource:"all"}));
   sp.hass=spHass;
   assert.equal(sp._pageNav.hidden,false);assert.equal(sp._spotify.hidden,true);assert.equal(spCalls.length,0);
   sp._setMusicPage(true);assert.equal(sp._wrap.hidden,true);assert.equal(sp._spotify.hidden,false);assert.equal(sp._spotifyModel().kind,"all");
@@ -845,6 +845,7 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
     if(msg.type==="frontend/get_user_data")return {};
     viewCalls.push(msg);return {children:[]};
   }};
+  storage.set("nl-radio-panel-v1:music-view-test",JSON.stringify({musicPlaylistSource:"all"}));
   const firstView=newPanel();firstView.hass=viewHass;
   assert.equal(firstView._spotifyModel().mode,"library");assert.equal(viewCalls.length,0);
   await firstView._setMusicPage(true);
@@ -873,15 +874,19 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
     if(msg.media_content_id===playlistFolder.media_content_id)return {children:[{title:"Imported from Spotify",media_class:"playlist",media_content_id:"library://playlist/9",can_play:true,can_expand:true}]};
     throw Error("unexpected browse");
   }};
-  const sourcePanel=newPanel();sourcePanel.hass=sourceHass;await sourcePanel._setMusicPage(true);await Promise.resolve();
-  assert.equal(sourcePanel._spotifyModel().library[0].name,"Generic MA");
-  const sourceModel=sourcePanel._spotifyModel();sourceModel.playlistSource="spotify";sourcePanel._rememberMusicView(sourceModel);sourceModel.libraryLoaded=false;
-  await sourcePanel._loadMusicLibrary();
+  const sourcePanel=newPanel();sourcePanel.hass=sourceHass;
+  const sourceModel=sourcePanel._spotifyModel();assert.equal(sourceModel.playlistSource,"spotify");
+  await sourcePanel._setMusicPage(true);for(let i=0;i<20&&sourceModel.busy;i++)await Promise.resolve();
+  assert.equal(sourceModel.busy,false);
   assert.deepEqual(Array.from(sourceModel.library,row=>[row.name,row.uri,row.spotifyProvider]),[["Imported from Spotify","library://playlist/9",true]]);
   assert.equal(sourceCalls.at(-1).media_content_id,playlistFolder.media_content_id);
   const restoredSource=newPanel();restoredSource.hass=sourceHass;assert.equal(restoredSource._spotifyModel().playlistSource,"spotify");
+  sourceModel.playlistSource="all";sourcePanel._rememberMusicView(sourceModel);sourceModel.libraryLoaded=false;await sourcePanel._loadMusicLibrary();
+  assert.equal(sourceModel.library[0].name,"Generic MA");
+  const restoredAll=newPanel();restoredAll.hass=sourceHass;assert.equal(restoredAll._spotifyModel().playlistSource,"all");
+  sourceModel.playlistSource="spotify";sourcePanel._rememberMusicView(sourceModel);sourceModel.libraryLoaded=false;
   sourcePanel.hass={...sourceHass,callWS:async()=>({children:[]})};
-  await sourcePanel._loadMusicLibrary();assert.equal(sourceModel.browseStatus,"musicSpotifyPlaylistUnavailable");assert.equal(sourceModel.library.length,0);
+  await sourcePanel._loadMusicLibrary();for(let i=0;i<20&&sourceModel.busy;i++)await Promise.resolve();assert.equal(sourceModel.browseStatus,"musicSpotifyPlaylistUnavailable");assert.equal(sourceModel.library.length,0);
   const playing={...spHass,states:{...spHass.states,[spPlayer]:{state:"playing",attributes:{friendly_name:"Spotify speaker",supported_features:512|131072|1|2|4|8|16|32|4096|16384,media_title:"Current music",media_artist:"Artist",media_album_name:"Album",entity_picture:"https://example.com/album.jpg",media_duration:200,media_position:30,media_position_updated_at:"2026-12-21T11:59:50Z",volume_level:.4}}}};
   playing.states["sensor.stream"]={...playing.states["sensor.stream"],attributes:{...playing.states["sensor.stream"].attributes,station_color:[255,0,0]}};
   sp.hass=playing;sp._prefs.stationColors=true;sp._save(["stationColors"]);sp._render();

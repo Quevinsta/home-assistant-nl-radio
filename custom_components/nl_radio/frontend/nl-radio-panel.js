@@ -111,7 +111,7 @@
       selected,action,onAction,hover:mix(card,primary,.12),shadow:dark?"#07142666":"#33415525",
       error:readable("#dc3545",raised,dark),star:readable("#e9a23b",raised,dark)};
   };
-  const defaults=()=>({favorites:[],tracks:[],station:"",player:"",extraPlayers:[],autoGroup:false,order:[...sectionDefaults],hidden:[],wide:[...defaultWide],layoutVersion:2,appearance:defaultAppearance(),presets:[],followRadio:false,stationColors:false,favoriteOrder:false,favoritesOnly:false,musicPage:"radio",musicPlayer:"",musicExtraPlayers:[],musicPlaylistOrder:[],musicMode:"library",musicLibraryKind:"playlist",musicSearchKind:"all",musicPlaylistSource:"all"});
+  const defaults=()=>({favorites:[],tracks:[],station:"",player:"",extraPlayers:[],autoGroup:false,order:[...sectionDefaults],hidden:[],wide:[...defaultWide],layoutVersion:2,appearance:defaultAppearance(),presets:[],followRadio:false,stationColors:false,favoriteOrder:false,favoritesOnly:false,musicPage:"radio",musicPlayer:"",musicExtraPlayers:[],musicPlaylistOrder:[],musicMode:"library",musicLibraryKind:"playlist",musicSearchKind:"all",musicPlaylistSource:"spotify"});
   const prefKey=h=>"nl-radio-panel-v1:"+text(h?.user?.id);
   const memoryPrefs=new Map(),volatilePrefs=new Set();
   const storedPrefs=key=>{if(volatilePrefs.has(key))return memoryPrefs.get(key);try{const raw=localStorage.getItem(key);if(raw!=null)memoryPrefs.set(key,raw);return raw;}catch{return memoryPrefs.get(key);}};
@@ -136,7 +136,7 @@
     if(Array.isArray(p.order))out.order=[...new Set([...p.order.filter(x=>sectionDefaults.includes(x)),...sectionDefaults])];
     if(Array.isArray(p.tracks))out.tracks=p.tracks.filter(r=>r&&typeof r.title==="string"&&typeof r.artist==="string").slice(0,200).map(r=>({title:r.title.slice(0,500),artist:r.artist.slice(0,500),station:typeof r.station==="string"?r.station.slice(0,200):""}));
     out.station=validStation(p.station)?p.station:"";out.player=validPlayer(p.player)?p.player:"";out.appearance=appearance(p.appearance);out.extraPlayers=out.player?extraPlayers(p.extraPlayers,out.player):[];out.autoGroup=p.autoGroup===true;
-    out.musicPage=p.musicPage==="spotify"?"spotify":"radio";out.musicPlayer=validPlayer(p.musicPlayer)?p.musicPlayer:"";out.musicExtraPlayers=extraPlayers(p.musicExtraPlayers,out.musicPlayer);out.musicPlaylistOrder=playlistOrder(p.musicPlaylistOrder);out.musicMode=p.musicMode==="search"?"search":"library";out.musicLibraryKind=spotifyKinds.includes(p.musicLibraryKind)?p.musicLibraryKind:"playlist";out.musicSearchKind=["all",...spotifyKinds].includes(p.musicSearchKind)?p.musicSearchKind:"all";out.musicPlaylistSource=p.musicPlaylistSource==="spotify"?"spotify":"all";out.presets=validPresets(p.presets);for(const field of ["followRadio","stationColors","favoriteOrder","favoritesOnly"])out[field]=p[field]===true;return out;
+    out.musicPage=p.musicPage==="spotify"?"spotify":"radio";out.musicPlayer=validPlayer(p.musicPlayer)?p.musicPlayer:"";out.musicExtraPlayers=extraPlayers(p.musicExtraPlayers,out.musicPlayer);out.musicPlaylistOrder=playlistOrder(p.musicPlaylistOrder);out.musicMode=p.musicMode==="search"?"search":"library";out.musicLibraryKind=spotifyKinds.includes(p.musicLibraryKind)?p.musicLibraryKind:"playlist";out.musicSearchKind=["all",...spotifyKinds].includes(p.musicSearchKind)?p.musicSearchKind:"all";out.musicPlaylistSource=p.musicPlaylistSource==="all"?"all":"spotify";out.presets=validPresets(p.presets);for(const field of ["followRadio","stationColors","favoriteOrder","favoritesOnly"])out[field]=p[field]===true;return out;
   };
   const readPrefs=key=>{try{return cleanPrefs(JSON.parse(storedPrefs(key)||"{}"));}catch{return defaults();}};
   const backupFields=[...syncFields,"presets","followRadio"];
@@ -1110,7 +1110,7 @@
           if(editing){const reset=this._button(t.musicOrderReset,()=>{this._prefs.musicPlaylistOrder=[];this._save(["musicPlaylistOrder"]);this._renderSpotify();},"mdi:restore");reset.disabled=m.busy||!this._prefs.musicPlaylistOrder.length;filters.append(reset);}
         }
         content.append(filters);
-        if(playlistView){const sources=make("div","spotify-filters");for(const [key,label] of [["all",t.musicAllPlaylists],["spotify",t.musicSpotifyPlaylists]]){
+        if(playlistView){const sources=make("div","spotify-filters");for(const [key,label] of [["spotify",t.musicSpotifyPlaylists],["all",t.musicAllPlaylists]]){
           const b=this._button(label,()=>{if(m.playlistSource===key)return;m.playlistSource=key;this._rememberMusicView(m);m.reorderPlaylists=false;m.library=[];m.libraryLoaded=false;m.limit=50;this._loadMusicLibrary();});b.disabled=m.busy||!canBrowse;b.setAttribute("aria-pressed",String(key===m.playlistSource));sources.append(b);
         }content.append(sources);}
         if(editing)content.append(make("div","muted",t.musicOrderHelp));
