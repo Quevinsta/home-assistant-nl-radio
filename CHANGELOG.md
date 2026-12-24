@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0-beta.9
+
+- Fix empty Spotify-only playlists by checking the unfiltered Music Assistant library and canonical provider mappings, and retrying through the library when the provider folder is empty. Preserve confirmed Spotify entries if attribution fails; clarify the empty state without silently enabling all playlists.
+- Retrieve playlist track metadata page by page (up to 10,000 positions), preserving duplicates and original order. Reverse and alphabetical sorting apply to the complete retrieved playlist; disable sorting when incomplete. Playing a sorted playlist or a track from it queues the playable tracks in that order (shuffle off) without editing the playlist; explicit shuffle playback still overrides sorting. Date-added sorting remains unavailable.
+- Share the Radio holiday calendar, manual preview and animation preferences with Spotify, including fullscreen. Retain independent Spotify colors and day/night/system mode. Align the four settings tabs in one row on wide screens (two by two on mobile); clarify base colors versus temporary theme overrides.
+
 ## 1.2.0-beta.8
 
 - Fix Spotify-only library browsing on older Home Assistant versions using the existing Music Assistant client to match provider-confirmed playlist IDs. No additional login or dependency; the All playlists option remains available.
