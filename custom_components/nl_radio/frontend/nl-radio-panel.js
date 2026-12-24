@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v120b14";
+  const PANEL_TAG="nl-radio-panel-v120b15";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -709,7 +709,7 @@
         .spotify .music-sort-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
         .spotify .music-sort-row select{width:auto;min-width:155px;max-width:100%}
         @media(max-width:520px){.spotify .spotify-list:not(.music-rows){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.spotify .favorite-row.music-tile{padding:8px}.spotify .music-item-actions .button{width:32px;min-width:32px}.spotify .music-track-row{gap:6px}.spotify .music-track-row .music-artwork{width:34px}.spotify .music-track-row .music-index{min-width:15px}.spotify .music-detail-info{flex:1;min-width:0}.spotify .music-detail-actions{width:100%}}
-        :host([music-view]){overflow-anchor:none}
+        :host([music-view]){overflow-anchor:none;scroll-behavior:auto}
         :host([music-view]:not([full])) .spotify.box{height:auto;min-height:0}:host([music-view]:not([full])) .spotify.box[data-scroll-hold]{min-height:var(--music-min-height,0px)}
         .spotify .music-player-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center;padding:18px;margin:18px 0;background:linear-gradient(135deg,var(--studio-raised),var(--studio-card));border:1px solid var(--studio-line);border-top:3px solid var(--studio-blue);border-radius:14px}
         .spotify .music-player-identity{display:flex;gap:14px;align-items:center;min-width:0}.spotify .music-player-art{width:clamp(72px,10vw,128px);aspect-ratio:1;flex:none;border-radius:10px;background:var(--studio-field);display:grid;place-items:center;overflow:hidden}.spotify .music-player-art img{width:100%;height:100%;object-fit:contain}.spotify .music-player-art ha-icon{--mdc-icon-size:38px;color:var(--studio-blue)}.spotify .music-player-info{min-width:0;overflow-wrap:anywhere}.spotify .music-player-info h3{margin:4px 0;font-size:clamp(18px,2.1vw,25px);line-height:1.2}.spotify .music-player-label{font-size:11px;font-weight:700;color:var(--studio-blue);text-transform:uppercase;letter-spacing:.07em}.spotify .music-player-info .muted{margin:3px 0}
@@ -1077,10 +1077,10 @@
       }
       this._nativeFull=false;this._applyLayout();this._restoreMusicFullscreenScroll();
     }
-    _restoreMusicFullscreenScroll(){if(this._musicFullScroll!=null){this.scrollTop=this._musicFullScroll;this._musicFullScroll=null;}}
+    _restoreMusicFullscreenScroll(){if(this._musicFullScroll!=null){this._setMusicScrollTop(this._musicFullScroll);this._musicFullScroll=null;}}
     async _toggleFull(){
       if(this._full||this._ownsNativeFullscreen())return this._leaveFull();
-      if(this._musicPage){this._musicFullScroll=Number(this.scrollTop)||0;}this._full=true;this._settings.hidden=true;this._applyLayout();if(this._musicPage)this.scrollTop=0;
+      if(this._musicPage){this._musicFullScroll=this._musicScrollTop();}this._full=true;this._settings.hidden=true;this._applyLayout();if(this._musicPage)this.scrollTop=0;
       const request=this.requestFullscreen||this.webkitRequestFullscreen;
       if(request&&!this._nativeElement()){
         this._requestingFull=true;
@@ -1128,31 +1128,62 @@
     async _setMusicPage(active){
       if(active&&(!this._hasSpotify()||this._embed))return;
       if(this._full){await this._leaveFull();if(this._full)return;}
-      if(active===this._musicPage)return;const previousScroll=Number(this.scrollTop)||0;
+      if(active===this._musicPage)return;const previousScroll=this._musicScrollTop();
       if(this._musicPage)this._musicPageScroll=previousScroll;else this._radioPageScroll=previousScroll;
-      this._releaseMusicScroll();this._musicPage=active;this._prefs.musicPage=active?"spotify":"radio";this._save(["musicPage"]);this._mobileFinder=false;this._mini=false;this._settings.hidden=true;this._renderSpotify();this._applyLayout();this.scrollTop=(active?this._musicPageScroll:this._radioPageScroll)||0;
+      this._releaseMusicScroll();this._musicPage=active;this._prefs.musicPage=active?"spotify":"radio";this._save(["musicPage"]);this._mobileFinder=false;this._mini=false;this._settings.hidden=true;this._renderSpotify();this._applyLayout();this._setMusicScrollTop((active?this._musicPageScroll:this._radioPageScroll)||0);
     }
     _spotifyTrackButton(track){
       return this._button(this._t.spotifyFromRadio,async()=>{const m=this._spotifyModel();if(m.busy)return;m.mode="search";m.detail=[];this._clearMusicCollection(m);m.browseStatus="";m.retry=null;m.query=text(track.title);m.artist=text(track.artist);m.kind="track";m.results=[];m.status="";this._rememberMusicView(m);this._spotifySig=null;await this._setMusicPage(true);if(this._musicPage)this._searchSpotify();},"mdi:spotify");
     }
-    _holdMusicScroll(){
+    _musicScrollSurfaces(){
+      // HA's mobile app/web view can put the vertical scroll on a containing
+      // element (possibly across shadow roots) instead of this panel.
+      const surfaces=[this],doc=this.ownerDocument;
+      if(this._full||!doc)return surfaces;
+      for(let node=this;node;){
+        node=node.assignedSlot||node.parentElement||node.getRootNode?.()?.host;
+        if(!node)break;
+        if(node!==doc.scrollingElement&&(node.scrollTop>0||/^(auto|scroll|overlay)$/.test(doc.defaultView.getComputedStyle(node).overflowY)))surfaces.push(node);
+      }
+      if(doc.scrollingElement&&!surfaces.includes(doc.scrollingElement))surfaces.push(doc.scrollingElement);
+      return surfaces;
+    }
+    _musicScrollPositions(){return this._musicScrollSurfaces().map(node=>[node,Math.max(0,Number(node.scrollTop)||0)]);}
+    _restoreMusicScrollPositions(positions){
+      // Restore only the scroll offset that existed immediately before the
+      // current render. In particular, do not restore an older position
+      // captured when an asynchronous browse request started.
+      for(const [node,top] of positions)if((node===this||node.isConnected)&&node.scrollTop!==top)node.scrollTop=top;
+    }
+    _musicScrollOwner(){
+      const surfaces=this._musicScrollSurfaces();
+      return surfaces.find(node=>node.scrollTop>0)||surfaces.find(node=>node.scrollHeight>node.clientHeight+1)||this;
+    }
+    _musicScrollTop(){return Math.max(0,Number(this._musicScrollOwner().scrollTop)||0);}
+    _setMusicScrollTop(top){this._musicScrollOwner().scrollTop=Math.max(0,Number(top)||0);}
+    _musicViewportTop(node){return node===this.ownerDocument?.scrollingElement?0:(node.getBoundingClientRect?.().top||0)+(node.clientTop||0);}
+    _holdMusicScroll(positions=this._musicScrollPositions()){
       if(!this._musicPage||this._full||this._spotify?.hidden||!this._spotify?.getBoundingClientRect)return;
-      const scroll=Number(this.scrollTop)||0,top=this._spotify.getBoundingClientRect().top-this.getBoundingClientRect().top+scroll;
-      // Preserve the viewport even when the new category contains few or zero
-      // items. Only reserve enough space to keep the current controls in place.
-      this._spotify.setAttribute("data-scroll-hold","");this._spotify.style.setProperty("--music-min-height",Math.max(0,Math.ceil(scroll+this.clientHeight-top))+"px");
+      const top=this._spotify.getBoundingClientRect().top;
+      // Reserve just the visible scroll range, whether HA or the panel owns it.
+      // Keep that reserve until the replacement content is mounted.
+      const height=Math.max(0,...positions.filter(([,scroll])=>scroll>0).map(([node])=>this._musicViewportTop(node)+node.clientHeight-top));
+      if(height>0&&Number.isFinite(height)){
+        this._spotify.setAttribute("data-scroll-hold","");
+        this._spotify.style.setProperty("--music-min-height",Math.ceil(height)+"px");
+      }
     }
     _releaseMusicScroll(){this._spotify?.removeAttribute("data-scroll-hold");this._spotify?.style.setProperty("--music-min-height","0px");}
     _renderSpotify(){
       if(!this._spotify||this._embed)return;if(!this._hasSpotify()){if(this._spotifyState){this._spotifyRequest=(this._spotifyRequest||0)+1;this._spotifyState=null;this._spotifySig=null;this._spotify.replaceChildren();this._musicControls=null;}return;}
       const t=this._t,m=this._spotifyModel(),players=this._spotifyPlayers();
       if(!players.some(p=>p.id===m.player)){this._spotifyRequest=(this._spotifyRequest||0)+1;m.busy=false;m.playBusy=false;m.playStatus="";m.queueAppending=false;m.queueCancelling=false;m.queueStopSent=false;m.player=players.find(p=>p.id===this._prefs.player)?.id||players[0]?.id||"";m.results=[];m.status="";m.library=[];m.libraryLoaded=false;m.detail=[];m.browseStatus="";m.retry=null;}
-      if(!m.busy)this._releaseMusicScroll();
+      const scrolling=this._musicPage&&!this._spotify.hidden&&!this._full,positions=scrolling?this._musicScrollPositions():[];
       const player=players.find(p=>p.id===m.player),attrs=player?.s.attributes||{};
       const sig=JSON.stringify([this._lang,players.map(p=>[p.id,p.name,p.s.attributes.supported_features]),m,attrs.supported_features,!!this._hass.services?.media_player?.shuffle_set,this._prefs.musicPlaylistOrder]);
       // Playback updates must not rebuild search or library controls.
-      if(this._spotifySig===sig){this._refreshMusicPlayer();return;}this._spotifySig=sig;
-      const priorScroll=Number(this.scrollTop)||0,content=make("div");
+      if(this._spotifySig===sig){this._refreshMusicPlayer();if(!m.busy)this._releaseMusicScroll();this._restoreMusicScrollPositions(positions);return;}this._spotifySig=sig;
+      const content=make("div");
       const head=make("div","spotify-head"),title=make("div"),pick=make("select","select");
       title.append(make("h2","section-title","Spotify"),make("div","muted",t.spotifyHelp));
       pick.setAttribute("aria-label",t.spotifyPlayer);for(const p of players)pick.append(new Option(p.name,p.id));pick.value=m.player;pick.disabled=m.busy||m.playBusy;
@@ -1187,7 +1218,7 @@
         }content.append(sources);}
         if(editing)content.append(make("div","muted",t.musicOrderHelp));
       }else{
-        const back=this._button(t.musicBack,()=>{const previous=m.detail.pop();this._rememberMusicCollection(m);m.status="";m.browseStatus="";m.retry=null;m.limit=previous.parentLimit||50;this._renderSpotify();this.scrollTop=previous.parentScroll||0;},"mdi:arrow-left");back.disabled=m.busy;content.append(back);
+        const back=this._button(t.musicBack,()=>{const previous=m.detail.pop();this._rememberMusicCollection(m);m.status="";m.browseStatus="";m.retry=null;m.limit=previous.parentLimit||50;this._renderSpotify();this._setMusicScrollTop(previous.parentScroll||0);},"mdi:arrow-left");back.disabled=m.busy;content.append(back);
         const header=make("div","music-detail"),info=make("div","music-detail-info");
         header.append(this._musicArtwork(current.row));
         info.append(make("h3","",current.row.name),make("div","muted",titles[current.row.kind]));header.append(info);
@@ -1247,13 +1278,13 @@
       }
       if(rows.length>m.limit)content.append(this._button(t.musicMore,()=>{m.limit+=50;this._renderSpotify();},"mdi:chevron-down"));
       if(browseView)content.append(make("p","muted",t.musicLibraryLimit));
-      // Swap in one operation. Restoring scroll after a render must not depend on
-      // image load or on whether a busy/status message temporarily changes height.
+      // Do not remove the temporary height before capturing scroll or mounting
+      // the new content: mobile browsers can clamp the old, shorter layout
+      // immediately. Restore the actual scroll surfaces after the atomic swap.
+      if(scrolling)this._holdMusicScroll(positions);
       this._spotify.replaceChildren(...Array.from(content.children));
-      // Reserve height only while loading. Once results are available, clamp
-      // to the natural scroll range instead of leaving a permanent blank area.
       if(!m.busy)this._releaseMusicScroll();
-      if(this._musicPage&&!this._spotify.hidden)this.scrollTop=priorScroll;
+      this._restoreMusicScrollPositions(positions);
     }
     _movablePlaylists(rows){
       const counts=new Map();for(const r of rows)counts.set(r.uri,(counts.get(r.uri)||0)+1);
@@ -1422,7 +1453,7 @@
       if(!row&&(!spotifyKinds.includes(m.libraryKind)||m.mode!=="library"))return;
       const req=this._spotifyRequest=(this._spotifyRequest||0)+1,valid=()=>req===this._spotifyRequest&&m===this._spotifyState;
       if(!row&&!m.restoring&&m.libraryLoaded)this._holdMusicScroll();
-      const parentLimit=m.limit,parentScroll=Number(this.scrollTop)||0;
+      const parentLimit=m.limit,parentScroll=this._musicScrollTop();
       m.busy=true;m.status="";m.browseStatus="";m.retry=null;if(row||!m.libraryLoaded)m.limit=50;
       if(row){
         this._releaseMusicScroll();
@@ -1449,7 +1480,7 @@
         if(!Array.isArray(payload?.children))throw Error("Invalid media browse response");
         const rows=payload.children.map(browseMusicRow).filter(Boolean);
         if(row){const detail=m.detail[m.detail.length-1];detail.items=rows;detail.partial=row.kind==="playlist"&&payload.children.length>=500;if(detail.partial)detail.trackSort="original";}else{m.library=rows;m.libraryLoaded=true;}
-      }catch{if(valid()){const filtered=!row&&m.libraryKind==="playlist"&&m.playlistSource==="spotify";if(filtered){m.library=[];m.libraryLoaded=false;}m.browseStatus=filtered?"musicSpotifyPlaylistUnavailable":"musicBrowseError";}}finally{if(valid()){m.busy=false;this._renderSpotify();if(row&&this._musicPage&&!this._spotify.hidden){const header=this._spotify.querySelector(".music-detail");if(header?.getBoundingClientRect&&this.getBoundingClientRect)this.scrollTop+=header.getBoundingClientRect().top-this.getBoundingClientRect().top-100;}if(!row)await this._restoreMusicCollection(m);}}
+      }catch{if(valid()){const filtered=!row&&m.libraryKind==="playlist"&&m.playlistSource==="spotify";if(filtered){m.library=[];m.libraryLoaded=false;}m.browseStatus=filtered?"musicSpotifyPlaylistUnavailable":"musicBrowseError";}}finally{if(valid()){m.busy=false;this._renderSpotify();if(row&&this._musicPage&&!this._spotify.hidden){const header=this._spotify.querySelector(".music-detail");if(header?.getBoundingClientRect){const owner=this._musicScrollOwner();owner.scrollTop+=header.getBoundingClientRect().top-this._musicViewportTop(owner)-100;}}if(!row)await this._restoreMusicCollection(m);}}
     }
     _playlistSort(m,row,saved=null){
       const sorts=readPrefs(this._key).musicTrackSorts;
@@ -1503,7 +1534,7 @@
       const m=this._spotifyModel(),h=this._hass,player=this._spotifyPlayers().find(p=>p.id===m.player),query=m.query.trim().slice(0,200),kind=m.kind,kinds=kind==="all"?spotifyKinds:[kind];
       if(!this._hasSpotify()||!player||!query||m.busy||!kinds.every(k=>spotifyKinds.includes(k)))return;
       const request=this._spotifyRequest=(this._spotifyRequest||0)+1,valid=()=>request===this._spotifyRequest&&m===this._spotifyState;
-      m.busy=true;m.mode="search";this._rememberMusicView(m);m.detail=[];if(!restore)this._clearMusicCollection(m);m.results=[];m.status="";m.retry=null;m.limit=50;this._renderSpotify();
+      this._holdMusicScroll();m.busy=true;m.mode="search";this._rememberMusicView(m);m.detail=[];if(!restore)this._clearMusicCollection(m);m.results=[];m.status="";m.retry=null;m.limit=50;this._renderSpotify();
       try{
         let entry=h.entities?.[player.id]?.config_entry_id;
         if(!entry)entry=(await h.callWS({type:"config/entity_registry/get",entity_id:player.id}))?.config_entry_id;
@@ -1545,7 +1576,6 @@
       const valid=()=>this._musicQueue===queue&&m===this._spotifyState&&m.player===queue.player;
       const browseRequest=this._spotifyRequest,view=m.mode,detail=m.detail.at(-1),libraryKind=m.libraryKind,kind=m.kind;
       this._musicQueue=queue;
-      this._releaseMusicScroll();
       m.playBusy=true;m.queueAppending=!!orderedQueue;m.queueCancelling=false;m.queueStopSent=false;m.playStatus="";m.retry=null;this._renderSpotify();
       try{
         const pending=Promise.allSettled(targets.map(async p=>{

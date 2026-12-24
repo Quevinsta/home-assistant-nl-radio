@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.15
+
+- Preserve Spotify scroll positions in mobile HA containers, including shadow-root ancestors and document scrolling. Keep the temporary height through the completed render, allowing short results to clamp naturally without leaving empty space. Retain the current position if the user scrolls during loading.
+- Use the actual scroll container when opening or returning from a collection and switching views; add touch/mobile regressions.
+
 ## 1.2.0-beta.14
 
 - Separate Spotify playback/queue state from browsing and search. Library tabs, collection opening, sorting and search remain available during queue loading and cancellation; navigation does not cancel or alter the captured playlist order.
