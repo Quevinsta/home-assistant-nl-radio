@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.12
+
+- Keep Spotify transport, volume and seek controls available while a sorted playlist is appended to the queue after the initial playback request. Show queue progress separately; stopping cancels remaining batches before stopping the selected players.
+- Release temporary Spotify scroll height once navigation finishes, preserving the scroll position where possible without leaving blank space below short result lists.
+
 ## 1.2.0-beta.11
 
 - Queue sorted playlist tracks in bounded ordered batches, using the supported shuffle control instead of an unsupported play_media option on older installations. Report partial queue failures.

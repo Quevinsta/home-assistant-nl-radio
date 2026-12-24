@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v120b11";
+  const PANEL_TAG="nl-radio-panel-v120b12";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -103,8 +103,8 @@
   Object.assign(strings.nl,{musicSearchMode:"Zoeken",musicLibraryMode:"Mijn bibliotheek",musicLibraryHelp:"Bibliotheek van Music Assistant, inclusief andere gekoppelde muziekdiensten.",musicBrowse:"Openen",musicBack:"Terug",musicRefresh:"Vernieuwen",musicMore:"Meer tonen",musicEmpty:"Geen beschikbare items.",musicBrowseError:"Inhoud ophalen mislukt. Controleer of de gekozen Music Assistant-mediaspeler media kan doorbladeren.",musicBrowseUnavailable:"Deze mediaspeler ondersteunt geen mediabrowser.",musicItems:"items opgehaald",musicUnsupported:"Niet afspeelbaar via NL Radio",musicRetry:"Opnieuw via Spotify-link",musicRetryHelp:"Probeer hetzelfde Spotify-item via de officiële Spotify-link. Er wordt geen ander nummer gezocht.",musicLibraryLimit:"Music Assistant kan het aantal teruggegeven items begrenzen.",musicPlayCollection:"Alles afspelen"});
   Object.assign(strings.en,{musicSearchMode:"Search",musicLibraryMode:"My library",musicLibraryHelp:"Music Assistant library, including other connected music services.",musicBrowse:"Open",musicBack:"Back",musicRefresh:"Refresh",musicMore:"Show more",musicEmpty:"No available items.",musicBrowseError:"Could not load contents. Check whether the selected Music Assistant player supports browsing media.",musicBrowseUnavailable:"This player does not support media browsing.",musicItems:"items loaded",musicUnsupported:"Not playable through NL Radio",musicRetry:"Retry via Spotify link",musicRetryHelp:"Try the same Spotify item using its official Spotify link. No different track is searched.",musicLibraryLimit:"Music Assistant may limit the number of returned items.",musicPlayCollection:"Play all"});
   Object.assign(strings.nl,{musicPlayerTitle:"Muziekspeler",musicPlaying:"Nu afgespeeld",musicIdle:"Er wordt niets afgespeeld",musicPrevious:"Vorig nummer",musicNext:"Volgend nummer",musicUnmute:"Geluid aan",musicPosition:"Afspeelpositie",musicPlayerError:"Bediening mislukt. Controleer Music Assistant."});
-  Object.assign(strings.nl,{musicShuffle:"Shuffle",musicShuffleCollection:"Shuffle afspelen",musicExtraHelp:"Bedien de gekozen Music Assistant-speakers tegelijk. Losse speakers lopen niet noodzakelijk synchroon; gebruik een Music Assistant-groep voor synchroon geluid.",musicQueuePartial:"Niet alle nummers konden aan de wachtrij worden toegevoegd. Een deel kan al afspelen.",musicPartial:"Niet alle speakers konden worden bediend.",musicPrimaryInfo:"Nummerinformatie en afspeelpositie van de hoofdspeler."});
-  Object.assign(strings.en,{musicShuffle:"Shuffle",musicShuffleCollection:"Shuffle play",musicExtraHelp:"Control the selected Music Assistant speakers together. Separate speakers may not be synchronized; use a Music Assistant group for synchronized audio.",musicQueuePartial:"Not all tracks could be queued. Some may already be playing.",musicPartial:"Some speakers could not be controlled.",musicPrimaryInfo:"Track information and position from the primary player."});
+  Object.assign(strings.nl,{musicShuffle:"Shuffle",musicShuffleCollection:"Shuffle afspelen",musicExtraHelp:"Bedien de gekozen Music Assistant-speakers tegelijk. Losse speakers lopen niet noodzakelijk synchroon; gebruik een Music Assistant-groep voor synchroon geluid.",musicQueueAppending:"Wachtrij wordt aangevuld…",musicQueuePartial:"Niet alle nummers konden aan de wachtrij worden toegevoegd. Een deel kan al afspelen.",musicPartial:"Niet alle speakers konden worden bediend.",musicPrimaryInfo:"Nummerinformatie en afspeelpositie van de hoofdspeler."});
+  Object.assign(strings.en,{musicShuffle:"Shuffle",musicShuffleCollection:"Shuffle play",musicExtraHelp:"Control the selected Music Assistant speakers together. Separate speakers may not be synchronized; use a Music Assistant group for synchronized audio.",musicQueueAppending:"Adding tracks to queue…",musicQueuePartial:"Not all tracks could be queued. Some may already be playing.",musicPartial:"Some speakers could not be controlled.",musicPrimaryInfo:"Track information and position from the primary player."});
   Object.assign(strings.en,{musicPlayerTitle:"Music player",musicPlaying:"Now playing",musicIdle:"Nothing playing",musicPrevious:"Previous track",musicNext:"Next track",musicUnmute:"Unmute",musicPosition:"Playback position",musicPlayerError:"Control failed. Check Music Assistant."});
   Object.assign(strings.nl,{musicOrderEdit:"Volgorde aanpassen",musicOrderDone:"Klaar",musicOrderReset:"Oorspronkelijke volgorde",musicOrderHelp:"Verplaats je playlists. Je volgorde wordt in deze browser bewaard.",musicOrderTop:"Naar bovenaan",musicOrderUp:"Omhoog",musicOrderDown:"Omlaag"});
   Object.assign(strings.en,{musicOrderEdit:"Change order",musicOrderDone:"Done",musicOrderReset:"Original order",musicOrderHelp:"Move your playlists. Your order is saved in this browser.",musicOrderTop:"Move to top",musicOrderUp:"Move up",musicOrderDown:"Move down"});
@@ -1146,7 +1146,7 @@
     _renderSpotify(){
       if(!this._spotify||this._embed)return;if(!this._hasSpotify()){if(this._spotifyState){this._spotifyRequest=(this._spotifyRequest||0)+1;this._spotifyState=null;this._spotifySig=null;this._spotify.replaceChildren();this._musicControls=null;}return;}
       const t=this._t,m=this._spotifyModel(),players=this._spotifyPlayers();
-      if(!players.some(p=>p.id===m.player)){this._spotifyRequest=(this._spotifyRequest||0)+1;m.busy=false;m.player=players.find(p=>p.id===this._prefs.player)?.id||players[0]?.id||"";m.results=[];m.status="";m.library=[];m.libraryLoaded=false;m.detail=[];m.browseStatus="";m.retry=null;}
+      if(!players.some(p=>p.id===m.player)){this._spotifyRequest=(this._spotifyRequest||0)+1;m.busy=false;m.queueAppending=false;m.player=players.find(p=>p.id===this._prefs.player)?.id||players[0]?.id||"";m.results=[];m.status="";m.library=[];m.libraryLoaded=false;m.detail=[];m.browseStatus="";m.retry=null;}
       const player=players.find(p=>p.id===m.player),attrs=player?.s.attributes||{};
       const sig=JSON.stringify([this._lang,players.map(p=>[p.id,p.name,p.s.attributes.supported_features]),m,attrs.supported_features,!!this._hass.services?.media_player?.shuffle_set,this._prefs.musicPlaylistOrder]);
       // Playback updates must not rebuild search or library controls.
@@ -1159,7 +1159,7 @@
       head.append(title);content.append(head);
       content.append(this._buildMusicPlayer(pick));this._refreshMusicPlayer();
       const mode=make("div","music-mode");for(const [key,label,ico] of [["library",t.musicLibraryMode,"mdi:bookshelf"],["search",t.musicSearchMode,"mdi:magnify"]]){
-        const b=this._button(label,()=>{if(key===m.mode&&!m.detail.length)return;this._holdMusicScroll();m.mode=key;m.reorderPlaylists=false;m.detail=[];this._clearMusicCollection(m);this._rememberMusicView(m);m.status="";m.browseStatus="";m.retry=null;m.limit=50;this._renderSpotify();if(key==="library"&&!m.libraryLoaded)this._loadMusicLibrary();},ico);b.disabled=m.busy;b.setAttribute("aria-pressed",String(key===m.mode));mode.append(b);
+        const b=this._button(label,()=>{if(key===m.mode&&!m.detail.length)return;this._holdMusicScroll();m.mode=key;m.reorderPlaylists=false;m.detail=[];this._clearMusicCollection(m);this._rememberMusicView(m);m.status="";m.browseStatus="";m.retry=null;m.limit=50;if(key==="library"&&!m.libraryLoaded)this._loadMusicLibrary();else this._renderSpotify();},ico);b.disabled=m.busy;b.setAttribute("aria-pressed",String(key===m.mode));mode.append(b);
       }content.append(mode);
       const titles={all:t.spotifyAll,track:t.spotifyTrack,album:t.spotifyAlbum,artist:t.spotifyArtist,playlist:t.spotifyPlaylist};
       const current=m.detail[m.detail.length-1],canBrowse=supported(player,browseFlag),playlistView=!current&&m.mode==="library"&&m.libraryKind==="playlist",editing=playlistView&&m.reorderPlaylists;
@@ -1170,7 +1170,7 @@
         query.addEventListener("input",()=>{m.query=query.value;m.artist="";search.disabled=m.busy||!m.query.trim();this._spotifySig=JSON.stringify([this._lang,players.map(p=>[p.id,p.name,p.s.attributes.supported_features]),m,attrs.supported_features,!!this._hass.services?.media_player?.shuffle_set,this._prefs.musicPlaylistOrder]);});
         query.addEventListener("keydown",e=>{if(e.key==="Enter"&&!search.disabled)this._searchSpotify();});
         search.disabled=m.busy||!m.query.trim();form.append(query,search);content.append(form);
-        const filters=make("div","spotify-filters");for(const k of ["all",...spotifyKinds]){const b=this._button(titles[k],()=>{if(k===m.kind)return;this._holdMusicScroll();m.kind=k;this._clearMusicCollection(m);this._rememberMusicView(m);m.artist="";m.results=[];m.status="";m.retry=null;this._spotifySig=null;this._renderSpotify();if(m.query.trim())this._searchSpotify();});b.disabled=m.busy;b.setAttribute("aria-pressed",String(k===m.kind));filters.append(b);}content.append(filters);
+        const filters=make("div","spotify-filters");for(const k of ["all",...spotifyKinds]){const b=this._button(titles[k],()=>{if(k===m.kind)return;this._holdMusicScroll();m.kind=k;this._clearMusicCollection(m);this._rememberMusicView(m);m.artist="";m.results=[];m.status="";m.retry=null;this._spotifySig=null;if(m.query.trim())this._searchSpotify();else this._renderSpotify();});b.disabled=m.busy;b.setAttribute("aria-pressed",String(k===m.kind));filters.append(b);}content.append(filters);
         if(m.artist)content.append(make("div","muted",m.artist));
       }else if(!current){
         content.append(make("div","muted",playlistView&&m.playlistSource==="spotify"?t.musicSpotifyPlaylistHelp:t.musicLibraryHelp));
@@ -1204,7 +1204,7 @@
       }
       const rows=playlistView?this._orderedPlaylists(m.library):current?current.row.kind==="playlist"?sortedPlaylistTracks(current.items,current.trackSort,this._lang):current.items:m.mode==="library"?m.library:m.results;
       const movable=editing?this._movablePlaylists(rows):[];
-      const browseView=!!current||m.mode==="library",statusMessage=m.busy?t.spotifyBusy:m.status?t[m.status]||"":m.browseStatus?t[m.browseStatus]||"":browseView?(rows.length?rows.length+" "+t.musicItems:canBrowse?t.musicEmpty:t.musicBrowseUnavailable):rows.length?t.spotifyResults+" ("+rows.length+")":t.spotifyEmpty;
+      const browseView=!!current||m.mode==="library",statusMessage=m.queueAppending?t.musicQueueAppending:m.busy?t.spotifyBusy:m.status?t[m.status]||"":m.browseStatus?t[m.browseStatus]||"":browseView?(rows.length?rows.length+" "+t.musicItems:canBrowse?t.musicEmpty:t.musicBrowseUnavailable):rows.length?t.spotifyResults+" ("+rows.length+")":t.spotifyEmpty;
       const status=make("div","muted music-error",statusMessage);status.setAttribute("role","status");content.append(status);
       if(m.retry){const retry=this._button(t.musicRetry,()=>this._playSpotify(m.retry,true,m.retryShuffle),"mdi:refresh");retry.disabled=m.busy;content.append(retry,make("div","muted",t.musicRetryHelp));}
       const visible=rows.slice(0,m.limit),groups=[];
@@ -1249,6 +1249,9 @@
       // Swap in one operation. Restoring scroll after a render must not depend on
       // image load or on whether a busy/status message temporarily changes height.
       this._spotify.replaceChildren(...Array.from(content.children));
+      // Reserve height only while loading. Once results are available, clamp
+      // to the natural scroll range instead of leaving a permanent blank area.
+      if(!m.busy)this._releaseMusicScroll();
       if(this._musicPage&&!this._spotify.hidden)this.scrollTop=priorScroll;
     }
     _movablePlaylists(rows){
@@ -1322,17 +1325,17 @@
       if(c.artUrl!==picture){c.artUrl=picture;c.art.replaceChildren(picture?image(picture,"",""):icon("mdi:music-note"));}
       const selection=this._musicSelection(m),targets=this._transportTargets(selection.players),playing=state?.state==="playing",muted=selection.players.length>0&&selection.players.every(x=>x.s.attributes.is_volume_muted===true),shuffled=targets.length>0&&targets.every(x=>x.s.attributes.shuffle===true);
       const defs={previous:[16,t.musicPrevious,"mdi:skip-previous"],play:playing?[1,t.pause,"mdi:pause"]:[16384,t.play,"mdi:play"],stop:[4096,t.stop,"mdi:stop"],next:[32,t.musicNext,"mdi:skip-next"],shuffle:[32768,t.musicShuffle,"mdi:shuffle"],mute:[8,muted?t.musicUnmute:t.mute,muted?"mdi:volume-high":"mdi:volume-off"]};
-      for(const [key,[flag,label,ico]] of Object.entries(defs)){const b=c.buttons[key];set(b.querySelector("span"),label);b.querySelector("ha-icon").setAttribute("icon",ico);b.disabled=m.busy||this._musicTransportBusy||!selection.complete||(key==="shuffle"?!this._musicShuffleSupported(m):!(key==="mute"?selection.players:targets).some(x=>supported(x,flag)));b.setAttribute("aria-label",label);b.title=label;}
+      for(const [key,[flag,label,ico]] of Object.entries(defs)){const b=c.buttons[key];set(b.querySelector("span"),label);b.querySelector("ha-icon").setAttribute("icon",ico);b.disabled=(m.busy&&!m.queueAppending)||this._musicTransportBusy||!selection.complete||(key==="shuffle"?!this._musicShuffleSupported(m):!(key==="mute"?selection.players:targets).some(x=>supported(x,flag)));b.setAttribute("aria-label",label);b.title=label;}
       c.buttons.mute.setAttribute("aria-pressed",String(muted));c.buttons.shuffle.setAttribute("aria-pressed",targets.some(x=>x.s.attributes.shuffle===true)&&!shuffled?"mixed":String(shuffled));
       const {duration,pos}=this._musicPosition(state);c.seekRow.hidden=!active||!duration||pos===null;
-      c.position.max=String(duration||1);c.position.disabled=m.busy||this._musicTransportBusy||!supported(p,2)||c.seekRow.hidden;
+      c.position.max=String(duration||1);c.position.disabled=(m.busy&&!m.queueAppending)||this._musicTransportBusy||!supported(p,2)||c.seekRow.hidden;
       if(!c.position._editing){c.position.value=String(Math.floor(pos||0));set(c.elapsed,this._musicTime(pos));}set(c.duration,this._musicTime(duration));
       const volume=Number.isFinite(a.volume_level)?Math.round(Math.max(0,Math.min(1,a.volume_level))*100):null;
-      c.volume.disabled=m.busy||this._musicTransportBusy||!selection.complete||!selection.players.some(x=>supported(x,4)&&Number.isFinite(x.s.attributes.volume_level));if(!c.volume._editing){c.volume.value=String(volume??0);set(c.volumeValue,volume===null?"—":volume+"%");}
-      set(c.error,!selection.complete?t.missingSpeakers:this._musicControlError?t.musicPlayerError:"");
+      c.volume.disabled=(m.busy&&!m.queueAppending)||this._musicTransportBusy||!selection.complete||!selection.players.some(x=>supported(x,4)&&Number.isFinite(x.s.attributes.volume_level));if(!c.volume._editing){c.volume.value=String(volume??0);set(c.volumeValue,volume===null?"—":volume+"%");}
+      set(c.error,!selection.complete?t.missingSpeakers:this._musicControlError?t.musicPlayerError:m.queueAppending?t.musicQueueAppending:"");
     }
     async _musicTransport(key,value){
-      const m=this._spotifyState,p=this._spotifyPlayers().find(x=>x.id===m?.player),selection=this._musicSelection(m);if(!p||!this._hasSpotify()||!selection.complete||m.busy||this._musicTransportBusy)return;
+      const m=this._spotifyState,p=this._spotifyPlayers().find(x=>x.id===m?.player),selection=this._musicSelection(m);if(!p||!this._hasSpotify()||!selection.complete||(m.busy&&!m.queueAppending)||this._musicTransportBusy)return;
       const targets=this._transportTargets(selection.players),playing=p.s.state==="playing",allMuted=selection.players.every(x=>x.s.attributes.is_volume_muted===true),allShuffled=targets.every(x=>x.s.attributes.shuffle===true);
       const actions={previous:[16,"media_previous_track"],play:playing?[1,"media_pause"]:[16384,"media_play"],stop:[4096,"media_stop"],next:[32,"media_next_track"],shuffle:[32768,"shuffle_set",{shuffle:!allShuffled}],mute:[8,"volume_mute",{is_volume_muted:!allMuted}],volume:[4,"volume_set",{volume_level:value/100}],seek:[2,"media_seek",{seek_position:value}]};
       const action=actions[key];if(!action||key==="shuffle"&&!this._musicShuffleSupported(m))return;
@@ -1341,7 +1344,12 @@
       const chosen=(key==="seek"?[p]:["volume","mute"].includes(key)?selection.players:targets).filter(x=>supported(x,action[0])&&(key!=="volume"||Number.isFinite(x.s.attributes.volume_level)));
       if(!chosen.length)return;
       this._musicControlError=false;this._musicTransportBusy=true;this._refreshMusicPlayer();
-      try{const outcomes=await Promise.allSettled(chosen.map(x=>this._hass.callService("media_player",action[1],{entity_id:x.id,...action[2]})));if(outcomes.some(x=>x.status==="rejected")&&this._spotifyState===m)this._musicControlError=true;}finally{this._musicTransportBusy=false;this._refreshMusicPlayer();}
+      try{
+        // Stop cancels future queue batches and waits for any in-flight append
+        // before stopping, so a late append cannot undo the user's command.
+        const queue=this._musicQueue;
+        if(key==="stop"&&queue?.model===m){queue.cancelled=true;await queue.done;if(this._spotifyState!==m)return;}
+        const outcomes=await Promise.allSettled(chosen.map(x=>this._hass.callService("media_player",action[1],{entity_id:x.id,...action[2]})));if(outcomes.some(x=>x.status==="rejected")&&this._spotifyState===m)this._musicControlError=true;}finally{this._musicTransportBusy=false;this._refreshMusicPlayer();}
     }
     _musicRows(m){return [...m.results,...m.library,...m.detail.flatMap(d=>[d.row,...d.items])];}
     async _browseSpotifyPlaylists(player,valid){
@@ -1518,35 +1526,56 @@
       if(orderedQueue&&!orderedQueue.length){m.status="spotifyPlayError";this._renderSpotify();return;}
       const mediaId=orderedQueue??(retry?"https://open.spotify.com/"+row.kind+"/"+spotify.split("/").pop():uri);
       const req=this._spotifyRequest=(this._spotifyRequest||0)+1,valid=()=>req===this._spotifyRequest&&m===this._spotifyState;
-      m.busy=true;m.status="";m.retry=null;this._renderSpotify();
+      const targets=this._transportTargets(selection.players);
+      const queue=orderedQueue?{model:m,cancelled:false,pendingStarts:targets.length,started:0,done:null}:null;
+      if(queue)this._musicQueue=queue;
+      m.busy=true;m.queueAppending=false;m.status="";m.retry=null;this._renderSpotify();
       try{
-        const targets=this._transportTargets(selection.players),outcomes=await Promise.allSettled(targets.map(async p=>{
-          // Use the same supported shuffle action as explicit shuffled playback.
-          // Older Music Assistant play_media schemas reject a shuffle field.
-          if(shuffle)await this._hass.callService("media_player","shuffle_set",{entity_id:p.id,shuffle:true});
-          if(!orderedQueue){
+        const pending=Promise.allSettled(targets.map(async p=>{
+          // Use the supported shuffle action rather than an optional field
+          // rejected by older Music Assistant service schemas.
+          if(!queue){
+            if(shuffle)await this._hass.callService("media_player","shuffle_set",{entity_id:p.id,shuffle:true});
             if(!shuffle&&row.kind==="playlist"&&p.s.attributes.shuffle===true&&supported(p,32768)&&this._hass.services?.media_player?.shuffle_set)await this._hass.callService("media_player","shuffle_set",{entity_id:p.id,shuffle:false});
             await this._hass.callService("music_assistant","play_media",{entity_id:p.id,media_id:mediaId,media_type:row.kind,enqueue:"replace"});return true;
           }
-          const canToggle=!!this._hass.services?.media_player?.shuffle_set&&supported(p,32768);
-          const hasShuffleField=!!this._hass.services?.music_assistant?.play_media?.fields?.shuffle;
-          if(canToggle)await this._hass.callService("media_player","shuffle_set",{entity_id:p.id,shuffle:false});
-          else if(p.s.attributes.shuffle===true&&!hasShuffleField)throw Error("Cannot disable shuffle");
-          // Queue bounded batches sequentially. Start with replace, then append,
-          // so large selections do not need one oversized service call.
           const batchSize=100;
           let sent=0;
           try{
-            for(let i=0;i<orderedQueue.length;i+=batchSize){
-              if(!valid())return false;
-              await this._hass.callService("music_assistant","play_media",{entity_id:p.id,media_id:orderedQueue.slice(i,i+batchSize),media_type:"track",enqueue:i?"add":"replace",...(!canToggle&&hasShuffleField&&!i?{shuffle:false}:{})});
+            const canToggle=!!this._hass.services?.media_player?.shuffle_set&&supported(p,32768);
+            const hasShuffleField=!!this._hass.services?.music_assistant?.play_media?.fields?.shuffle;
+            if(canToggle)await this._hass.callService("media_player","shuffle_set",{entity_id:p.id,shuffle:false});
+            else if(p.s.attributes.shuffle===true&&!hasShuffleField)throw Error("Cannot disable shuffle");
+            if(!valid())return false;
+            await this._hass.callService("music_assistant","play_media",{entity_id:p.id,media_id:orderedQueue.slice(0,batchSize),media_type:"track",enqueue:"replace",...(!canToggle&&hasShuffleField?{shuffle:false}:{})});
+            sent++;queue.started++;
+          }finally{
+            // Wait until all targets have finished their initial replace.
+            // Thereafter transport is independent of the remaining appends.
+            if(--queue.pendingStarts===0&&queue.started&&valid()){
+              m.queueAppending=true;this._renderSpotify();
+            }
+          }
+          try{
+            for(let i=batchSize;i<orderedQueue.length;i+=batchSize){
+              if(!valid()||queue.cancelled)return false;
+              await this._hass.callService("music_assistant","play_media",{entity_id:p.id,media_id:orderedQueue.slice(i,i+batchSize),media_type:"track",enqueue:"add"});
               sent++;
             }
           }catch(error){if(!sent)throw error;return false;}
           return true;
         }));
-        if(valid()){const failures=outcomes.filter(x=>x.status==="rejected").length,partial=outcomes.some(x=>x.status==="fulfilled"&&x.value===false);m.status=failures===0&&!partial?"spotifySent":failures===targets.length?"spotifyPlayError":partial?"musicQueuePartial":"musicPartial";if(failures===targets.length&&!retry&&spotify&&!orderedQueue){m.retry=row;m.retryShuffle=shuffle;}}
-      }catch{if(valid())m.status="spotifyPlayError";}finally{if(valid()){m.busy=false;this._renderSpotify();}}
+        if(queue)queue.done=pending;
+        const outcomes=await pending;
+        if(valid()){
+          const failures=outcomes.filter(x=>x.status==="rejected").length,partial=outcomes.some(x=>x.status==="fulfilled"&&x.value===false);
+          m.status=queue?.cancelled?"":failures===0&&!partial?"spotifySent":failures===targets.length?"spotifyPlayError":partial?"musicQueuePartial":"musicPartial";
+          if(failures===targets.length&&!retry&&spotify&&!orderedQueue){m.retry=row;m.retryShuffle=shuffle;}
+        }
+      }catch{if(valid())m.status="spotifyPlayError";}finally{
+        if(this._musicQueue===queue)this._musicQueue=null;
+        if(valid()){m.busy=false;m.queueAppending=false;this._renderSpotify();}
+      }
     }
     _hasSonos(){return groupPlayers(this._hass,this._data?.players||[]).length>0;}
     _groupModel(){
