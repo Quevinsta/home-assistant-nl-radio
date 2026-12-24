@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0-beta.8
+
+- Fix Spotify-only library browsing on older Home Assistant versions using the existing Music Assistant client to match provider-confirmed playlist IDs. No additional login or dependency; the All playlists option remains available.
+- Add a dedicated Spotify fullscreen now-playing view with large artwork, title and artist; return to the same Spotify view and scroll position on exit.
+- Independent Spotify appearance preferences with day/night/system mode, custom background and accent colors, optional holiday themes and reset. Settings affect only the active page and are stored per browser and user.
+
 ## 1.2.0-beta.7
 
 - Sort playlist tracks by original or reverse order, title or artist (A–Z / Z–A). This changes the displayed order only, preserving the original remote playlist and playback order. The date added is unavailable from the Music Assistant media browser.
