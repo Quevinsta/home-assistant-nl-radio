@@ -391,6 +391,15 @@ const path=require("node:path");
     await panel.locator(".spotify").getByText("First song",{exact:true}).waitFor();
     assert.equal(await panel.locator(".playlist-items .favorite-row").count(),2);
     assert.equal(await page.evaluate(()=>spotifyCalls.length),4);
+    const sortTracks=panel.getByRole("combobox",{name:"Sorteer nummers",exact:true}),trackNames=()=>panel.locator(".playlist-items .spotify-info strong").allTextContents();
+    assert.equal(await sortTracks.inputValue(),"original");
+    assert.deepEqual(await trackNames(),["First song","Second song"]);
+    await sortTracks.selectOption("nameDesc");assert.deepEqual(await trackNames(),["Second song","First song"]);
+    await sortTracks.selectOption("reverse");assert.deepEqual(await trackNames(),["Second song","First song"]);
+    await sortTracks.selectOption("original");assert.deepEqual(await trackNames(),["First song","Second song"]);
+    assert.equal(await sortTracks.locator('option[value="added"]').isDisabled(),true);
+    assert.equal(await page.evaluate(()=>spotifyCalls.length),4,"sorting must not send commands");
+
     await panel.locator(".playlist-items .favorite-row").first().getByRole("button",{name:"Afspelen",exact:true}).click();
     await panel.locator(".spotify").getByText("Afspeelopdracht verzonden").waitFor();
     assert.equal(await page.evaluate(()=>spotifyCalls[4][2].media_id),"library://track/42");

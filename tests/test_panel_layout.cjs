@@ -768,9 +768,9 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
     if(msg.type==="media_player/browse_media"){
       if(msg.media_content_id==="playlists")return {children:[{title:"My playlist",media_class:"playlist",media_content_id:"library://playlist/7",can_play:true,can_expand:true}]};
       if(msg.media_content_id==="library://playlist/7")return {children:[
-        {title:"Artist - First",media_class:"track",media_content_id:"library://track/42",can_play:true},
-        {title:"Artist - Second",media_class:"track",media_content_id:"spotify://track/1234567890123456789012",can_play:true},
-        {title:"Artist - First",media_class:"track",media_content_id:"library://track/42",can_play:true},
+        {title:"Zed Artist - First",media_class:"track",media_content_id:"library://track/42",can_play:true},
+        {title:"Alpha Artist - Second",media_class:"track",media_content_id:"spotify://track/1234567890123456789012",can_play:true},
+        {title:"Zed Artist - First",media_class:"track",media_content_id:"library://track/42",can_play:true},
         {title:"Other provider track",media_class:"track",media_content_id:"deezer://track/123",can_play:true}
       ]};
       throw Error("not found");
@@ -806,8 +806,21 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   await openTile.listeners.click();
   assert.equal(spCalls[7].media_content_id,"library://playlist/7");
   const items=sp._spotifyModel().detail[0].items;
-  assert.deepEqual(Array.from(items,x=>x.name),["Artist - First","Artist - Second","Artist - First","Other provider track"]);
+  assert.deepEqual(Array.from(items,x=>x.name),["Zed Artist - First","Alpha Artist - Second","Zed Artist - First","Other provider track"]);
   assert.equal(items[3].canPlay,false);assert.equal(spCalls.length,8);
+  const originalNames=Array.from(items,x=>x.name);
+  const displayedTracks=()=>{const found=[];const walk=n=>{if(n.className.includes("music-track-row"))found.push(n.querySelector("strong").textContent);for(const child of n.children)walk(child);};walk(sp._spotify);return found;};
+  const sortBy=mode=>{const pick=findBy(sp._spotify,n=>n.tag==="select"&&n.getAttribute("aria-label")==="Sorteer nummers");pick.value=mode;pick.onchange();};
+  assert.deepEqual(displayedTracks(),originalNames);
+  sortBy("nameAsc");assert.deepEqual(displayedTracks(),[originalNames[0],originalNames[2],originalNames[3],originalNames[1]]);
+  sortBy("nameDesc");assert.deepEqual(displayedTracks(),[originalNames[1],originalNames[3],originalNames[0],originalNames[2]]);
+  sortBy("artistAsc");assert.deepEqual(displayedTracks(),[originalNames[1],originalNames[0],originalNames[2],originalNames[3]]);
+  sortBy("reverse");assert.deepEqual(displayedTracks(),[...originalNames].reverse());
+  sortBy("original");assert.deepEqual(displayedTracks(),originalNames);
+  assert.deepEqual(Array.from(items,x=>x.name),originalNames,"sorting never mutates playlist contents");
+  assert.equal(spCalls.length,8,"sorting sends no playback or browse commands");
+  assert.equal(findBy(sp._spotify,n=>n.tag==="option"&&n.value==="added").disabled,true);
+
   await sp._playSpotify(items[0]);assert.equal(spCalls[8][2].media_id,"library://track/42");
   sp.scrollTop=650;
   await sp._playSpotify(playlist);assert.equal(spCalls[9][2].media_id,"library://playlist/7");
