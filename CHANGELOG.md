@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.13
+
+- Keep Spotify transport independent of pending playlist and library requests. Stop immediately, cancel future batches and stop again after an already in-flight write returns. Available speakers remain controllable if another selected speaker is unavailable.
+- Scope temporary scroll height to active library transitions and release it before playback or on navigation.
+
 ## 1.2.0-beta.12
 
 - Keep Spotify transport, volume and seek controls available while a sorted playlist is appended to the queue after the initial playback request. Show queue progress separately; stopping cancels remaining batches before stopping the selected players.
