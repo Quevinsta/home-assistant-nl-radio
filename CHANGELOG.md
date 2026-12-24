@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0-beta.14
+
+- Separate Spotify playback/queue state from browsing and search. Library tabs, collection opening, sorting and search remain available during queue loading and cancellation; navigation does not cancel or alter the captured playlist order.
+- Show playback progress in the player independently of library results; prevent conflicting new playback and speaker changes until the previous queue operation finishes.
+- Limit ordered playback batches to 25 tracks per target (previously 100) to reduce pending work on cancellation. Distinguish an acknowledged stop from the final outstanding request.
+
 ## 1.2.0-beta.13
 
 - Keep Spotify transport independent of pending playlist and library requests. Stop immediately, cancel future batches and stop again after an already in-flight write returns. Available speakers remain controllable if another selected speaker is unavailable.
