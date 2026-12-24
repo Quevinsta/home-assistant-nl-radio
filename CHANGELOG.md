@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0-beta.7
+
+- Add a remembered All playlists / Spotify only selector. Browse the linked Spotify provider directly for its playlists, including imported library IDs; show a clear message if Music Assistant does not expose its Spotify playlist folder. Other library categories are unchanged.
+
+- Show My library first and load the selected library category when Spotify opens. Remember the last library/search tab and category per browser/user, including after reload. No automatic playback or search.
+
 ## 1.2.0-beta.6
 
 - Personalize the playlist library order with move-to-top, up/down and reset controls. Remember stable playlist IDs per browser/user, keep new playlists at the end and leave the Music Assistant library and playlist contents unchanged.
