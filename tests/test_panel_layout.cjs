@@ -817,6 +817,21 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   back.click();assert.equal(sp.scrollTop,0,"back restores parent scroll");
   assert.ok(findBy(sp._spotify,n=>n.className.includes("music-tile")));
 
+  // Reorder only library collections; stable IDs survive a new panel and refresh.
+  const second={...playlist,uri:"library://playlist/8",name:"Second"};
+  const third={...playlist,uri:"library://playlist/9",name:"Third"};
+  const newPlaylist={...playlist,uri:"library://playlist/10",name:"New"};
+  const model=sp._spotifyModel();model.library=[playlist,second,third];model.reorderPlaylists=true;
+  const reorderCalls=spCalls.length;
+  sp._movePlaylist(third,"top");
+  assert.deepEqual(Array.from(sp._orderedPlaylists(model.library),x=>x.name),["Third","My playlist","Second"]);
+  sp._movePlaylist(third,1);
+  assert.deepEqual(Array.from(sp._orderedPlaylists(model.library),x=>x.name),["My playlist","Third","Second"]);
+  assert.deepEqual(Array.from(sp._orderedPlaylists([newPlaylist,third,second,playlist]),x=>x.name),["My playlist","Third","Second","New"]);
+  sp.hass=spHass;
+  assert.equal(sp._prefs.musicPlaylistOrder[1],"library://playlist/9");
+  assert.equal(spCalls.length,reorderCalls);
+  sp._prefs.musicPlaylistOrder=[];sp._save(["musicPlaylistOrder"]);model.reorderPlaylists=false;
   const savedRadio=sp._prefs.station;sp._setMusicPage(false);assert.equal(sp._wrap.hidden,false);assert.equal(sp._spotify.hidden,true);
   sp.hass={...spHass,callWS:async()=>{throw Error("unavailable");}};
   await sp._searchSpotify();assert.equal(sp._spotifyModel().status,"spotifyError");assert.equal(sp._spotifyModel().results.length,0);

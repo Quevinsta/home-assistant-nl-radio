@@ -2,6 +2,8 @@
 
 ## 1.2.0-beta.6
 
+- Personalize the playlist library order with move-to-top, up/down and reset controls. Remember stable playlist IDs per browser/user, keep new playlists at the end and leave the Music Assistant library and playlist contents unchanged.
+
 - Open playlists, albums and artists by clicking/tapping the cover or title; retains the folder button, keyboard access and explicit playback controls.
 
 ## 1.2.0-beta.5
