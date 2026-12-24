@@ -1,6 +1,6 @@
 /* Native Home Assistant panel: no extra network API, audio proxy or dependency. */
 (() => {
-  const PANEL_TAG="nl-radio-panel-v120b5";
+  const PANEL_TAG="nl-radio-panel-v120b6";
   if (customElements.get(PANEL_TAG)) return;
   const strings = {
     nl: {stationUnavailable:"Gekozen station niet beschikbaar",title:"NL Radio", search:"Zoek een radiozender", all:"Alle zenders", favorites:"Favorieten", empty:"Geen zenders gevonden", player:"Mediaspeler", choose:"Kies een mediaspeler", now:"Nu op de radio", noTrack:"Geen actuele nummerinformatie", noMetadata:"Geen muziekmetadata beschikbaar", programme:"Programma", next:"Hierna", schedule:"Dagprogrammering", noSchedule:"Geen dagprogrammering beschikbaar", history:"Recent afgespeeld", noHistory:"Nog geen nummers opgeslagen", play:"Afspelen", stop:"Stoppen", pause:"Pauzeren", resume:"Hervatten", mute:"Dempen", volume:"Volume", playerStatus:"Status mediaspeler", error:"Bediening mislukt. Controleer de mediaspeler.", star:"Favoriet", noPlayer:"Selecteer eerst een mediaspeler", noStation:"Configureer eerst radiozenders in NL Radio", regional:"Regionaal", stations:"zenders"},
@@ -627,6 +627,10 @@
         .spotify .music-artwork{position:relative;display:grid;place-items:center;aspect-ratio:1;min-width:0;overflow:hidden;border-radius:8px;background:var(--studio-raised);color:var(--studio-muted)}
         .spotify .music-artwork>*{grid-area:1/1}.spotify .music-artwork ha-icon{--mdc-icon-size:38px}
         .spotify .music-artwork .spotify-cover{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+        .spotify .music-open-tile{grid-row:span 2;display:grid;grid-template-rows:auto minmax(64px,1fr);gap:8px;align-self:stretch;width:100%;min-width:0;padding:0;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+        .spotify .music-open-tile:not(:disabled):hover .music-artwork{box-shadow:0 0 0 2px var(--studio-blue)}
+        .spotify .music-open-tile:not(:disabled):hover strong{text-decoration:underline}
+        .spotify .music-open-tile:focus-visible{outline:2px solid var(--studio-blue);outline-offset:3px}
         .spotify .music-tile.artist-tile .music-artwork{border-radius:50%}
         .spotify .music-tile .spotify-info{align-self:start;min-width:0}
         .spotify .spotify-info strong,.spotify .spotify-info .muted{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.35}
@@ -1113,9 +1117,17 @@
           if(current&&current.row.kind!=="artist")line.append(make("div","music-index",String(index+1)));
           const name=make("strong","",row.name),sub=[row.artist,titles[row.kind],spotify?"Spotify":t.spotifyLibrary,!row.uri?t.musicUnsupported:""].filter(Boolean).join(" · ");
           name.title=row.name;const meta=make("div","muted",sub);meta.title=sub;info.append(name,meta);
-          line.append(this._musicArtwork(row),info);
+          const artwork=this._musicArtwork(row),expandable=row.kind!=="track"&&row.canExpand!==false,canOpen=expandable&&canBrowse&&!!row.uri;
+          if(!track&&canOpen){
+            // Opening a collection is navigation only, never playback. The
+            // entire cover/title region is a real keyboard-accessible button.
+            const openTile=make("button","music-open-tile");openTile.type="button";openTile.disabled=m.busy;
+            openTile.title=t.musicBrowse+": "+row.name;openTile.setAttribute("aria-label",openTile.title);
+            openTile.addEventListener("click",()=>this._openMusicCollection(row));
+            openTile.append(artwork,info);line.append(openTile);
+          }else line.append(artwork,info);
           const actions=make("div","music-item-actions"),action=(label,fn,ico,disabled=false)=>{const button=this._button(label,fn,ico);button.title=label;button.setAttribute("aria-label",label);button.disabled=disabled;actions.append(button);return button;};
-          if(row.kind!=="track"&&row.canExpand!==false)action(t.musicBrowse,()=>this._openMusicCollection(row),"mdi:folder-open-outline",m.busy||!canBrowse||!row.uri);
+          if(expandable)action(t.musicBrowse,()=>this._openMusicCollection(row),"mdi:folder-open-outline",m.busy||!canBrowse||!row.uri);
           const play=action(t.play,()=>this._playSpotify(row),"mdi:play",m.busy||!row.uri||row.canPlay===false||!this._musicSelection(m).complete);play.classList.add("music-play");
           if(row.kind==="playlist")action(t.musicShuffleCollection,()=>this._playSpotify(row,false,true),"mdi:shuffle",play.disabled||!this._musicShuffleSupported(m));
           if(spotify){const link=make("a","button");link.append(icon("mdi:open-in-new"));link.title=t.spotifyOpen;link.setAttribute("aria-label",t.spotifyOpen);link.href="https://open.spotify.com/"+row.kind+"/"+spotify.split("/").pop();link.target="_blank";link.rel="noopener noreferrer";actions.append(link);}
@@ -1473,6 +1485,7 @@
     }
   }
   customElements.define(PANEL_TAG,NLRadioPanel);
+  if(!customElements.get("nl-radio-panel-v120b5"))customElements.define("nl-radio-panel-v120b5",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v120b4"))customElements.define("nl-radio-panel-v120b4",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v120b2"))customElements.define("nl-radio-panel-v120b2",class extends NLRadioPanel {});
   if(!customElements.get("nl-radio-panel-v120b1"))customElements.define("nl-radio-panel-v120b1",class extends NLRadioPanel {});

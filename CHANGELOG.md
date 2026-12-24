@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0-beta.6
+
+- Open playlists, albums and artists by clicking/tapping the cover or title; retains the folder button, keyboard access and explicit playback controls.
+
 ## 1.2.0-beta.5
 
 - Redesign playlists, albums and artists as responsive cover grids, and tracks as compact rows with accessible icon actions. Group mixed search results by media type.
