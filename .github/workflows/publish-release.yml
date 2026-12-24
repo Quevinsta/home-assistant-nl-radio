@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       notes:
-        description: Release notes (Markdown)
+        description: Release notes (Markdown or JSON-prefixed encoded Markdown)
         required: true
         type: string
 permissions:
@@ -40,7 +40,9 @@ jobs:
             exit 1
           fi
           python3 .github/scripts/package-integration.py nl_radio
-          printf '%s\n' "$RELEASE_NOTES" > /tmp/release-notes.md
+          # GitHub's web workflow input is a single-line field. Allow a JSON
+          # encoded Markdown string prefixed with JSON: while retaining plain inputs.
+          python3 -c 'import json, os; raw = os.environ["RELEASE_NOTES"]; notes = json.loads(raw[5:]) if raw.startswith("JSON:") else raw; assert isinstance(notes, str) and notes.strip(); print(notes)' > /tmp/release-notes.md
           channel=--latest
           if [[ "$version" == *-* ]]; then channel=--prerelease; fi
           gh release create "$tag" nl_radio.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "NL Radio $tag" --notes-file /tmp/release-notes.md "$channel"
