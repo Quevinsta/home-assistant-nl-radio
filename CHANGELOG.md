@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.11
+
+- Queue sorted playlist tracks in bounded ordered batches, using the supported shuffle control instead of an unsupported play_media option on older installations. Report partial queue failures.
+- Store the selected sort per playlist and player locally, separately from navigation state; reopening or returning to a playlist keeps its previous selection without editing the original playlist.
+
 ## 1.2.0-beta.10
 
 - Preserve the Spotify scroll position when switching library categories and playlist sources, including when a shorter or empty category is returned.
