@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.10
+
+- Preserve the Spotify scroll position when switching library categories and playlist sources, including when a shorter or empty category is returned.
+- Remember the open collection and playlist sorting locally per browser and Home Assistant user; re-resolve the collection from Music Assistant on return without starting playback.
+
 ## 1.2.0-beta.9
 
 - Fix empty Spotify-only playlists by checking the unfiltered Music Assistant library and canonical provider mappings, and retrying through the library when the provider folder is empty. Preserve confirmed Spotify entries if attribution fails; clarify the empty state without silently enabling all playlists.
