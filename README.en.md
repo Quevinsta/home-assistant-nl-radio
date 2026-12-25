@@ -12,11 +12,11 @@
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.1.5](#new-in-v115) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
+[New in v1.1.6](#new-in-v116) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.1.5**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.5). Runs entirely inside Home Assistant without a separate server app, account or API key. Not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.1.6**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.6). Runs entirely inside Home Assistant without a separate server app, account or API key. Not every hardware combination has been individually tested.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
@@ -67,13 +67,18 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## New in v1.1.5
+## New in v1.1.6
+
+- Improved mobile station picker: larger touch controls, no clipped filter text and a dedicated scrollable result list.
+- Searching or changing filters returns to the first result; opening the picker no longer automatically opens the keyboard. Selecting a station retains the existing selected-station navigation.
+
+**Also included from v1.1.5:**
 
 - Customize the standalone playback card: hide the sleep timer, station search, player status or single-player selector; optionally show playback buttons depending on player state.
 - On the general radio dashboard card, optionally play immediately when choosing a station, hide the single-player selector and hide playback controls.
 - Configure these preferences in the visual card editor. Existing cards keep their defaults. Thanks to Rob Geerts for the feedback.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.5) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.6) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
@@ -107,6 +112,8 @@ Open **NL Radio** using its own sidebar icon after installation and restart. The
 The station picker displays **All stations**. The Control Center remembers the last viewed station per user and browser, including when navigating away or refreshing. A temporarily unavailable station remains selected, and another station is never played in its place. If browser storage is blocked, the selection is retained only for the current loaded session.
 
 The **selected station** stays visible above the station list with its logo and name, regardless of search filters. Click it to locate the highlighted station in the list; filters are cleared only when necessary. On return, the station list scrolls to the saved selection without moving the page or changing playback.
+
+On mobile, open **Stations** to search and filter the full list. The picker closes after selecting a station, returning you to the radio overview.
 
 ### Group Sonos speakers
 
