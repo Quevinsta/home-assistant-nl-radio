@@ -411,6 +411,15 @@
         :host(:not([embedded])) .filters{gap:6px;margin:9px 0}
         :host(:not([embedded])) .filters .button{flex:1;padding:5px 7px;font-size:12px;min-height:34px}
         :host(:not([embedded])) .station-list{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;padding-right:3px}
+        :host(:not([embedded])) .finder>*{flex-shrink:var(--finder-shrink,1)}
+        :host(:not([embedded])) .finder .station-list{max-height:var(--finder-list-limit,none);touch-action:pan-y;-webkit-overflow-scrolling:touch}
+        :host(:not([embedded])) .finder .search{min-height:var(--finder-control-height,39px);font-size:var(--finder-input-size,13px)}
+        :host(:not([embedded])) .finder .brand-filter{min-height:var(--finder-control-height,0px);font-size:var(--finder-input-size,13px);line-height:normal}
+        :host(:not([embedded])) .finder .filters .button{min-height:var(--finder-control-height,34px)}
+        :host(:not([embedded])) .finder .stationpick{min-height:var(--finder-control-height,0px)}
+        :host(:not([embedded])) .finder .star{min-width:var(--finder-control-height,0px);min-height:var(--finder-control-height,32px)}
+
+
         :host(:not([embedded])) .group{font-size:10px;letter-spacing:.09em;margin:12px 0 5px;color:var(--studio-blue);border-bottom:1px solid var(--studio-line);padding-bottom:4px}
         :host(:not([embedded])) .station{padding:5px 6px;margin:2px 0;border-radius:8px;gap:4px}
         :host(:not([embedded])) .station.selected{border-color:var(--studio-blue);background:var(--studio-selected);box-shadow:inset 3px 0 var(--studio-blue)}
@@ -502,7 +511,7 @@
           :host(:not([embedded])) .bar .sub{display:none}
           :host(:not([embedded])) .bar h1{flex-direction:column;align-items:flex-start;gap:2px}
           :host(:not([embedded])) .bar .version{font-size:10px}
-          :host(:not([embedded])) .finder{position:static;max-height:min(350px,48dvh)}
+          :host(:not([embedded])) .finder{position:static;max-height:none;overflow:visible;--finder-shrink:0;--finder-list-limit:clamp(240px,55dvh,520px);--finder-control-height:44px;--finder-input-size:16px}
           :host(:not([embedded]):not([mobile-finder])) .finder{display:none}
           :host(:not([embedded])) .detail-pane{max-height:330px}
           :host(:not([embedded])) .settings{top:55px}
@@ -526,7 +535,7 @@
         :host(:not([embedded])[narrow]) .wrap{grid-template-columns:1fr}
         :host(:not([embedded])[narrow]) .bar .station-toggle{display:inline-flex}
         :host(:not([embedded])[narrow]) .bar h1{flex-direction:column;align-items:flex-start;gap:2px}
-        :host(:not([embedded])[narrow]) .finder{position:static;max-height:min(350px,48dvh)}
+        :host(:not([embedded])[narrow]) .finder{position:static;max-height:none;overflow:visible;--finder-shrink:0;--finder-list-limit:clamp(240px,55dvh,520px);--finder-control-height:44px;--finder-input-size:16px}
         :host(:not([embedded])[narrow]:not([mobile-finder])) .finder{display:none}
         :host(:not([embedded])[narrow]) .main{grid-template-columns:1fr}
         :host .history-line,:host(:not([embedded])) .detail-pane .history-line{grid-template-columns:65px minmax(0,1fr) auto;align-items:center;gap:7px}
@@ -554,7 +563,7 @@
           :host(:not([embedded])) .bar .sub{display:none}
           :host(:not([embedded])) .bar h1{flex-direction:column;align-items:flex-start;gap:2px}
           :host(:not([embedded])) .bar .version{font-size:10px}
-          :host(:not([embedded])) .finder{position:static;max-height:min(350px,48dvh)}
+          :host(:not([embedded])) .finder{position:static;max-height:none;overflow:visible;--finder-shrink:0;--finder-list-limit:clamp(240px,55dvh,520px);--finder-control-height:44px;--finder-input-size:16px}
           :host(:not([embedded]):not([mobile-finder])) .finder{display:none}
           :host(:not([embedded])) .detail-pane{max-height:none;overflow:visible}
         }
@@ -736,11 +745,11 @@
       heading.append(make("span","","NL Radio"),this._versionLabel);this._renderVersion();this._holidayGreeting=make("span","holiday-greeting");this._holidayGreeting.hidden=true;heading.append(this._holidayGreeting);const brand=make("span","bar-brand"),hat=make("span","holiday-hat");hat.setAttribute("aria-hidden","true");hat.append(make("span"));brand.append(image(BRAND_IMAGE,"",""),hat);
       const particles=make("span","holiday-particles");particles.setAttribute("aria-hidden","true");
       for(let i=0;i<16;i++){const p=make("span","holiday-particle");const duration=4.8+(i%5)*.8;p.style.setProperty("--x",`${3+i*6.1+(i%3)*.65}%`);p.style.setProperty("--y",`${12+(i*29)%65}%`);p.style.setProperty("--size",`${8+(i*5)%7}px`);p.style.setProperty("--duration",`${duration}s`);p.style.setProperty("--delay",`-${(i*.83)%duration}s`);p.style.setProperty("--drift",`${(i%2?1:-1)*(8+i%4*5)}px`);particles.append(p);}
-      bar.append(particles,brand,heading);this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;if(this._mobileFinder)this._revealPending=true;this._applyLayout();if(this._mobileFinder)this._search.focus?.();},"mdi:radio");this._stationToggle.classList.add("station-toggle");this._miniButton=this._button("",()=>{this._mini=!this._mini;this._settings.hidden=true;this._applyLayout();},"mdi:picture-in-picture-bottom-right");bar.append(this._count,this._stationToggle,this._settingsButton,this._miniButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
+      bar.append(particles,brand,heading);this._count=make("span","sub");this._settingsButton=this._button("",()=>{this._settings.hidden=!this._settings.hidden;this._renderSettings();this._applyLayout();},"mdi:tune");this._fullButton=this._button("",()=>{this._toggleFull();},"mdi:fullscreen");this._stationToggle=this._button("",()=>{this._mobileFinder=!this._mobileFinder;if(this._mobileFinder)this._revealPending=true;this._applyLayout();if(!this._mobileFinder)this._search.blur?.();},"mdi:radio");this._stationToggle.classList.add("station-toggle");this._miniButton=this._button("",()=>{this._mini=!this._mini;this._settings.hidden=true;this._applyLayout();},"mdi:picture-in-picture-bottom-right");bar.append(this._count,this._stationToggle,this._settingsButton,this._miniButton,this._fullButton);this._settings=make("section","box settings");this._settings.hidden=true;
       const wrap=this._wrap=make("div","wrap"),finder=this._finder=make("aside","box finder"), filters=make("div","filters");
-      this._search=make("input","search");this._search.type="search";this._search.addEventListener("input",()=>{this._query=this._search.value;this._renderList();});
+      this._search=make("input","search");this._search.type="search";this._search.addEventListener("input",()=>{this._query=this._search.value;this._resetStationResults();});
       this._all=this._button("",()=>this._setFavoritesFilter(false));this._favorites=this._button("",()=>this._setFavoritesFilter(true),"mdi:star");
-      filters.append(this._all,this._favorites);this._brandSelect=make("select","select brand-filter");this._brandSelect.addEventListener("change",()=>{this._brand=this._brandSelect.value;this._renderList();});this._matchCount=make("div","muted match-count");this._list=make("div","station-list");this._selection=make("button","selected-station");this._selection.type="button";this._selection.addEventListener("click",()=>this._showSelectedStation());this._quick=make("details","quick-stations");this._quick.hidden=true;finder.append(this._selection,this._search,filters,this._brandSelect,this._quick,this._matchCount,this._list);
+      filters.append(this._all,this._favorites);this._brandSelect=make("select","select brand-filter");this._brandSelect.addEventListener("change",()=>{this._brand=this._brandSelect.value;this._resetStationResults();});this._matchCount=make("div","muted match-count");this._list=make("div","station-list");this._selection=make("button","selected-station");this._selection.type="button";this._selection.addEventListener("click",()=>this._showSelectedStation());this._quick=make("details","quick-stations");this._quick.hidden=true;finder.append(this._selection,this._search,filters,this._brandSelect,this._quick,this._matchCount,this._list);
       const main=this._main=make("main","main");this._hero=make("section","box hero");
       const controls=this._controls=make("section","box player-box"),cg=this._controlGrid=make("div","controlgrid"),pbox=this._playerBox=make("div"),vbox=make("div");this._playerLabel=make("label","muted");this._player=make("select","select");this._player.id="nlradio-player";this._playerLabel.htmlFor=this._player.id;this._player.addEventListener("change",()=>{this._prefs.player=this._player.value;this._prefs.extraPlayers=this._prefs.player?extraPlayers(this._prefs.extraPlayers,this._prefs.player):[];this._save(["player","extraPlayers"]);this._render();});pbox.append(this._playerLabel,this._player);
       this._cardPicker=make("section","card-picker");this._cardPicker.hidden=true;
@@ -938,7 +947,7 @@
       const priorScroll=this._list.scrollTop;
       this._list.replaceChildren();this._selectedRow=null;let group=null;
       for(const s of rows){if(!(this._filter&&this._prefs.favoriteOrder)&&group!==s.brand){group=s.brand;this._list.append(make("div","group",group==="Regionaal"?t.regional:group));}
-        const row=make("div","station"+(this._prefs.station===s.key?" selected":""));const pick=make("button","stationpick");pick.type="button";pick.setAttribute("aria-pressed",String(this._prefs.station===s.key));pick.append(image(s.logo,"logo",""),make("span","",s.name));pick.onclick=()=>{this._prefs.station=s.key;this._day="";const wasOpen=this._mobileFinder;this._mobileFinder=false;this._save(["station"]);this._render();if(wasOpen)this._stationToggle.focus?.();};
+        const row=make("div","station"+(this._prefs.station===s.key?" selected":""));const pick=make("button","stationpick");pick.type="button";pick.setAttribute("aria-pressed",String(this._prefs.station===s.key));pick.append(image(s.logo,"logo",""),make("span","",s.name));pick.onclick=()=>{this._prefs.station=s.key;this._day="";const wasOpen=this._mobileFinder;this._mobileFinder=false;this._save(["station"]);this._render();if(wasOpen){this._search.blur?.();this._stationToggle.focus?.({preventScroll:true});}};
         const star=make("button","star"+(f.includes(s.key)?" on":""),f.includes(s.key)?"★":"☆");star.type="button";star.title=t.star+" · "+s.name;star.setAttribute("aria-label",star.title);star.setAttribute("aria-pressed",String(f.includes(s.key)));star.onclick=()=>{this._prefs.favorites=f.includes(s.key)?f.filter(x=>x!==s.key):[...f,s.key];this._save(["favorites"]);this._renderList();this._renderQuick();};
         row.append(pick);
         if(playing===s.key){const badge=icon("mdi:volume-high");badge.classList.add("live-badge");badge.setAttribute("aria-label",t.playingBadge);badge.title=t.playingBadge;row.append(badge);}
@@ -949,10 +958,13 @@
       if(Number.isFinite(priorScroll))this._list.scrollTop=priorScroll;
       this._revealSelected();
     }
+    _resetStationResults(){
+      this._revealPending=false;this._list.scrollTop=0;this._renderList();
+    }
     _setFavoritesFilter(enabled){
       this._filter=enabled;
       if(!this._embed){this._prefs.favoritesOnly=enabled;this._save(["favoritesOnly"]);}
-      this._renderList();
+      this._resetStationResults();
     }
     _showSelectedStation(){
       if(!this._data.stations.some(s=>s.key===this._prefs.station))return;
