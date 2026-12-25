@@ -32,5 +32,7 @@ jobs:
         run: NL_RADIO_TEST_WEBKIT=1 node tests/test_mobile_scroll.cjs
       - name: Mobile station picker (WebKit)
         run: node tests/test_mobile_finder.cjs
+      - name: Multiroom (WebKit)
+        run: node tests/test_multiroom.cjs
       - name: Verify release ZIP
         run: python3 .github/scripts/package-integration.py nl_radio

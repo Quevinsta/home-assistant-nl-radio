@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0-beta.16
+
+- Add a dedicated Multiroom page (issue #11) with independent station selection, playback status, transport and volume per player, and shared playback and volume for selected players. Respect the configured player visibility, with additional per-user card visibility and order. Explicit grouping uses validated Sonos/Music Assistant topology; grouped members retain independent volume.
+- Include the stable v1.1.6 mobile station finder improvements and retain the v1.1.5 dashboard-card options.
+
 ## 1.2.0-beta.15
 
 - Preserve Spotify scroll positions in mobile HA containers, including shadow-root ancestors and document scrolling. Keep the temporary height through the completed render, allowing short results to clamp naturally without leaving empty space. Retain the current position if the user scrolls during loading.

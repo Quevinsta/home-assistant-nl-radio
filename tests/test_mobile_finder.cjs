@@ -17,11 +17,11 @@ const path=require("node:path");
         states["sensor."+key]={state:"stream",attributes:{station_key:key,station:"Station "+String(i).padStart(2,"0"),brand_name:"AAA",nl_radio_kind:"stream"}};
       }
       states["sensor.veronica"]={state:"stream",attributes:{station_key:"veronica",station:"Radio Veronica",brand_name:"Veronica",nl_radio_kind:"stream"}};
-      window.panel=document.createElement("nl-radio-panel-v120b15");
+      window.panel=document.createElement("nl-radio-panel-v120b16");
       panel.hass={language:"nl",themes:{darkMode:true},user:{id:"mobile"},states,services:{},callService:async()=>{}};
       document.body.append(panel);
     });
-    const panel=page.locator("nl-radio-panel-v120b15");
+    const panel=page.locator("nl-radio-panel-v120b16");
     const finder=panel.locator(".finder"), search=panel.locator(".search"), list=panel.locator(".station-list"), brand=panel.locator(".brand-filter");
     await panel.getByRole("button",{name:"Zenders",exact:true}).tap();
     assert.equal(await finder.isVisible(),true);
