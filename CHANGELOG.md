@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0-beta.17
+
+- Place Multiroom between Radio and Spotify in the Control Center navigation, including on mobile.
+
 ## 1.2.0-beta.16
 
 - Add a dedicated Multiroom page (issue #11) with independent station selection, playback status, transport and volume per player, and shared playback and volume for selected players. Respect the configured player visibility, with additional per-user card visibility and order. Explicit grouping uses validated Sonos/Music Assistant topology; grouped members retain independent volume.
