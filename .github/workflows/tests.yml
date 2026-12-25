@@ -22,9 +22,10 @@ jobs:
       - run: node tests/test_panel_layout.cjs
       - run: node --check custom_components/nl_radio/frontend/nl-radio-card.js
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node tests/test_dashboard.cjs
       - run: node --check custom_components/nl_radio/frontend/nl-radio-panel.js
       - run: node tests/test_panel.cjs
+      - run: node tests/test_mobile_finder.cjs
       - name: Verify release ZIP
         run: python3 .github/scripts/package-integration.py nl_radio

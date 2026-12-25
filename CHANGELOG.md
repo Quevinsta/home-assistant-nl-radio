@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.6
+
+- Fix mobile station picker controls being compressed and clipped; give results their own touch-scrollable area and enlarge touch targets.
+- Reset the result scroll position when changing search or filters, avoid opening the keyboard automatically, and keep selected-station navigation intact.
+
 ## 1.1.5
 
 - Add optional compact playback dashboard controls: hide the sleep timer, station search and player status, automatically select and hide a single available player, and show transport buttons based on playback state.
