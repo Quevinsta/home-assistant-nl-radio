@@ -12,11 +12,14 @@
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.1.6](#new-in-v116) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
+[New in v1.2.0](#new-in-v120) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.1.6**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.6). Runs entirely inside Home Assistant without a separate server app, account or API key. Not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.2.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.0). Not every hardware combination has been individually tested.
+
+> [!IMPORTANT]
+> **Music Assistant is required for full NL Radio functionality, including Spotify.** Install the Music Assistant server and its [Home Assistant integration](https://www.home-assistant.io/integrations/music_assistant/). Radio entities and supported direct radio streams remain available without Music Assistant, but Spotify and Music Assistant-specific controls do not.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
@@ -62,33 +65,41 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Favorite stations and tracks, one-click presets, recently listened stations and optional automatic station following.
 - Ten standalone dashboard cards; configurable visible speakers and Sonos grouping and volume controls when supported.
 
+**Spotify and Multiroom**
+- Dedicated Spotify player, library and playlist controls via Music Assistant.
+- Central speaker management for both sources with individual volume and supported grouping.
+
 **Automation and statistics**
-- Seven blueprints, including AWTRIX 3/NG, notifications, NFC and a radio alarm with optional volume ramp.
+- Eight blueprints, including AWTRIX 3/NG, notifications, NFC and a radio alarm with optional volume ramp.
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## New in v1.1.6
+## New in v1.2.0
 
-- Improved mobile station picker: larger touch controls, no clipped filter text and a dedicated scrollable result list.
-- Searching or changing filters returns to the first result; opening the picker no longer automatically opens the keyboard. Selecting a station retains the existing selected-station navigation.
+- **Spotify:** dedicated player, search, library, playlists, albums, artists and tracks. Open playlists, sort tracks, play in the selected order or shuffle, manage the queue and add tracks to supported playlists.
+- **Multiroom:** one overview for Radio and Spotify with separate speaker selections, saved combinations, individual volumes, group controls and supported queue transfers.
+- **Control Center:** customizable navigation, initial page, tab order, optional playback bar, keyboard shortcuts and appearance. Holiday themes also apply to Spotify.
+- **Usability:** remembers open playlists, sorting and tabs, improves mobile scrolling and queue cancellation. Mouse-wheel volume adjustment is optional and off by default.
+- **Automations:** additional playback overview sensors, group actions and a Multiroom radio alarm.
+- Existing radio entities, dashboard cards and improvements from v1.1.6 remain available.
 
-**Also included from v1.1.5:**
-
-- Customize the standalone playback card: hide the sleep timer, station search, player status or single-player selector; optionally show playback buttons depending on player state.
-- On the general radio dashboard card, optionally play immediately when choosing a station, hide the single-player selector and hide playback controls.
-- Configure these preferences in the visual card editor. Existing cards keep their defaults. Thanks to Rob Geerts for the feedback.
-
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.6) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.0) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
-### Marketplace / HACS — recommended
+### Requirements
+
+- Home Assistant (target minimum: 2025.12.5).
+- **Music Assistant (required for the full experience):** a working server, its Home Assistant integration and at least one compatible media player.
+- **Spotify:** connect your Spotify account as a music provider in Music Assistant and verify playback there first. NL Radio does not require a separate Spotify API key.
+
+### Marketplace — recommended
 
 [![Add to Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Quevinsta&repository=home-assistant-nl-radio&category=integration)
 
-Use the button to add NL Radio to Marketplace as an integration. If you use HACS, add the repository manually instead.
+Use the button to add NL Radio to Marketplace as an integration. If the button does not work, add the repository manually.
 
-1. Open Marketplace (or HACS) and, if needed, add [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) as a custom repository, category **Integration**.
+1. Open Marketplace and, if needed, add [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) as a custom repository, category **Integration**.
 2. Download the latest stable release and restart Home Assistant.
 3. Open **Settings > Devices & services > Add integration** and search for **NL Radio**.
 4. Choose your favorite stations or select them all at once.
@@ -143,11 +154,23 @@ In **Settings → Appearance**, choose **Day**, **Night** or **Follow system** (
 | **Playback controls** — select your player, play, pause or stop | **Favorite tracks** — save the songs you love |
 | **Layout & fullscreen** — customize the view | **Statistics & source status** — listening time, sessions and availability |
 
-### Multiple media players
+### Multiroom
 
-**Multiple media players:** choose a primary player and open **Additional media players** to select additional visible speakers. Selection is saved locally. Playback, pause, stop, mute and shared volume target selected supported players; **Volume per speaker** controls them individually. Mixed volumes display their average on the shared slider. Save a station and speaker combination under **Settings → Radio**. The sleep timer and automatic station following remain tied to the primary player.
+Open **Multiroom** between Radio and Spotify. Choose the source and speakers you want to use. Destinations are remembered separately for each source and used by its playback controls. Changing selections does not start playback.
 
-**Automatically group on playback** is optional. Only compatible Sonos or Music Assistant players on the same integration with known topology are joined. Unsafe or mixed groups block automatic playback; existing groups are never automatically dissolved. Avoid selecting the same physical speaker via two integrations. Independent streams may be out of sync; existing groups follow their media player integration's behavior.
+- See current playback per speaker, change individual volumes and control speakers separately.
+- Save speaker combinations or control multiple speakers together. Advanced grouping options are expandable.
+- Automatic grouping for radio is optional and limited to known compatible groups. Separate streams are not guaranteed to synchronize; use a supported group for synchronized audio. The sleep timer and automatic following use the primary player.
+- Change destinations or transfer a Music Assistant queue where supported. Group actions may affect existing playback.
+
+### Spotify through Music Assistant
+
+**Music Assistant is required for Spotify.** The Spotify page appears when Music Assistant search and playback actions and a suitable player are available. If playback fails, first check your Spotify connection in Music Assistant.
+
+- My Library is the default view. Spotify playlists are filtered by default; showing all Music Assistant playlists is optional.
+- Open playlists by clicking artwork, pin or reorder favorites, sort tracks and play them in the selected order or shuffle. The original playlist remains intact. Sorting by date added requires source-provided dates.
+- Search for music, add tracks to supported editable playlists and create playlists where the provider allows it. Queue and playlist changes require appropriate Music Assistant support and administrator access.
+- Use the dedicated player, fullscreen, repeat, shuffle and queue controls. Customize appearance independently of radio, including optional artwork accents. The last selected page, library view and sorting are remembered locally.
 
 ### Holiday themes
 
@@ -251,7 +274,7 @@ Choose from the card picker or use one of the following YAML card types:
 | Listening statistics | `custom:nl-radio-statistics-card` |
 | Source status | `custom:nl-radio-status-card` |
 
-The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v28.js?v=1.0.0` as a JavaScript resource.
+The visual editor supports compact layout and optional artwork, programme and playback controls on the original card. Standalone cards have a visual editor for applicable station/player selections. Optional YAML `station` and `media_player` pin selections; otherwise cards follow the last browser selection. The original card stays compatible. If automatic loading fails, use `/nl_radio/nl-radio-panel-v120.js?v=1.2.0` as a JavaScript resource.
 
 **Quick station switching on your dashboard (v1.1.4)**
 
@@ -270,9 +293,13 @@ All three options default to off. Instant playback runs only on explicit station
 
 ## Playback and Media Browser
 
+For multi-speaker automations, `nl_radio.play_station_group` and `nl_radio.stop_group` are also available.
+
 Open **Media > NL Radio** and browse your configured stations by radio family. Players that support direct MP3 streams can play them without an additional server. In scripts and automations, the `nl_radio.play_station` action accepts a selected `station` (e.g. `joe`) and a `media_player` entity. Standard media-source IDs such as `media-source://nl_radio/station/joe` work with players that support that API. The action and Media Browser have synthetic tests; physical Sonos and Music Assistant playback still need verification.
 
 ## Blueprints
+
+**[NL Radio – Multiroom radio alarm](blueprints/automation/quevinsta/nl_radio_multiroom_alarm.yaml)** — start radio on selected speakers using group playback.
 
 the AWTRIX Now Playing blueprint offers an opt-in Music Assistant track fallback when the broadcaster feed has no current track. Broadcaster data takes priority; the option defaults to off because player metadata may lag. All long TC002 headings now scroll only if they do not fit.
 
@@ -280,7 +307,7 @@ the AWTRIX Now Playing blueprint offers an opt-in Music Assistant track fallback
 
 The `nl_radio_playback_changed` event exposes `media_player`, `previous_station`, `station` (station ID or null) and `action` (`started`, `changed`, `stopped`). Pausing counts as stopping and resuming as starting. No event for track or volume changes or initial integration load. Sleep timers now cancel on changes to the active queue or radio station label even if the content URI remains unchanged.
 
-Copy the seven YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX supports automatic station following: choose the shared NL Radio listening time sensor and the desired media player (prefer the Music Assistant entity). When playback stops, pauses or is not recognized as a selected radio station, the app is removed. If the station is known but the track is not, LIVE RADIO is shown. For a fixed station, choose its Now Playing sensor and leave the player empty. AWTRIX adds optional case, station name and scrolling speed. On the AWTRIX NG TC002 (52×16), the station name is displayed in the upper 6 pixels and artist/title scroll in the lower 10 pixels, with automatic station-inspired heading colors (e.g. Veronica blue, 100% NL orange, NPO Radio 2 red) and an independent customizable track color (white by default). Disable automatic station colors to set a manual heading color. Themed stations generally inherit their parent brand color. The track font is selectable. An optional short station label prevents clipping; long names starting with Radio drop that prefix automatically except Radio Veronica, which is shown in full and scrolls only if necessary. Disable two rows for smaller NG displays. AWTRIX 3 remains single-row. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
+Copy the eight YAML files under `blueprints/automation/quevinsta` into the corresponding config folder. AWTRIX Now Playing requires MQTT/AWTRIX 3/NG; Favorite artist/song uses an action of your choice; Radio alarm requires a player that supports the HTTP stream. New blueprints cover DJ/programme notifications, a multiline favorite track list and NFC shortcuts. AWTRIX supports automatic station following: choose the shared NL Radio listening time sensor and the desired media player (prefer the Music Assistant entity). When playback stops, pauses or is not recognized as a selected radio station, the app is removed. If the station is known but the track is not, LIVE RADIO is shown. For a fixed station, choose its Now Playing sensor and leave the player empty. AWTRIX adds optional case, station name and scrolling speed. On the AWTRIX NG TC002 (52×16), the station name is displayed in the upper 6 pixels and artist/title scroll in the lower 10 pixels, with automatic station-inspired heading colors (e.g. Veronica blue, 100% NL orange, NPO Radio 2 red) and an independent customizable track color (white by default). Disable automatic station colors to set a manual heading color. Themed stations generally inherit their parent brand color. The track font is selectable. An optional short station label prevents clipping; long names starting with Radio drop that prefix automatically except Radio Veronica, which is shown in full and scrolls only if necessary. Disable two rows for smaller NG displays. AWTRIX 3 remains single-row. Select the firmware explicitly: NG uses `<prefix>/cmd/apps/pushed/nl_radio`, while AWTRIX 3 uses `<prefix>/custom/nl_radio`. The real prefix is in the device’s MQTT settings. Re-import the blueprint, overwrite it, reload automations, select the firmware and run with a current track.
 
 <a id="entities-and-blueprints"></a>
 
@@ -291,7 +318,7 @@ Native album-cover and station-logo image entities, music metadata, programme in
 <details>
 <summary><strong>Entities, attributes, polling and playlist history</strong></summary>
 
-Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; a fallback lookup is available. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor (1021 maximum). BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; a fallback lookup is available. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor. Additional playback overview sensors expose the active player count, source and confirmed Spotify playlist when known. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
 
 The recently played tracks sensor stores up to 25 observed tracks per selected station, newest first. Its state is the count; the `tracks` attribute contains `artist`, `title`, `started_at` (UTC), `duration` (seconds) and optional `album_art`. History starts when the feature is installed (no historical backfill), uses no extra network requests and retains data during source outages and restarts. Deselection stops collection but retains previous history; removing the integration entry deletes its history. The track list is excluded from Recorder.
 
@@ -313,7 +340,7 @@ Opaque cover URLs from all 25 Mediahuis stations (Radio Veronica, 100% NL, SLAM!
 
 ## Frequently asked questions
 
-**Do I need a separate server or Music Assistant?** No. NL Radio runs within Home Assistant. Music Assistant and Sonos are optional playback integrations.
+**Do I need Music Assistant?** Yes, Music Assistant is required for full functionality and Spotify. Radio entities and direct streams to compatible players also work without Music Assistant.
 
 **Why is an album cover missing?** Some sources do not provide reliable artwork. When a verified cover is unavailable, the station logo is used rather than an incorrect image.
 
@@ -321,7 +348,7 @@ Opaque cover URLs from all 25 Mediahuis stations (Radio Veronica, 100% NL, SLAM!
 
 **How do I hide unwanted speakers?** In integration options, select Visible media players. Leave the field empty to show all compatible players.
 
-**How do I update?** Back up Home Assistant, download the new stable release through Marketplace/HACS, restart HA and refresh your browser. Do not remove your existing integration or entities. Re-import changed blueprints separately.
+**How do I update?** Back up Home Assistant, download the new stable release through Marketplace, restart HA and refresh your browser. Do not remove your existing integration or entities. Re-import changed blueprints separately.
 
 **Why don't all stations show current tracks?** Metadata availability varies by station and programme; a compatible player can still play the direct stream.
 

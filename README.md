@@ -12,11 +12,14 @@
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[Nieuw in v1.1.6](#nieuw-in-v116) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
+[Nieuw in v1.2.0](#nieuw-in-v120) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
 
 </div>
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.1.6**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.6). Draait volledig binnen Home Assistant, zonder aparte server-app, account of API-sleutel. Niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.2.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.0). Niet alle hardwarecombinaties zijn afzonderlijk getest.
+
+> [!IMPORTANT]
+> **Music Assistant is vereist voor de volledige functionaliteit van NL Radio, waaronder Spotify.** Installeer de Music Assistant-server én de bijbehorende [Home Assistant-integratie](https://www.home-assistant.io/integrations/music_assistant/). Zonder Music Assistant blijven radio-entiteiten en ondersteunde directe radiostreams beschikbaar, maar Spotify en Music Assistant-specifieke bediening niet.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
@@ -62,33 +65,41 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Favoriete zenders en nummers, presets, recent beluisterde stations en optioneel automatisch volgen van de spelende zender.
 - Tien losse dashboardkaarten, instelbare zichtbare speakers en Sonos-groeps- en volumebediening indien ondersteund.
 
+**Spotify en Multiroom**
+- Spotify via Music Assistant, met eigen speler, bibliotheek, playlistbeheer en fullscreen.
+- Centraal speakerbeheer voor beide bronnen, met afzonderlijke volumes en groepsbediening waar ondersteund.
+
 **Automatiseringen en statistieken**
-- Zeven blueprints, waaronder AWTRIX 3/NG, meldingen, NFC en radiowekker met optionele geleidelijke volumeopbouw.
+- Acht blueprints, waaronder AWTRIX 3/NG, meldingen, NFC en radiowekker met optionele geleidelijke volumeopbouw.
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
-## Nieuw in v1.1.6
+## Nieuw in v1.2.0
 
-- Verbeterde mobiele zenderkiezer: grotere aanraakvlakken, geen afgekapte filtertekst en een afzonderlijk scrollbare resultatenlijst.
-- Bij zoeken of filteren begint de lijst weer bovenaan; het toetsenbord opent niet meer automatisch. De bestaande navigatie naar de geselecteerde zender blijft behouden.
+- **Spotify:** eigen pagina met afspeler, zoeken, bibliotheek, playlists, albums, artiesten en nummers. Open playlists, sorteer tracks, speel in de gekozen volgorde of met shuffle, beheer de wachtrij en voeg nummers toe aan ondersteunde afspeellijsten.
+- **Multiroom:** één overzicht voor Radio en Spotify met eigen speakerselecties, opgeslagen combinaties, volume per speaker, groepsbediening en ondersteunde wachtrijoverdracht.
+- **Control Center:** personaliseer navigatie, startpagina, tabvolgorde, compacte afspeelbalk, sneltoetsen en vormgeving. Feestdagenthema’s gelden ook voor Spotify.
+- **Gebruiksgemak:** onthouden van geopende playlists, sortering en tabbladen, verbeterd mobiel scrollen en sneller afbreken van wachtrijopbouw. Volume aanpassen met het muiswiel is optioneel en standaard uit.
+- **Automatiseringen:** extra afspeeloverzichtsensoren, groepsacties en Multiroom-radiowekker.
+- Alle bestaande radio-entiteiten, dashboardkaarten en verbeteringen uit v1.1.6 blijven beschikbaar.
 
-**Ook inbegrepen sinds v1.1.5:**
-
-- Maak de afspeelbedieningskaart compacter: verberg optioneel de slaaptimer, zenderzoekbalk, spelerstatus of selectie bij één mediaspeler. Laat bedieningsknoppen automatisch wisselen op basis van de afspeelstatus.
-- Kies op de algemene radiokaart optioneel direct afspelen bij zenderkeuze, verbergen van de spelerselectie bij één beschikbare speler en verbergen van afspeelknoppen.
-- Stel alles in via de visuele kaarteditor. Bestaande kaarten behouden hun standaardinstellingen. Dank aan Rob Geerts voor zijn feedback.
-
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.1.6) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.0) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 
-### Marketplace / HACS — aanbevolen
+### Vereisten
+
+- Home Assistant (minimaal beoogd: 2025.12.5).
+- **Music Assistant (vereist voor de volledige ervaring):** een werkende server, de Music Assistant-integratie in Home Assistant en minimaal één compatibele mediaspeler.
+- **Spotify:** koppel je Spotify-account als muziekprovider in Music Assistant en controleer eerst of afspelen daar werkt. NL Radio heeft geen aparte Spotify-API-sleutel nodig.
+
+### Marketplace — aanbevolen
 
 [![Voeg toe aan Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=Quevinsta&repository=home-assistant-nl-radio&category=integration)
 
-Klik op de knop om NL Radio als integratie toe te voegen aan Marketplace. Gebruik je HACS? Voeg de repository dan handmatig toe.
+Klik op de knop om NL Radio als integratie toe te voegen aan Marketplace. Werkt de knop niet, voeg de repository dan handmatig toe.
 
-1. Open Marketplace (of HACS) en voeg indien nodig de repository [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) toe als aangepaste repository, categorie **Integratie**.
+1. Open Marketplace en voeg indien nodig de repository [Quevinsta/home-assistant-nl-radio](https://github.com/Quevinsta/home-assistant-nl-radio) toe als aangepaste repository, categorie **Integratie**.
 2. Download de nieuwste stabiele versie en herstart Home Assistant.
 3. Ga naar **Instellingen → Apparaten & diensten → Integratie toevoegen** en zoek **NL Radio**.
 4. Vink je favoriete zenders aan of selecteer alles in één keer.
@@ -145,11 +156,23 @@ Ga naar **Instellingen → Apparaten & diensten → NL Radio → Configureren �
 - Via **Instellingen → Vormgeving → Voorkeuren synchroniseren** kun je favorieten, opgeslagen nummers, kleuren en indeling optioneel opslaan in je eigen HA-account. Andere browsers laden deze voorkeuren bij het openen. Bij uitval blijven lokale voorkeuren behouden; zender- en mediaspelerkeuze blijven lokaal.
 - **Statistieken** ondersteunt vandaag, de laatste 7, 30 of 365 dagen en alle tijd, een ranglijst, maximaal 100 recente luistersessies en CSV-export. De bestaande totale luisterduur blijft behouden; periodes en sessiegeschiedenis zijn beschikbaar vanaf de update waarin deze zijn toegevoegd. Dagen volgen Nederlandse tijd; onafhankelijke spelers tellen samen, een gedeelde MA-wachtrij één keer.
 
-### Meerdere mediaspelers
+### Multiroom
 
-**Meerdere mediaspelers:** selecteer je hoofdmediaspeler en open **Extra mediaspelers** om extra zichtbare speakers te kiezen. De selectie blijft lokaal bewaard. Afspelen, pauzeren, stoppen, dempen en gezamenlijk volume werken op de geselecteerde ondersteunde spelers; onder **Volume per speaker** regel je ze afzonderlijk. Bij een mix van volumes toont de gezamenlijke slider het gemiddelde. Sla een combinatie inclusief zender op onder **Instellingen → Radio**. De slaaptimer en automatisch volgen blijven gekoppeld aan de hoofdmediaspeler.
+Open **Multiroom** tussen Radio en Spotify. Kies welke bron je wilt bedienen en op welke speakers je wilt luisteren. De bestemmingen worden per bron onthouden. Bestaande afspeelbediening gebruikt deze selectie; wijziging van de selectie start niet vanzelf muziek.
 
-**Automatisch groeperen bij afspelen** is optioneel. Alleen compatibele Sonos- of Music Assistant-spelers van dezelfde integratie met bekende groepsstatus worden gekoppeld. Onveilige of gemengde groepen blokkeren de automatische actie; bestaande groepen worden nooit automatisch opgeheven. Kies niet tweemaal dezelfde fysieke speaker via verschillende integraties. Losse streams kunnen onderling vertraging hebben; bestaande groepen volgen het gedrag van hun mediaspelerintegratie.
+- Bekijk wat per speaker speelt, pas het volume aan en bedien speakers afzonderlijk.
+- Bewaar speakercombinaties of bedien meerdere speakers tegelijk. Geavanceerde groepsopties staan uitklapbaar bij elkaar.
+- Automatisch groeperen bij radio is optioneel; alleen bekende, compatibele groepen worden gekoppeld. Losse streams zijn niet gegarandeerd synchroon. Gebruik voor synchroon geluid een ondersteunde groep. De slaaptimer en automatisch volgen gelden voor de hoofdmediaspeler.
+- Wissel afspeelbestemming of verplaats een Music Assistant-wachtrij waar ondersteund. Een groepsactie kan bestaande playback beïnvloeden.
+
+### Spotify via Music Assistant
+
+**Music Assistant is verplicht voor Spotify.** De Spotify-pagina verschijnt bij beschikbare Music Assistant-zoek- en afspeelacties en een geschikte speler. Werkt afspelen niet, controleer eerst je Spotify-koppeling in Music Assistant.
+
+- Mijn bibliotheek is de standaardweergave. Spotify-playlists worden standaard gefilterd; alle Music Assistant-playlists tonen is optioneel.
+- Open een playlist via de hoes, pin of orden favorieten, sorteer tracks en speel alle nummers af in die volgorde of met shuffle. De oorspronkelijke playlist blijft intact. Sorteren op toevoegdatum kan alleen als de bron die gegevens levert.
+- Zoek muziek, voeg nummers toe aan ondersteunde bewerkbare playlists en maak playlists waar de provider dit toestaat. Wachtrij- en playlistwijzigingen vereisen passende Music Assistant-ondersteuning en beheerdersrechten.
+- Gebruik de eigen speler, fullscreen, herhalen, shuffle en wachtrijbediening. Stel kleuren onafhankelijk van Radio in, met optionele albumhoesaccenten. De laatst gekozen pagina, bibliotheekweergave en sortering blijven lokaal bewaard.
 
 ### Feestdagenthema’s
 
@@ -285,7 +308,7 @@ media_player: media_player.woonkamer
 | Luisterstatistieken | `custom:nl-radio-statistics-card` |
 | Bronstatus | `custom:nl-radio-status-card` |
 
-De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v28.js?v=1.0.0` als JavaScript-module toe.
+De losse kaarten hebben een visuele editor voor een vaste zender en, bij afspeelbediening, een vaste mediaspeler. De zenderkiezer, favorieten, statistieken en bronstatus zijn gedeelde overzichten. De bestaande `custom:nl-radio-card` blijft compatibel. Als de losse kaarten niet verschijnen na verversen, voeg alleen indien nodig `/nl_radio/nl-radio-panel-v120.js?v=1.2.0` als JavaScript-module toe.
 
 **Snel van zender wisselen op je dashboard (v1.1.4)**
 
@@ -304,6 +327,8 @@ Alle drie de opties staan standaard uit. Direct afspelen gebeurt alleen wanneer 
 
 ## Afspelen en Media Browser
 
+Voor automatiseringen met meerdere speakers zijn ook `nl_radio.play_station_group` en `nl_radio.stop_group` beschikbaar.
+
 Open **Media → NL Radio** in Home Assistant. De geselecteerde zenders zijn gegroepeerd per radiofamilie; kies een zender en een geschikte mediaspeler. De integratie geeft de directe MP3-stream door, zonder audio zelf te streamen of te transcoderen. Voor spelers die de standaard media-source-API ondersteunen, werkt ook de media-source-URI `media-source://nl_radio/station/joe` (mits de zender is geselecteerd).
 
 In automatiseringen of scripts is de actie **NL Radio: Radiozender afspelen** beschikbaar. Kies een zender en mediaspeler. Bijvoorbeeld:
@@ -318,6 +343,8 @@ data:
 Pas de mediaspeler aan je eigen installatie aan. Alleen geconfigureerde zenders zijn afspeelbaar. Metadata-uitval blokkeert afspelen niet. Stop, volume en overige bediening verlopen via de bestaande mediaspeler. De actie is getest met een gesimuleerde ontvanger; de daadwerkelijke Sonos- en Music Assistant-compatibiliteit is afhankelijk van de speler en moet nog fysiek getest worden.
 
 ## Blueprints
+
+**[NL Radio – Multiroom-radiowekker](blueprints/automation/quevinsta/nl_radio_multiroom_alarm.yaml)** — start radio op geselecteerde speakers via groepsbediening.
 
 de AWTRIX-blueprint kan optioneel Music Assistant-nummerinformatie gebruiken als de zenderbron geen actueel nummer heeft. De zenderbron heeft voorrang; de fallback staat standaard uit omdat mediaspelers soms achterlopen. Lange zendernamen scrollen bovenaan alleen als ze niet passen.
 
@@ -342,10 +369,10 @@ mode: single
 
 Slaaptimers worden nu ook geannuleerd als de radiozendernaam of actieve wachtrij van Music Assistant wijzigt, zelfs wanneer de media-URI gelijk blijft.
 
-Kopieer de zeven bestanden uit `blueprints/automation/quevinsta/` naar dezelfde map in je HA-configuratie. Herlaad automatiseringen en open **Instellingen → Automatiseringen & scènes → Blueprints**.
+Kopieer de acht bestanden uit `blueprints/automation/quevinsta/` naar dezelfde map in je HA-configuratie. Herlaad automatiseringen en open **Instellingen → Automatiseringen & scènes → Blueprints**.
 
 <details>
-<summary><strong>Alle zeven blueprints en gebruiksinstructies</strong></summary>
+<summary><strong>Alle acht blueprints en gebruiksinstructies</strong></summary>
 
 - **NL Radio – AWTRIX Now Playing**: kies voor automatische modus de gedeelde sensor **NL Radio luistertijd** en de gewenste mediaspeler (bij Music Assistant bij voorkeur de Music Assistant-entiteit). De zender en het nummer worden automatisch gevolgd; bij pauze, stop, onbekende zender of gewone muziek verdwijnt de radio-app. Als alleen de zender bekend is, blijft deze zichtbaar met LIVE RADIO. Kies voor vaste-zendermodus een Nu op de radio-sensor en laat mediaspeler leeg. Stel vervolgens MQTT-prefix, kleur, levensduur, hoofdletteroptie, zendernaam en scrollsnelheid. Op de AWTRIX NG TC002 (52×16) staan de zendernaam (6 pixels) en scrollende artiest/titel (10 pixels) in twee regels, met automatische zenderkleur bovenaan (bijvoorbeeld Veronica blauw, 100% NL oranje, NPO Radio 2 rood) en een instelbare tekstkleur onderaan (standaard wit). Schakel automatische zenderkleuren uit als je bovenaan zelf een kleur wilt kiezen. Themazenders erven doorgaans de kleur van hun hoofdmerk. Het lettertype onderaan is instelbaar. Stel desgewenst een korte vaste zendernaam in; bij langere namen met het voorvoegsel Radio wordt dit voorvoegsel automatisch weggelaten, behalve Radio Veronica. Die naam blijft volledig zichtbaar en scrolt alleen indien nodig. Zet Twee regels uit voor andere NG-displays. AWTRIX 3 blijft eenregelig. Kies de firmware expliciet: AWTRIX NG gebruikt `<prefix>/cmd/apps/pushed/nl_radio`, AWTRIX 3 gebruikt `<prefix>/custom/nl_radio`. Gebruik de MQTT-prefix uit System → MQTT (niet noodzakelijk de hostnaam). Bij een bestaande blueprint: opnieuw importeren, overschrijven, automatiseringen herladen, firmware selecteren en uitvoeren terwijl een nummer bekend is. Kies één actieve zenderautomatisering per display. MQTT en AWTRIX 3/NG vereist.
 - **NL Radio – Favorite artist or song**: kies Nu op de radio, zoekterm en een notificatie of andere actie. Matcht exact (hoofdletterongevoelig). Gebruik `{{ message }}` als bericht. Een reconnect kan een herhaalde melding geven.
@@ -360,7 +387,7 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Entiteiten
 
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Er is één gedeelde sensor voor luistertijd. Maximaal 1032 entiteiten bij alle 95 zenders.
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Naast de gedeelde luistertijdsensor zijn er afspeeloverzichtsensoren voor actieve spelers, afspeelbron en een bevestigde Spotify-playlist wanneer bekend.
 
 Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. De bestaande URL-sensoren blijven compatibel.
 
@@ -419,7 +446,7 @@ De ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zenders (Radio Veronica, 
 
 ## Veelgestelde vragen
 
-**Heb ik een aparte server-app of Music Assistant nodig?** Nee. NL Radio draait binnen Home Assistant. Music Assistant en Sonos zijn optioneel.
+**Heb ik Music Assistant nodig?** Ja, voor de volledige functionaliteit en Spotify is Music Assistant vereist. Radio-entiteiten en directe streams op compatibele spelers werken ook zonder Music Assistant.
 
 **Waarom zie ik geen albumhoes?** Sommige bronnen leveren geen betrouwbare afbeelding. Als er geen geverifieerde hoes wordt gevonden, verschijnt het zenderlogo in plaats van een verkeerde hoes.
 
@@ -427,7 +454,7 @@ De ondoorzichtige albumhoeslinks van alle 25 Mediahuis-zenders (Radio Veronica, 
 
 **Hoe verberg ik ongewenste speakers?** Kies bij de integratieopties Zichtbare mediaspelers. Laat dit veld leeg om alle compatibele spelers te tonen.
 
-**Hoe werk ik de integratie bij?** Maak een back-up, download de nieuwe stabiele versie via Marketplace/HACS, herstart HA en vernieuw je browser. Verwijder de bestaande integratie of entiteiten niet. Importeer gewijzigde blueprints afzonderlijk opnieuw.
+**Hoe werk ik de integratie bij?** Maak een back-up, download de nieuwe stabiele versie via Marketplace, herstart HA en vernieuw je browser. Verwijder de bestaande integratie of entiteiten niet. Importeer gewijzigde blueprints afzonderlijk opnieuw.
 
 **Waarom geven sommige zenders geen actuele nummers?** Metadata verschilt per zender en programma; de directe stream kan nog steeds via een compatibele speler worden afgespeeld.
 

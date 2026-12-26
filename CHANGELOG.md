@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Stable release introducing Spotify via Music Assistant, a dedicated Multiroom page, centralized playback destinations, playlist and queue controls, and customizable navigation, appearance and playback bar.
+- Includes mobile station selection and scrolling improvements, opt-in mouse-wheel volume, playback overview entities, group actions and Multiroom alarm blueprint.
+- Document Music Assistant as required for full functionality and Spotify; preserve existing radio-only functionality and settings.
+
 ## 1.2.0-beta.20
 
 - Personalize main navigation, initial page, optional playback bar, keyboard shortcuts and compact Multiroom cards. Keep mouse-wheel volume opt-in.
