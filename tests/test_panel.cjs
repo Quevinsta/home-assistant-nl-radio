@@ -278,6 +278,7 @@ const path=require("node:path");
     await panel.getByRole("button",{name:"Play",exact:true}).click();
     assert.deepEqual((await page.evaluate(()=>calls)).slice(-2),[["nl_radio","play_station",{station:"joe",media_player:"media_player.room"}],["nl_radio","play_station",{station:"joe",media_player:"media_player.kitchen"}]]);
     await panel.getByRole("button",{name:"Multiroom",exact:true}).click();
+    await panel.locator('[data-source="radio"] .multi-route-options summary').click();
     await panel.getByRole("checkbox",{name:"Automatically group on playback"}).check();
     await panel.getByRole("button",{name:"Radio",exact:true}).click();
     await panel.getByRole("button",{name:"Play",exact:true}).click();
