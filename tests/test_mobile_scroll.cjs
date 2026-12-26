@@ -18,7 +18,7 @@ async function testMobileScroll(browser){
         localStorage.setItem("nl-radio-panel-v1:mobile",JSON.stringify(prefs));
         window.mobileCalls=[];window.pendingMobile=null;
         const items=kind=>Array.from({length:32},(_,i)=>({title:kind+" "+i,media_class:kind,media_content_id:"library://"+kind+"/"+(i+1),can_play:true,can_expand:true}));
-        window.panel=document.createElement("nl-radio-panel-v120b17");
+        window.panel=document.createElement("nl-radio-panel-v120b18");
         panel.hass={language:"nl",user:{id:"mobile"},entities:{"media_player.room":{platform:"music_assistant",config_entry_id:"ma-entry"}},
           services:{music_assistant:{search:{},play_media:{}},media_player:{shuffle_set:{}}},
           states:{"media_player.room":{state:"idle",attributes:{friendly_name:"Woonkamer",supported_features:512|131072|16384|32768|4096|4,volume_level:.4}}},
@@ -42,7 +42,7 @@ async function testMobileScroll(browser){
           panel.style.cssText+=";height:auto;overflow:visible";document.body.append(panel);window.scroller=document.scrollingElement;
         }
       },owner);
-      const root=page.locator("nl-radio-panel-v120b17");
+      const root=page.locator("nl-radio-panel-v120b18");
       await root.locator(".music-tile").last().waitFor();
       const position=()=>page.evaluate(()=>scroller.scrollTop);
       const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));

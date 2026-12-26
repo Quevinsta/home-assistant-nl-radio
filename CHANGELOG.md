@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0-beta.18
+
+- Simplify Multiroom with a single source selector, compact playback destination choices, a speaker overview with individual volume and contextual transport controls. Move independent station choice, shared playback and grouping, and visibility/order to expandable controls. Preserve separate Radio and Spotify destinations and safe grouping.
+
 ## 1.2.0-beta.17
 
 - Add confirmed Spotify search tracks to editable Spotify library playlists via Music Assistant. Require an explicit destination and administrator permissions; report submission rather than assuming asynchronous provider writes have completed.

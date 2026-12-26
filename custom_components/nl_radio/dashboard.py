@@ -12,7 +12,7 @@ SIDEBAR_ICON_URL = "/nl_radio/sidebar-icons.js"
 SIDEBAR_ICON = "nlradio:logo"
 CARD_URL = "/nl_radio/nl-radio-card.js"
 PANEL_PATH = "nl-radio-control"
-PANEL_URL = "/nl_radio/nl-radio-panel-v120b17.js"
+PANEL_URL = "/nl_radio/nl-radio-panel-v120b18.js"
 LEGACY_V120B16_PANEL_URL = "/nl_radio/nl-radio-panel-v120b16.js"
 LEGACY_V120B15_PANEL_URL = "/nl_radio/nl-radio-panel-v120b15.js"
 LEGACY_V116_PANEL_URL = "/nl_radio/nl-radio-panel-v116.js"
@@ -122,7 +122,7 @@ async def async_sync_panel(hass, entry):
         return
     version = (await async_get_integration(hass, DOMAIN)).manifest["version"]
     await panel_custom.async_register_panel(hass, frontend_url_path=PANEL_PATH,
-        webcomponent_name="nl-radio-panel-v120b17", sidebar_title="NL Radio", sidebar_icon=SIDEBAR_ICON,
+        webcomponent_name="nl-radio-panel-v120b18", sidebar_title="NL Radio", sidebar_icon=SIDEBAR_ICON,
         module_url=f"{PANEL_URL}?v={version}", require_admin=False,
         config={"version": version})
     hass.data["nl_radio_panel_registered"] = True
