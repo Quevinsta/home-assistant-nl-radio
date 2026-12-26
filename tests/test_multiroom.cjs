@@ -34,7 +34,7 @@ const path=require("node:path");
     await route.locator(".multi-route-choices").getByText("Woonkamer",{exact:true}).tap();
     assert.deepEqual(await page.evaluate(()=>panel._prefs.extraPlayers),["media_player.b"]);
     assert.equal(await page.evaluate(()=>calls.length),0,"destination selection never starts playback");
-    await route.locator(".multi-route-primary input").uncheck();
+    await route.locator(".multi-route-primary").getByText("Keuken",{exact:true}).tap();
     assert.equal(await page.evaluate(()=>panel._prefs.player),"media_player.b","unchecking the main speaker moves it to the remaining speaker");
     await route.locator(".multi-route-choices").getByText("Keuken",{exact:true}).tap();
     assert.deepEqual(await page.evaluate(()=>panel._prefs.extraPlayers),["media_player.a"]);
