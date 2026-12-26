@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0-beta.19
+
+- Make mouse-wheel volume adjustment optional and off by default. Keep the preference locally per browser and Home Assistant user; apply it to Radio, Spotify, Multiroom, Sonos and embedded playback controls. Normal page scrolling remains available when disabled.
+
 ## 1.2.0-beta.18
 
 - Simplify Multiroom with a single source selector, compact playback destination choices, a speaker overview with individual volume and contextual transport controls. Move independent station choice, shared playback and grouping, and visibility/order to expandable controls. Preserve separate Radio and Spotify destinations and safe grouping.
