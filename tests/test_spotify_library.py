@@ -95,3 +95,53 @@ class SpotifyLibraryTest(IsolatedAsyncioTestCase):
         with self.assertRaises(ValueError):
             await mod.playlist_track_page(client, "library://track/9", 0)
         client.music.get_item_by_uri.assert_not_awaited()
+
+    @staticmethod
+    def playlist(item_id, *, editable=True, domain="spotify"):
+        return SimpleNamespace(
+            uri=f"library://playlist/{item_id}", item_id=str(item_id),
+            provider="library", name=f"Playlist {item_id}", media_type="playlist",
+            is_editable=editable, available=True,
+            provider_mappings=[SimpleNamespace(provider_domain=domain)],
+        )
+
+    async def test_editable_playlist_list_filters_and_paginates(self):
+        rows = [self.playlist(i, editable=False) for i in range(500)]
+        rows += [self.playlist(500), self.playlist(501, domain="builtin"),
+                 self.playlist(502, editable=False)]
+        async def page(*, limit, offset, order_by):
+            return rows[offset:offset+limit]
+        client = SimpleNamespace(music=SimpleNamespace(
+            get_library_playlists=AsyncMock(side_effect=page), add_playlist_tracks=AsyncMock()))
+        self.assertEqual(await mod.editable_spotify_playlists(client),
+                         [{"uri": "library://playlist/500", "name": "Playlist 500"}])
+        self.assertEqual([x.kwargs["offset"] for x in client.music.get_library_playlists.await_args_list],
+                         [0, 500])
+        client.music.add_playlist_tracks.assert_not_awaited()
+
+    async def test_add_exact_track_to_verified_library_id(self):
+        client = SimpleNamespace(music=SimpleNamespace(
+            get_item_by_uri=AsyncMock(return_value=self.playlist(42)),
+            add_playlist_tracks=AsyncMock()))
+        uri = "spotify--abc123://track/1234567890123456789012"
+        await mod.add_spotify_playlist_track(client, "library://playlist/42", uri)
+        client.music.add_playlist_tracks.assert_awaited_once_with("42", [uri])
+
+    async def test_reject_playlist_id_mismatch_or_noneditable(self):
+        client = SimpleNamespace(music=SimpleNamespace(
+            get_item_by_uri=AsyncMock(),
+            add_playlist_tracks=AsyncMock()))
+        uri = "spotify://track/1234567890123456789012"
+        for item in [self.playlist(43), self.playlist(42, editable=False),
+                     self.playlist(42, domain="builtin")]:
+            client.music.get_item_by_uri.return_value = item
+            with self.assertRaises(ValueError):
+                await mod.add_spotify_playlist_track(client, "library://playlist/42", uri)
+        for playlist_uri, track_uri in [
+            ("spotify://playlist/1234567890123456789012", uri),
+            ("library://playlist/42", "https://example.com/track"),
+            ("library://playlist/42", "spotify://album/1234567890123456789012"),
+        ]:
+            with self.assertRaises(ValueError):
+                await mod.add_spotify_playlist_track(client, playlist_uri, track_uri)
+        client.music.add_playlist_tracks.assert_not_awaited()

@@ -1207,6 +1207,33 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   reopenedRadio.hass={...changed,states:{...changed.states,[spPlayer]:{state:"idle",attributes:{friendly_name:"Spotify speaker",supported_features:512|131072,media_title:"Stale title"}}}};
   assert.equal(reopenedRadio._musicControls.title.textContent,"Er wordt niets afgespeeld");assert.equal(reopenedRadio._musicControls.seekRow.hidden,true);assert.equal(reopenedRadio._musicControls.buttons.next.disabled,true);
   const noAction=spCalls.length;await reopenedRadio._musicTransport("next");assert.equal(spCalls.length,noAction);
+  // Playlist edits use a separate admin-only, explicit and exact request.
+  const editPanel=newPanel(),editCalls=[];
+  const editHass={...spHass,user:{id:"playlist-editor",is_admin:true},callWS:async msg=>{
+    if(msg.type==="frontend/get_user_data")return {};
+    editCalls.push(msg);
+    if(msg.type==="nl_radio/spotify_editable_playlists")return {playlists:[{uri:"library://playlist/42",name:"Mine"},{uri:"bad",name:"Invalid"}]};
+    if(msg.type==="nl_radio/spotify_playlist_add_track")return {submitted:true};
+    throw Error("Unexpected request");
+  },callService:async(...a)=>editCalls.push(a)};
+  storage.set("nl-radio-panel-v1:playlist-editor",JSON.stringify({musicMode:"search",musicPlayer:spPlayer}));
+  editPanel.hass=editHass;await editPanel._setMusicPage(true);
+  const em=editPanel._spotifyModel(),found={name:"Found",kind:"track",uri:"spotify--abc123://track/1234567890123456789012",spotify:"spotify--abc123://track/1234567890123456789012"};
+  em.mode="search";em.results=[found,{name:"Unknown provider",kind:"track",uri:"library://track/88"}];editPanel._renderSpotify();
+  assert.ok(findBy(editPanel._spotify,n=>n.getAttribute("aria-label")==="Toevoegen aan afspeellijst: Found"));
+  assert.equal(findBy(editPanel._spotify,n=>n.getAttribute("aria-label")==="Toevoegen aan afspeellijst: Unknown provider"),null);
+  await editPanel._chooseMusicPlaylist(found);
+  assert.equal(em.playlistAdd.playlists.length,1);assert.equal(editCalls.length,1);
+  await editPanel._submitMusicPlaylist(em,em.playlistAdd);assert.equal(editCalls.length,1,"explicit destination required");
+  const chooser=findBy(editPanel._spotify,n=>n.className==="music-playlist-chooser");
+  const destination=chooser.querySelector("select");destination.value="library://playlist/42";destination.onchange();
+  const request=em.playlistAdd;await editPanel._submitMusicPlaylist(em,request);
+  assert.deepEqual(JSON.parse(JSON.stringify(editCalls[1])),{type:"nl_radio/spotify_playlist_add_track",entity_id:spPlayer,playlist_uri:"library://playlist/42",track_uri:found.uri});
+  assert.equal(request.status,"musicPlaylistSubmitted");assert.equal(em.busy,false);assert.equal(em.playBusy,false);
+  await editPanel._submitMusicPlaylist(em,request);assert.equal(editCalls.length,2,"no duplicate submit");
+  editPanel.hass={...editHass,user:{id:"playlist-editor",is_admin:false}};
+  assert.equal(findBy(editPanel._spotify,n=>n.getAttribute("aria-label")==="Toevoegen aan afspeellijst: Found"),null);
+  await editPanel._chooseMusicPlaylist(found);assert.equal(editCalls.length,2,"non-admin cannot open editor");
   // Music speaker selection, queue shuffle and failure handling.
   const secondMusic="media_player.spotify_kitchen",multiMusic=newPanel(),musicMultiCalls=[];
   const musicMultiHass={...playing,user:{id:"music-multi"},entities:{...playing.entities,[secondMusic]:{platform:"music_assistant"}},services:{...playing.services,media_player:{shuffle_set:{}}},states:{...playing.states,[spPlayer]:{...playing.states[spPlayer],attributes:{...playing.states[spPlayer].attributes,supported_features:512|131072|32768|32|4|8|1|4096,shuffle:false}},[secondMusic]:{state:"playing",attributes:{friendly_name:"Kitchen",supported_features:512|32768|32|4|8|1|4096,shuffle:false,volume_level:.2}}},callService:async(...a)=>musicMultiCalls.push(JSON.parse(JSON.stringify(a)))};

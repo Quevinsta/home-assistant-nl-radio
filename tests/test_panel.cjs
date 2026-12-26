@@ -472,9 +472,12 @@ const path=require("node:path");
       spotifyCalls.length=0;
     });
     const musicPlayer=panel.locator(".music-player-card");
-    await musicPlayer.locator("summary").click();
-    assert.equal(await musicPlayer.getByRole("checkbox",{name:"Televisie"}).count(),0);
-    await musicPlayer.getByRole("checkbox",{name:"Keuken"}).check();
+    assert.equal(await musicPlayer.locator(".speaker-picker").count(),0);
+    await panel.getByRole("button",{name:"Multiroom",exact:true}).click();
+    const spotifyRoute=panel.locator('[data-source="spotify"]');
+    assert.equal(await spotifyRoute.getByRole("checkbox",{name:"Televisie"}).count(),0);
+    await spotifyRoute.getByRole("checkbox",{name:"Keuken"}).check();
+    await panel.getByRole("button",{name:"Spotify",exact:true}).click();
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem("nl-radio-panel-v1:test")).musicExtraPlayers),["media_player.kitchen"]);
     assert.equal(await page.evaluate(()=>spotifyCalls.length),0,"selection does not automatically play or group");
     await musicPlayer.getByRole("button",{name:"Shuffle",exact:true}).click();
@@ -683,6 +686,29 @@ const path=require("node:path");
     await panel.getByRole("button",{name:"Radio",exact:true}).click();
     assert.equal(await panel.locator(".wrap").isVisible(),true);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("nl-radio-panel-v1:test")).musicPage),"radio");
+    // Mobile playlist chooser: explicit destination, no playback, no horizontal overflow.
+    await page.setViewportSize({width:390,height:900});
+    await page.evaluate(()=>{
+      hass.user={...hass.user,is_admin:true};const previous=hass.callWS;
+      hass.callWS=async msg=>{
+        if(msg.type==="nl_radio/spotify_editable_playlists"){spotifyCalls.push(msg);return {playlists:[{uri:"library://playlist/7",name:"Mijn playlist"}]};}
+        if(msg.type==="nl_radio/spotify_playlist_add_track"){spotifyCalls.push(msg);return {submitted:true};}
+        return previous(msg);
+      };panel.hass={...hass};
+    });
+    await panel.getByRole("button",{name:"Spotify",exact:true}).click();
+    await panel.locator(".music-mode").getByRole("button",{name:"Zoeken",exact:true}).click();
+    await page.evaluate(()=>{const m=panel._spotifyModel();m.results=[{name:"Testnummer",kind:"track",uri:"spotify--abc://track/1234567890123456789012"}];panel._renderSpotify();spotifyCalls.length=0;});
+    await panel.getByRole("button",{name:"Toevoegen aan afspeellijst: Testnummer"}).click();
+    const picker=panel.locator(".music-playlist-chooser");
+    await picker.getByRole("combobox",{name:"Kies een Spotify-afspeellijst"}).selectOption("library://playlist/7");
+    assert.ok(await panel.evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await picker.getByRole("button",{name:"Toevoegen",exact:true}).click();
+    await picker.getByText("Toevoegverzoek verzonden.",{exact:false}).waitFor();
+    assert.deepEqual(await page.evaluate(()=>spotifyCalls),[
+      {type:"nl_radio/spotify_editable_playlists",entity_id:"media_player.room"},
+      {type:"nl_radio/spotify_playlist_add_track",entity_id:"media_player.room",playlist_uri:"library://playlist/7",track_uri:"spotify--abc://track/1234567890123456789012"}
+    ]);
     await page.evaluate(()=>{delete hass.services.music_assistant;panel.hass={...hass};});
     assert.equal(await panel.getByRole("button",{name:"Spotify",exact:true}).count(),0);
     console.log("Control Center browser test passed: native images, safe text, multi-day guide, track favorites, layout, fullscreen, ten cards, shared selection, timer controls, search, playback, volume and mobile viewport.");

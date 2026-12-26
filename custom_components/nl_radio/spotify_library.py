@@ -1,4 +1,4 @@
-"""Read-only Spotify attribution for older Home Assistant media browsers."""
+"""Spotify metadata and explicit playlist edits via Music Assistant."""
 from __future__ import annotations
 
 import asyncio
@@ -85,10 +85,77 @@ async def playlist_track_page(mass, uri: str, offset: int) -> dict:
 
 
 
+_SPOTIFY_TRACK = re.compile(
+    r"spotify(?:--[A-Za-z0-9_-]+)?://track/[A-Za-z0-9]{22}\Z"
+)
+_MAX_EDITABLE_PLAYLISTS = 10000
+
+
+def _editable_spotify_playlist(item) -> bool:
+    """Only explicitly editable Spotify library playlists are destinations."""
+    uri = getattr(item, "uri", "")
+    kind = getattr(item, "media_type", None)
+    mappings = tuple(getattr(item, "provider_mappings", None) or ())
+    return (
+        isinstance(uri, str)
+        and bool(_LIBRARY_PLAYLIST.fullmatch(uri))
+        and getattr(kind, "value", kind) == "playlist"
+        and getattr(item, "provider", None) == "library"
+        and str(getattr(item, "item_id", "")) == uri.rsplit("/", 1)[-1]
+        and getattr(item, "is_editable", False) is True
+        and getattr(item, "available", True) is not False
+        and bool(mappings)
+        and all(
+            _spotify_provider(getattr(mapping, "provider_domain", None))
+            or _spotify_provider(getattr(mapping, "provider_instance", None))
+            for mapping in mappings
+        )
+        and any(getattr(mapping, "available", True) is not False for mapping in mappings)
+    )
+
+
+async def editable_spotify_playlists(mass) -> list[dict]:
+    """List writable Spotify destinations, not merely followed playlists."""
+    if not callable(getattr(mass.music, "add_playlist_tracks", None)):
+        raise ValueError("Playlist editing unavailable")
+    results = {}
+    seen_pages = set()
+    async with asyncio.timeout(25):
+        for offset in range(0, _MAX_EDITABLE_PLAYLISTS, _PAGE_SIZE):
+            page = await mass.music.get_library_playlists(
+                limit=_PAGE_SIZE, offset=offset, order_by="sort_name"
+            )
+            if len(page) > _PAGE_SIZE:
+                raise ValueError("Playlist pagination unavailable")
+            signature = tuple(getattr(item, "uri", "") for item in page)
+            if signature in seen_pages:
+                raise ValueError("Playlist pagination repeated")
+            seen_pages.add(signature)
+            for item in page:
+                if _editable_spotify_playlist(item):
+                    results[item.uri] = {"uri": item.uri, "name": str(item.name)[:300]}
+            if len(page) < _PAGE_SIZE:
+                return list(results.values())
+    raise ValueError("Playlist listing exceeds safety limit")
+
+
+async def add_spotify_playlist_track(mass, playlist_uri: str, track_uri: str) -> None:
+    """Revalidate current playlist permissions and submit exactly one track."""
+    if not _LIBRARY_PLAYLIST.fullmatch(playlist_uri) or not _SPOTIFY_TRACK.fullmatch(track_uri):
+        raise ValueError("Invalid playlist or track identifier")
+    async with asyncio.timeout(25):
+        item = await mass.music.get_item_by_uri(playlist_uri)
+        if not _editable_spotify_playlist(item) or item.uri != playlist_uri:
+            raise ValueError("Playlist is not an editable Spotify playlist")
+        # MA's API expects the library database ID, not a Spotify playlist URI.
+        # Both older and newer MA servers may process the write asynchronously.
+        await mass.music.add_playlist_tracks(item.item_id, [track_uri])
+
+
 def async_register_spotify_library(hass) -> None:
-    """Register a small authenticated, entity-read-scoped compatibility command."""
+    """Register read-scoped metadata and administrator-only playlist edits."""
     import voluptuous as vol
-    from homeassistant.auth.permissions.const import POLICY_READ
+    from homeassistant.auth.permissions.const import POLICY_READ, POLICY_CONTROL
     from homeassistant.components import websocket_api
     from homeassistant.helpers import config_validation as cv, entity_registry as er
 
@@ -145,5 +212,51 @@ def async_register_spotify_library(hass) -> None:
             return
         connection.send_result(msg["id"], page)
 
+    def playlist_editor_client(hass, connection, msg):
+        # The HA MA integration may use a shared service account. Do not let
+        # ordinary player control rights grant writes to that account's library.
+        if not connection.user.is_admin or not connection.user.permissions.check_entity(
+            msg["entity_id"], POLICY_CONTROL
+        ):
+            connection.send_error(msg["id"], "unauthorized", "Playlist editing requires administrator access")
+            return None
+        return player_client(hass, connection, msg)
+
+    @websocket_api.websocket_command({
+        vol.Required("type"): "nl_radio/spotify_editable_playlists",
+        vol.Required("entity_id"): cv.entity_id,
+    })
+    @websocket_api.async_response
+    async def get_editable_playlists(hass, connection, msg):
+        mass = playlist_editor_client(hass, connection, msg)
+        if mass is None:
+            return
+        try:
+            rows = await editable_spotify_playlists(mass)
+        except Exception:
+            connection.send_error(msg["id"], "unknown_error", "Editable Spotify playlists unavailable")
+            return
+        connection.send_result(msg["id"], {"playlists": rows})
+
+    @websocket_api.websocket_command({
+        vol.Required("type"): "nl_radio/spotify_playlist_add_track",
+        vol.Required("entity_id"): cv.entity_id,
+        vol.Required("playlist_uri"): vol.All(str, vol.Length(max=150)),
+        vol.Required("track_uri"): vol.All(str, vol.Length(max=150)),
+    })
+    @websocket_api.async_response
+    async def add_playlist_track(hass, connection, msg):
+        mass = playlist_editor_client(hass, connection, msg)
+        if mass is None:
+            return
+        try:
+            await add_spotify_playlist_track(mass, msg["playlist_uri"], msg["track_uri"])
+        except Exception:
+            connection.send_error(msg["id"], "unknown_error", "Playlist edit could not be confirmed")
+            return
+        connection.send_result(msg["id"], {"submitted": True})
+
+    websocket_api.async_register_command(hass, get_editable_playlists)
+    websocket_api.async_register_command(hass, add_playlist_track)
     websocket_api.async_register_command(hass, get_spotify_playlist_ids)
     websocket_api.async_register_command(hass, get_spotify_playlist_tracks)

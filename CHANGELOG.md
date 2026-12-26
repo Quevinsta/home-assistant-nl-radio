@@ -2,6 +2,8 @@
 
 ## 1.2.0-beta.17
 
+- Add confirmed Spotify search tracks to editable Spotify library playlists via Music Assistant. Require an explicit destination and administrator permissions; report submission rather than assuming asynchronous provider writes have completed.
+
 - Place Multiroom between Radio and Spotify in the Control Center navigation, including on mobile.
 - Centralize Radio and Spotify playback destinations in Multiroom, retaining independent selections, radio auto-grouping and direct per-speaker controls. Replace inline additional-player and volume menus with compact links; preserve opt-in multi-player dashboard cards.
 
