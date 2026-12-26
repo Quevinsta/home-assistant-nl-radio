@@ -20,7 +20,14 @@ async def async_get_config_entry_diagnostics(hass, config_entry):
                          "artwork": bool(current and current.artwork),
                          **coordinator.artwork.status(s, current),
                          "programme_rows": len(rows.get(s.id, ()))})
-    return {"metadata_update_success": coordinator.last_update_success,
+    return {"music_assistant": {
+                "loaded_entries": sum(entry.state.value == "loaded" for entry in hass.config_entries.async_entries("music_assistant")),
+                "search": hass.services.has_service("music_assistant", "search"),
+                "play_media": hass.services.has_service("music_assistant", "play_media"),
+                "get_queue": hass.services.has_service("music_assistant", "get_queue"),
+                "transfer_queue": hass.services.has_service("music_assistant", "transfer_queue"),
+            },
+            "metadata_update_success": coordinator.last_update_success,
             "refresh_interval_seconds": int(coordinator.update_interval.total_seconds()),
             "artwork_cache_entries": len(coordinator.artwork.persistent.snapshot()),
             "artwork_image_cache_bytes": coordinator.image_memory.bytes,

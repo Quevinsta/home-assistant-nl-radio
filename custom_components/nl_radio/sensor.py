@@ -9,6 +9,7 @@ from .const import BRAND_NAMES, station_order, visible_media_players
 from .station_logos import station_logo
 from .station_colors import station_color
 from .programmes import SOURCES, current_and_next
+from .playback_overview import playback_overview
 from datetime import datetime, time, timedelta, timezone
 
 KEYS = ("now_playing", "artist", "title", "album_art", "started_at", "duration", "stream_url")
@@ -18,7 +19,7 @@ async def async_setup_entry(hass, entry: NLRadioEntry, async_add_entities: AddEn
                        for station in entry.runtime_data.client.stations for key in (("stream_url",) if station.provider == "stream_only" else KEYS))
     async_add_entities(NLRadioHistorySensor(entry.runtime_data, station)
                        for station in entry.runtime_data.client.stations if station.provider != "stream_only")
-    async_add_entities([NLRadioListeningSensor(entry)])
+    async_add_entities([NLRadioListeningSensor(entry), *(NLRadioPlaybackOverviewSensor(entry, key) for key in ("count", "source", "playlist"))])
     if entry.runtime_data.programmes:
         async_add_entities(NLRadioProgrammeSensor(entry.runtime_data.programmes, station, key)
                            for station in entry.runtime_data.programmes.client.stations
@@ -212,3 +213,25 @@ class NLRadioListeningSensor(SensorEntity):
                 "active_players": self.tracker.meter.active_radio(self.coordinator.data or {},
                     datetime.now(timezone.utc), self.coordinator.last_update_success),
                 "sleep_timers": {p: t[0].isoformat() for p, t in self.tracker.timers.items()}}
+
+
+class NLRadioPlaybackOverviewSensor(SensorEntity):
+    """Optional, conservative overview of the configured media players."""
+    _attr_has_entity_name = True
+    _attr_should_poll = True
+
+    def __init__(self, entry, key):
+        self._entry = entry
+        self._key = key
+        self._attr_unique_id = f"{entry.entry_id}_playback_{key}"
+        self._attr_translation_key = f"playback_{key}"
+        self._attr_icon = {"count": "mdi:speaker-multiple", "source": "mdi:music", "playlist": "mdi:playlist-music"}[key]
+        self._attr_native_value = None
+
+    async def async_update(self):
+        coordinator = self._entry.runtime_data
+        radio = coordinator.listening.meter.active_radio(coordinator.data or {},
+            datetime.now(timezone.utc), coordinator.last_update_success)
+        snapshot = playback_overview(self.hass.states.async_all("media_player"),
+                                    visible_media_players(self._entry.options), radio)
+        self._attr_native_value = snapshot[self._key]

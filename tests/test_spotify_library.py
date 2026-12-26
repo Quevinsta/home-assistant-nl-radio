@@ -145,3 +145,35 @@ class SpotifyLibraryTest(IsolatedAsyncioTestCase):
             with self.assertRaises(ValueError):
                 await mod.add_spotify_playlist_track(client, playlist_uri, track_uri)
         client.music.add_playlist_tracks.assert_not_awaited()
+
+    async def test_queue_read_and_edit_checks_identity(self):
+        item = SimpleNamespace(queue_item_id="song2", name="Upcoming")
+        queue = SimpleNamespace(queue_id="speaker", current_index=0, items=5,
+                                current_item=None, next_item=item)
+        api = SimpleNamespace(get_active_queue=AsyncMock(return_value=queue),
+                              get_queue_items=AsyncMock(return_value=[item]),
+                              move_item=AsyncMock(), delete_item=AsyncMock())
+        mass = SimpleNamespace(player_queues=api)
+        result = await mod.own_queue_snapshot(mass, "speaker", 2)
+        self.assertEqual(result["items"], [{"id": "song2", "name": "Upcoming", "index": 2}])
+        self.assertTrue(result["editable"])
+        await mod.edit_own_queue(mass, "speaker", "song2", 2, "up")
+        api.move_item.assert_awaited_once_with("speaker", "song2", -1)
+        await mod.edit_own_queue(mass, "speaker", "song2", 2, "remove")
+        api.delete_item.assert_awaited_once_with("speaker", "song2")
+        with self.assertRaises(ValueError):
+            await mod.edit_own_queue(mass, "speaker", "stale", 2, "remove")
+        with self.assertRaises(ValueError):
+            await mod.edit_own_queue(mass, "speaker", "song2", 0, "remove")
+        with self.assertRaises(ValueError):
+            await mod.own_queue_snapshot(mass, "follower")
+        self.assertEqual(api.delete_item.await_count, 1)
+
+    async def test_create_playlist_disallows_fallback(self):
+        item = self.playlist(10)
+        api = SimpleNamespace(create_playlist=AsyncMock(return_value=item))
+        self.assertEqual(await mod.create_spotify_playlist(SimpleNamespace(music=api), " Mix "), {"name": item.name})
+        api.create_playlist.assert_awaited_once_with("Mix", provider_instance_or_domain="spotify", strict_provider_instance=True)
+        api.create_playlist.return_value = self.playlist(11, domain="builtin")
+        with self.assertRaises(ValueError):
+            await mod.create_spotify_playlist(SimpleNamespace(music=api), "Mix")

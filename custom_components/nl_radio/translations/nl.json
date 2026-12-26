@@ -231,6 +231,15 @@
       },
       "listening": {
         "name": "NL Radio luistertijd"
+      },
+      "playback_count": {
+        "name": "Actieve mediaspelers"
+      },
+      "playback_source": {
+        "name": "Actieve afspeelbron"
+      },
+      "playback_playlist": {
+        "name": "Bevestigde Spotify-afspeellijst"
       }
     },
     "binary_sensor": {
@@ -280,6 +289,30 @@
       "fields": {
         "media_player": {
           "name": "Mediaspeler"
+        }
+      }
+    },
+    "play_station_group": {
+      "name": "Radio afspelen op speakergroep",
+      "description": "Bedien de expliciet gekozen mediaspelers; wijzig geen bestaande groepen.",
+      "fields": {
+        "media_players": {
+          "name": "Mediaspelers",
+          "description": "Selecteer de volledige groep."
+        },
+        "station": {
+          "name": "Radiozender",
+          "description": "Zendersleutel"
+        }
+      }
+    },
+    "stop_group": {
+      "name": "Speakergroep stoppen",
+      "description": "Bedien de expliciet gekozen mediaspelers; wijzig geen bestaande groepen.",
+      "fields": {
+        "media_players": {
+          "name": "Mediaspelers",
+          "description": "Selecteer de volledige groep."
         }
       }
     }

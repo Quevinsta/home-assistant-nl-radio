@@ -152,6 +152,61 @@ async def add_spotify_playlist_track(mass, playlist_uri: str, track_uri: str) ->
         await mass.music.add_playlist_tracks(item.item_id, [track_uri])
 
 
+async def own_queue_snapshot(mass, player_id: str, offset: int = 0):
+    """Expose the player's own queue; never resolve another player's group queue."""
+    async with asyncio.timeout(15):
+        queue = await mass.player_queues.get_active_queue(player_id)
+        if queue is None or queue.queue_id != player_id:
+            raise ValueError("Own queue unavailable; select the group leader")
+        items = await mass.player_queues.get_queue_items(queue.queue_id, limit=100, offset=offset)
+    current = getattr(queue, "current_index", None)
+    def row(item):
+        if item is None:
+            return None
+        return {"id": str(item.queue_item_id), "name": str(item.name)[:500]}
+    return {"current": row(getattr(queue, "current_item", None)), "next": row(getattr(queue, "next_item", None)),
+            "items": [dict(row(item), index=offset+i) for i, item in enumerate(items)],
+            "current_index": current, "total": queue.items,
+            "editable": callable(getattr(mass.player_queues, "move_item", None))
+                        and callable(getattr(mass.player_queues, "delete_item", None))}
+
+
+async def edit_own_queue(mass, player_id: str, item_id: str, index: int, action: str):
+    """Recheck the item identity and position before editing an upcoming item."""
+    async with asyncio.timeout(15):
+        queue = await mass.player_queues.get_active_queue(player_id)
+        if queue is None or queue.queue_id != player_id or queue.current_index is None:
+            raise ValueError("Queue unavailable")
+        if not queue.current_index < index < queue.items:
+            raise ValueError("Only upcoming items can be edited")
+        if action == "up" and index <= queue.current_index + 1:
+            raise ValueError("Cannot move before current track")
+        if action == "down" and index >= queue.items - 1:
+            raise ValueError("Last item")
+        items = await mass.player_queues.get_queue_items(player_id, limit=1, offset=index)
+        if len(items) != 1 or items[0].queue_item_id != item_id:
+            raise ValueError("Queue changed; reload")
+        if action == "remove":
+            await mass.player_queues.delete_item(player_id, item_id)
+        elif action in {"up", "down", "next"}:
+            await mass.player_queues.move_item(player_id, item_id, {"up": -1, "down": 1, "next": 0}[action])
+        else:
+            raise ValueError("Unsupported action")
+
+
+async def create_spotify_playlist(mass, name: str):
+    """Require strict Spotify provider selection; no fallback to another account/provider."""
+    name = name.strip()
+    if not name or len(name) > 100:
+        raise ValueError("Invalid name")
+    async with asyncio.timeout(25):
+        item = await mass.music.create_playlist(name, provider_instance_or_domain="spotify",
+                                                strict_provider_instance=True)
+    if not _is_spotify(item):
+        raise ValueError("Spotify playlist not confirmed")
+    return {"name": str(item.name)[:100]}
+
+
 def async_register_spotify_library(hass) -> None:
     """Register read-scoped metadata and administrator-only playlist edits."""
     import voluptuous as vol
@@ -256,6 +311,65 @@ def async_register_spotify_library(hass) -> None:
             return
         connection.send_result(msg["id"], {"submitted": True})
 
+    @websocket_api.websocket_command({
+        vol.Required("type"): "nl_radio/spotify_queue",
+        vol.Required("entity_id"): cv.entity_id,
+        vol.Optional("offset", default=0): vol.All(int, vol.Range(min=0, max=10000)),
+    })
+    @websocket_api.async_response
+    async def get_queue(hass, connection, msg):
+        # The underlying client uses a potentially shared MA account.
+        mass = playlist_editor_client(hass, connection, msg)
+        if mass is None:
+            return
+        entity = er.async_get(hass).async_get(msg["entity_id"])
+        try:
+            result = await own_queue_snapshot(mass, entity.unique_id, msg["offset"])
+        except Exception:
+            connection.send_error(msg["id"], "unknown_error", "Queue unavailable; select its leader")
+            return
+        connection.send_result(msg["id"], result)
+
+    @websocket_api.websocket_command({
+        vol.Required("type"): "nl_radio/spotify_queue_edit",
+        vol.Required("entity_id"): cv.entity_id,
+        vol.Required("item_id"): vol.All(str, vol.Length(min=1, max=200)),
+        vol.Required("index"): vol.All(int, vol.Range(min=0, max=10000)),
+        vol.Required("action"): vol.In(["up", "down", "next", "remove"]),
+    })
+    @websocket_api.async_response
+    async def edit_queue(hass, connection, msg):
+        mass = playlist_editor_client(hass, connection, msg)
+        if mass is None:
+            return
+        entity = er.async_get(hass).async_get(msg["entity_id"])
+        try:
+            await edit_own_queue(mass, entity.unique_id, msg["item_id"], msg["index"], msg["action"])
+        except Exception:
+            connection.send_error(msg["id"], "unknown_error", "Queue edit failed or queue changed")
+            return
+        connection.send_result(msg["id"], {"submitted": True})
+
+    @websocket_api.websocket_command({
+        vol.Required("type"): "nl_radio/spotify_playlist_create",
+        vol.Required("entity_id"): cv.entity_id,
+        vol.Required("name"): vol.All(str, vol.Length(min=1, max=100)),
+    })
+    @websocket_api.async_response
+    async def create_playlist(hass, connection, msg):
+        mass = playlist_editor_client(hass, connection, msg)
+        if mass is None:
+            return
+        try:
+            result = await create_spotify_playlist(mass, msg["name"])
+        except Exception:
+            connection.send_error(msg["id"], "unknown_error", "Spotify playlist creation not confirmed")
+            return
+        connection.send_result(msg["id"], result)
+
+    websocket_api.async_register_command(hass, get_queue)
+    websocket_api.async_register_command(hass, edit_queue)
+    websocket_api.async_register_command(hass, create_playlist)
     websocket_api.async_register_command(hass, get_editable_playlists)
     websocket_api.async_register_command(hass, add_playlist_track)
     websocket_api.async_register_command(hass, get_spotify_playlist_ids)

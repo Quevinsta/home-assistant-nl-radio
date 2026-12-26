@@ -1,0 +1,29 @@
+blueprint:
+  name: NL Radio - Multiroom radio alarm
+  description: Start a configured radio station on an explicit speaker selection at a chosen time. Existing groups are not modified; select all members.
+  domain: automation
+  input:
+    start_time:
+      name: Start time
+      selector:
+        time:
+    station:
+      name: NL Radio station key
+      selector:
+        text:
+    speakers:
+      name: Speakers
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+          multiple: true
+triggers:
+  - trigger: time
+    at: !input start_time
+actions:
+  - action: nl_radio.play_station_group
+    data:
+      station: !input station
+      media_players: !input speakers
+mode: single

@@ -231,6 +231,15 @@
       },
       "listening": {
         "name": "NL Radio listening time"
+      },
+      "playback_count": {
+        "name": "Active media players"
+      },
+      "playback_source": {
+        "name": "Active playback source"
+      },
+      "playback_playlist": {
+        "name": "Confirmed Spotify playlist"
       }
     },
     "binary_sensor": {
@@ -280,6 +289,30 @@
       "fields": {
         "media_player": {
           "name": "Media player"
+        }
+      }
+    },
+    "play_station_group": {
+      "name": "Play station on speaker group",
+      "description": "Control explicitly selected media players without changing existing groups.",
+      "fields": {
+        "media_players": {
+          "name": "Media players",
+          "description": "Select all members of existing groups."
+        },
+        "station": {
+          "name": "Station",
+          "description": "Station key"
+        }
+      }
+    },
+    "stop_group": {
+      "name": "Stop speaker group",
+      "description": "Control explicitly selected media players without changing existing groups.",
+      "fields": {
+        "media_players": {
+          "name": "Media players",
+          "description": "Select all members of existing groups."
         }
       }
     }

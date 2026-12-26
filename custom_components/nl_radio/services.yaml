@@ -228,3 +228,26 @@ cancel_sleep_timer:
         entity:
           filter:
           - domain: media_player
+
+play_station_group:
+  fields:
+    station:
+      required: true
+      selector:
+        text:
+    media_players:
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+          multiple: true
+stop_group:
+  fields:
+    media_players:
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+          multiple: true

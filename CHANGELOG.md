@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0-beta.20
+
+- Personalize main navigation, initial page, optional playback bar, keyboard shortcuts and compact Multiroom cards. Keep mouse-wheel volume opt-in.
+- Extend Spotify with playlist filtering, pinning, creating playlists where supported, observed recent tracks, queue browsing/editing, enqueue and repeat controls, optional album-art accents and compact player. Queue writes require appropriate Music Assistant support and administrator access.
+- Save speaker selections, stop visible speakers, display current source/artwork and transfer Music Assistant queues where supported.
+- Add conservative playback overview sensors, group playback/stop actions, an alarm blueprint and diagnostics capabilities.
+- Playlist deletion/reordering on the Spotify account and real added-at dates are not assumed when the provider does not expose them.
+
 ## 1.2.0-beta.19
 
 - Make mouse-wheel volume adjustment optional and off by default. Keep the preference locally per browser and Home Assistant user; apply it to Radio, Spotify, Multiroom, Sonos and embedded playback controls. Normal page scrolling remains available when disabled.
