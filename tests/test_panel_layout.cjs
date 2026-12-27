@@ -68,6 +68,20 @@ assert.equal(reopenedStepper._prefs.volumeButtons,true);
 stepPanel._prefs.volumeButtons=false;stepPanel._save(["volumeButtons"]);
 stepPanel._syncVolumeButtons(stepSlider);
 assert.equal(stepRow.hidden,true);assert.equal(stepSlider.hidden,false);
+// Only volume changes should bypass the full render; real metadata and other
+// player changes must still use the standard update path.
+const volumeState={...hass,user:{id:"volume-only"},states:{...hass.states,"media_player.volume":{state:"idle",attributes:{friendly_name:"Speaker",supported_features:4,volume_level:.4}}}};
+storage.set("nl-radio-panel-v1:volume-only",JSON.stringify({player:"media_player.volume",volumeButtons:true}));
+const volumePanel=new(registered.get("nl-radio-panel-v122"))();volumePanel.hass=volumeState;
+let fullRenders=0;const originalRender=volumePanel._render.bind(volumePanel);
+volumePanel._render=()=>{fullRenders++;originalRender();};
+const withLevel={...volumeState,states:{...volumeState.states,"media_player.volume":{...volumeState.states["media_player.volume"],attributes:{...volumeState.states["media_player.volume"].attributes,volume_level:.41}}}};
+volumePanel.hass=withLevel;
+assert.equal(fullRenders,0,"volume-only state changes do not run the full renderer");
+assert.equal(Number(volumePanel._volume.value),41);
+assert.equal(volumePanel._volumeValue.textContent,"41%");
+volumePanel.hass={...withLevel,states:{...withLevel.states,"media_player.volume":{...withLevel.states["media_player.volume"],state:"playing"}}};
+assert.equal(fullRenders,1,"playback state changes still render");
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
 const panel=new(registered.get("nl-radio-panel-v120"))();

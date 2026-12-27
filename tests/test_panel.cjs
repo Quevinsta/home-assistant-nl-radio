@@ -137,8 +137,19 @@ const path=require("node:path");
     assert.equal(await panel.locator("#nlradio-volume").isVisible(),false);
     const radioUp=panel.locator(".volrow .volume-stepper").getByRole("button",{name:"Volume verhogen",exact:true});
     const radioDown=panel.locator(".volrow .volume-stepper").getByRole("button",{name:"Volume verlagen",exact:true});
+    await page.evaluate(()=>{
+      window.oldHero=panel._hero.firstChild;window.oldTab=panel._tabButtons.schedule;window.oldQuick=panel._quick.firstChild;
+      window.originalCall=hass.callService;
+      hass.callService=async(...args)=>{calls.push(args);if(args[1]==="volume_set")await new Promise(resolve=>window.releaseVolume=resolve);};
+    });
     await radioUp.click();
     assert.deepEqual((await page.evaluate(()=>calls)).at(-1),["media_player","volume_set",{volume_level:.41,entity_id:"media_player.room"}]);
+    assert.equal(await page.evaluate(()=>panel._busy),false,"a volume step must not make all playback controls busy");
+    assert.equal(await panel.getByRole("button",{name:"Afspelen",exact:true}).isEnabled(),true);
+    assert.equal(await page.evaluate(()=>panel._hero.firstChild===oldHero&&panel._tabButtons.schedule===oldTab&&panel._quick.firstChild===oldQuick),true);
+    await page.evaluate(()=>{window.releaseVolume();hass.callService=originalCall;});
+    await radioUp.waitFor({state:"visible"});
+
     await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=.41;panel.hass=hass;});
     await radioDown.click();
     assert.deepEqual((await page.evaluate(()=>calls)).at(-1),["media_player","volume_set",{volume_level:.4,entity_id:"media_player.room"}]);
@@ -146,7 +157,7 @@ const path=require("node:path");
     assert.equal(await radioDown.isDisabled(),true);
     await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=1;panel.hass=hass;});
     assert.equal(await radioUp.isDisabled(),true);
-    await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=.4;panel.remove();window.panel=document.createElement("nl-radio-panel-v121");panel.panel={config:{version:"1.2.1"}};panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=.4;panel.remove();window.panel=document.createElement("nl-radio-panel-v122");panel.panel={config:{version:"1.2.2"}};panel.hass=hass;document.body.append(panel);});
     // Use the stable backwards-compatible tag for the rest of the established suite.
     await page.evaluate(()=>{if(!panel._prefs.volumeButtons)throw Error("volume preference not restored");panel.remove();window.panel=document.createElement("nl-radio-panel-v120");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
     assert.equal(await panel.locator("#nlradio-volume").isVisible(),false);

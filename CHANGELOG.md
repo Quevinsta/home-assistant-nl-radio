@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.2
+
+- Fix Control Center flicker when pressing the plus/minus volume buttons. Volume-only service calls and state updates refresh volume controls without toggling global playback busy state or rebuilding unrelated cards. Retain the slider and per-user preference.
+
 ## 1.2.1
 
 - Add optional large plus/minus volume buttons in Radio, Spotify, Multiroom, Sonos and embedded playback widgets, with one percentage point per press and bounds at 0–100%. The slider remains the default; the preference is saved locally per user and browser.
