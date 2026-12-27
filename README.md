@@ -12,11 +12,11 @@
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[Nieuw in v1.2.0](#nieuw-in-v120) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
+[Nieuw in v1.2.1](#nieuw-in-v121) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
 
 </div>
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.2.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.0). Niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.2.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.1). Niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 > [!IMPORTANT]
 > **Music Assistant is vereist voor de volledige functionaliteit van NL Radio, waaronder Spotify.** Installeer de Music Assistant-server én de bijbehorende [Home Assistant-integratie](https://www.home-assistant.io/integrations/music_assistant/). Zonder Music Assistant blijven radio-entiteiten en ondersteunde directe radiostreams beschikbaar, maar Spotify en Music Assistant-specifieke bediening niet.
@@ -74,6 +74,10 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
+## Nieuw in v1.2.1
+
+- **Volumeregeling:** kies onder **Instellingen → Vormgeving → Bediening** voor volumeregeling met + en −. De slider blijft standaard actief. De grote knoppen wijzigen het volume per procentpunt (0–100%) in Radio, Spotify, Multiroom, Sonos en de losse afspeelbedieningskaart. De voorkeur wordt lokaal per gebruiker en browser bewaard.
+
 ## Nieuw in v1.2.0
 
 - **Spotify:** eigen pagina met afspeler, zoeken, bibliotheek, playlists, albums, artiesten en nummers. Open playlists, sorteer tracks, speel in de gekozen volgorde of met shuffle, beheer de wachtrij en voeg nummers toe aan ondersteunde afspeellijsten.
@@ -83,7 +87,7 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - **Automatiseringen:** extra afspeeloverzichtsensoren, groepsacties en Multiroom-radiowekker.
 - Alle bestaande radio-entiteiten, dashboardkaarten en verbeteringen uit v1.1.6 blijven beschikbaar.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.0) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.1) · [Volledig wijzigingsoverzicht](CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 

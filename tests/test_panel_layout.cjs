@@ -42,6 +42,32 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
   "sensor.now":{state:"Current",attributes:{...station,nl_radio_kind:"now_playing",title:"A track",artist:"Artist",artwork_source:"deezer",artwork_status:"available"}},
   "sensor.listening":{state:"4000",attributes:{nl_radio_kind:"listening",stations:{joe:{seconds:3600,sessions:2},other:{seconds:400,sessions:1},bad:{seconds:-10,sessions:4}}}},
 }};
+// Verify volume steppers without a browser: exact service values, limits and settings.
+const stepPanel=new(registered.get("nl-radio-panel-v121"))();
+stepPanel.hass=hass;
+let steps=[];
+const stepSlider=new Node("input");stepSlider.value="20";stepSlider.disabled=false;
+const stepRow=stepPanel._buildVolumeButtons(stepSlider,v=>steps.push(v));
+stepPanel._syncVolumeButtons(stepSlider);
+assert.equal(stepRow.hidden,true);
+assert.equal(stepSlider.hidden,false);
+stepPanel._prefs.volumeButtons=true;stepPanel._save(["volumeButtons"]);
+stepPanel._syncVolumeButtons(stepSlider);
+assert.equal(stepSlider.hidden,true);
+assert.equal(stepRow.hidden,false);
+stepSlider._stepper.up.click();stepSlider._stepper.down.click();
+assert.deepEqual(steps,[21,20]);
+stepSlider.value="100";stepPanel._syncVolumeButtons(stepSlider);
+assert.equal(stepSlider._stepper.up.disabled,true);
+stepSlider._stepper.up.click();assert.deepEqual(steps,[21,20]);
+stepSlider.value="0";stepPanel._syncVolumeButtons(stepSlider);
+assert.equal(stepSlider._stepper.down.disabled,true);
+stepSlider._stepper.down.click();assert.deepEqual(steps,[21,20]);
+const reopenedStepper=new(registered.get("nl-radio-panel-v121"))();reopenedStepper.hass=hass;
+assert.equal(reopenedStepper._prefs.volumeButtons,true);
+stepPanel._prefs.volumeButtons=false;stepPanel._save(["volumeButtons"]);
+stepPanel._syncVolumeButtons(stepSlider);
+assert.equal(stepRow.hidden,true);assert.equal(stepSlider.hidden,false);
 const key="nl-radio-panel-v1:fixture";
 storage.set(key,JSON.stringify({favorites:["joe"],tracks:[{title:"Favorite",artist:"Artist"}],station:"joe",player:"media_player.room",order:keys,hidden:[],wide:["hero","controls","statistics","diagnostics"]}));
 const panel=new(registered.get("nl-radio-panel-v120"))();

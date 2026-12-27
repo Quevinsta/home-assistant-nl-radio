@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+- Add optional large plus/minus volume buttons in Radio, Spotify, Multiroom, Sonos and embedded playback widgets, with one percentage point per press and bounds at 0–100%. The slider remains the default; the preference is saved locally per user and browser.
+
 ## 1.2.0
 
 - Stable release introducing Spotify via Music Assistant, a dedicated Multiroom page, centralized playback destinations, playlist and queue controls, and customizable navigation, appearance and playback bar.
