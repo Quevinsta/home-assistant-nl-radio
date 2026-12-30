@@ -6,6 +6,7 @@ from urllib.parse import urlsplit, urljoin
 import aiohttp
 
 from .npo import ART_HOSTS
+from .local_metadata import station_art
 from .artwork import DEEZER_COVER_HOSTS, deezer_cover
 
 MAX_IMAGE_BYTES = 2 * 1024 * 1024
@@ -37,6 +38,8 @@ def valid_ico(data):
 def safe_image_url(url):
     if not isinstance(url, str) or not url or len(url) > 2048 or any(ord(c) < 33 for c in url) or "\\" in url:
         return None
+    if station_art(url):
+        return url
     try:
         p = urlsplit(url)
         if p.hostname in DEEZER_COVER_HOSTS:

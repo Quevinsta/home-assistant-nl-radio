@@ -203,6 +203,7 @@ class RadioClient:
         from .npo import NPOProvider
         from .commercial import TalpaProvider, QmusicProvider
         from .regional import RegionalProvider
+        from .local_metadata import LocalMetadataProvider
         shared = asyncio.Semaphore(12)
         self.shared = shared
         self.failures = {}
@@ -212,6 +213,7 @@ class RadioClient:
         self.providers: dict[str, Provider] = {
             "mediahuis": MediahuisProvider(session, shared), "npo": NPOProvider(session, shared),
             "talpa": triton, "triton": triton, "qmusic": dpg, "joe": dpg, "stream_only": StreamOnlyProvider(), "regional_icy": RegionalProvider(session, shared),
+            "local_html": LocalMetadataProvider(session, shared),
         }
 
     async def fetch(self) -> dict[str, Track]:

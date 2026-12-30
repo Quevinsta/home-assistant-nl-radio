@@ -139,7 +139,7 @@ class TestImage(unittest.IsolatedAsyncioTestCase):
 
     async def test_regional_streams_have_no_fake_metadata(self):
         regional=tuple(s for s in STATIONS if s.provider=="stream_only")
-        self.assertEqual(len(regional),13)
+        self.assertEqual(len(regional),10)
         rows=await api.RadioClient(None,regional).fetch()
         self.assertEqual(set(rows),{s.id for s in regional})
         self.assertTrue(all(not r.is_current(NOW) for r in rows.values()))

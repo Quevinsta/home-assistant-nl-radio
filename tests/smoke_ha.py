@@ -38,6 +38,7 @@ async def main():
             from custom_components.nl_radio.api import Track, MediahuisProvider, MetadataError
             from custom_components.nl_radio.npo import NPOProvider
             from custom_components.nl_radio.regional import RegionalProvider
+            from custom_components.nl_radio.local_metadata import LocalMetadataProvider
             from custom_components.nl_radio.commercial import TalpaProvider, QmusicProvider
             from custom_components.nl_radio import config_flow
             from custom_components import nl_radio
@@ -105,7 +106,7 @@ async def main():
                 assert schema(form_data(expected))
                 return {"all_stations": by_name["all_stations"]["default"]}
 
-            with patch.object(MediahuisProvider, "fetch", fake_fetch), patch.object(NPOProvider, "fetch", fake_fetch), patch.object(TalpaProvider, "fetch", fake_fetch), patch.object(QmusicProvider, "fetch", fake_fetch), patch.object(RegionalProvider, "fetch", fake_fetch):
+            with patch.object(MediahuisProvider, "fetch", fake_fetch), patch.object(NPOProvider, "fetch", fake_fetch), patch.object(TalpaProvider, "fetch", fake_fetch), patch.object(QmusicProvider, "fetch", fake_fetch), patch.object(RegionalProvider, "fetch", fake_fetch), patch.object(LocalMetadataProvider, "fetch", fake_fetch):
                 failed.update(s.brand for s in STATIONS)
                 flow = await hass.config_entries.flow.async_init("nl_radio", context={"source": "user"})
                 assert flow["type"] == FlowResultType.FORM

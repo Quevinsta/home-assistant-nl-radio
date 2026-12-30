@@ -77,7 +77,7 @@ class TestNPOHttp(unittest.IsolatedAsyncioTestCase):
     async def test_http_and_isolation(self):
         self.bad={"radio1"}
         data=await api.RadioClient(self.session,self.stations).fetch()
-        self.assertEqual(len(data),6); self.assertNotIn("npo_radio1",data)
+        self.assertEqual(len(data),len(NPO)-1); self.assertNotIn("npo_radio1",data)
         self.assertEqual(set(self.calls),{s.key for s in NPO})
         self.bad.clear(); self.calls.clear()
         selected=self.stations[:2]

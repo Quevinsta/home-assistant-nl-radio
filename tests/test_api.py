@@ -76,11 +76,12 @@ class TestMetadata(unittest.TestCase):
         self.assertEqual(len({s.stream_url for s in STATIONS}), 100)
         self.assertEqual(len({s.id for s in STATIONS}), 100)
         self.assertEqual({s.brand for s in STATIONS}, {"veronica", "100nl", "slam", "npo", "538", "radio10", "sky", "qmusic", "sublime", "joe", "kink", "bnr", "noordzee", "regional"})
-    def test_new_stream_only_stations(self):
+    def test_new_station_metadata_support(self):
         ids = ["regional_drechtstad", "regional_1achterhoek", "regional_tukker",
                "regional_radionl", "npo_sterrennl"]
         for station in selected_stations(ids):
-            self.assertEqual(station.provider, "stream_only")
+            self.assertEqual(station.provider, {"regional_drechtstad":"stream_only","regional_1achterhoek":"stream_only",
+                "regional_tukker":"local_html","regional_radionl":"local_html","npo_sterrennl":"npo"}[station.id])
             self.assertTrue(station.stream_url.startswith("https://"))
         self.assertEqual(selected_stations(["npo_sterrennl"])[0].brand, "npo")
     def test_select_subset(self):

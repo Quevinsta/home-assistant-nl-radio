@@ -16,6 +16,7 @@ from .api import MetadataError, clean_text, parse_time
 from .talpa_presenters import presenters as talpa_presenters
 from .regional_programmes import regiogroei_rows
 from .programme_html import GuideParser, WEEKDAYS, WEEKDAY_SHORT, BNR_HEADING
+from .local_html import guide_rows
 
 NL = ZoneInfo("Europe/Amsterdam")
 REFRESH = timedelta(minutes=5)
@@ -51,6 +52,10 @@ SOURCES = {
     "regional_noord": ("regiogroei", "https://www.rtvnoord.nl/radio", "radio-noord"),
     "regional_rijnmond": ("regiogroei", "https://www.rijnmond.nl/radio", "radio-rijnmond"),
     "regional_west": ("regiogroei", "https://www.omroepwest.nl/radio", "radio-west"),
+    "regional_drechtstad": ("drechtstad", "https://www.rtvdordrecht.nl/radio", ""),
+    "regional_1achterhoek": ("achterhoek", "https://1achterhoek.nl/radio/", ""),
+    "regional_radionl": ("radionl", "https://radionl.fm/programmering", ""),
+    "npo_sterrennl": ("sterrennl", "https://www.nporadio5.nl/sterrennl/programmering", ""),
     "regional_oost": ("regiogroei", "https://www.oost.nl/radio", "radio-oost"),
 }
 
@@ -170,6 +175,12 @@ def parse_schedule(kind, body, now, channel="", response_date=None, station_name
             names = clean_text(row.get("presenters"))
             if len(parts) == 2:
                 result.append(_programme(row.get("name"), (names,) if names else (), *_interval(day, *parts)))
+    elif kind in ("drechtstad", "achterhoek", "radionl", "sterrennl"):
+        if kind == "radionl" and (not response_date or response_date.astimezone(NL).date() != day
+                                  or abs(now-response_date) > timedelta(minutes=15)):
+            raise MetadataError("RADIONL guide date missing or stale")
+        for start, end, title, names in guide_rows(kind, body, day):
+            result.append(_programme(title, names, *_interval(day, start, end)))
     elif kind == "blend":
         parser = GuideParser()
         parser.feed(body)
@@ -321,7 +332,7 @@ class ProgrammeClient:
         params = {"begin": local_day.isoformat(), "end": (local_day+timedelta(days=7)).isoformat(), "_station_id": channel} if kind=="dpg" else {"date": local_day.isoformat()} if kind=="mediahuis" else None
         # The undated NPO pages can still return yesterday after Dutch midnight.
         # All six Next.js guides support explicit /YYYY/MM/DD routes.
-        if kind == "npo":
+        if kind in ("npo", "sterrennl"):
             url = f"{url}/{local_day:%Y/%m/%d}"
         if kind == "blend":
             url = f"{url}/{WEEKDAYS[local_day.weekday()]}"
@@ -329,7 +340,7 @@ class ProgrammeClient:
         try:
             body, stamp = await self._read(url, kind, params)
             rows = parse_schedule(kind, body, now, channel, stamp, station.name)
-            if kind == "npo":
+            if kind in ("npo", "sterrennl"):
                 midnight = datetime.combine(local_day, time.min, NL)
                 if rows[0].start > midnight:
                     previous = self.npo_previous.get(station.id)
@@ -353,7 +364,7 @@ class ProgrammeClient:
     async def _read(self, url, kind, params):
         async with self.lock:
             async with self.session.get(url, params=params, timeout=aiohttp.ClientTimeout(total=12), allow_redirects=False,
-                                        headers={"Accept": "application/json" if kind in ("mediahuis","dpg") else "text/html", **({"Cache-Control": "no-cache"} if kind in ("mediahuis", "npo") else {})}) as response:
+                                        headers={"Accept": "application/json" if kind in ("mediahuis","dpg") else "text/html", **({"Cache-Control": "no-cache"} if kind in ("mediahuis", "npo", "sterrennl", "radionl") else {})}) as response:
                 if response.status != 200:
                     raise MetadataError(f"HTTP {response.status}")
                 body = bytearray()
@@ -362,7 +373,7 @@ class ProgrammeClient:
                     if len(body) > MAX_BYTES:
                         raise MetadataError("Programme response too large")
                 stamp = None
-                if kind == "mediahuis":
+                if kind in ("mediahuis", "radionl"):
                     stamp = parsedate_to_datetime(response.headers.get("Date", ""))
                 return body.decode("utf-8"), stamp
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add station-logo artwork URLs for Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL.
+- Enable NPO Sterren NL through its verified NPO track feed. Add bounded public now-playing page adapters for Tukker FM and RADIONL with native cover artwork when supplied, observed timestamps and normal cover fallback.
+- Add programme-source adapters for Drechtstad FM, 1Achterhoek, RADIONL and NPO Sterren NL. RADIONL's current-day page lists only a subset of its schedule; do not invent missing slots. Drechtstad FM and 1Achterhoek still lack a confirmed direct track metadata feed; audio playback on real devices remains untested.
+
 ## 1.3.0
 
 - Add Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL as stream-only stations, pending dedicated metadata-source validation.
