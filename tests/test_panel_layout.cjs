@@ -216,6 +216,26 @@ current.artist="Artist";current.title="A track";
 delete current.artwork_key;delete current.album_art;delete hass.states["image.cover"];
 panel.hass=hass;
 
+// A healthy source without a current song is a radio programme, not an outage.
+const originalNow=hass.states["sensor.now"];
+const programmeState={...originalNow,attributes:{...originalNow.attributes,title:null,artist:null},state:"unknown"};
+const heroTitle=()=>findBy(panel._hero,n=>n.className==="title").textContent;
+hass.states["sensor.now"]=programmeState;
+panel.hass=hass;
+assert.equal(heroTitle(),"Radioprogramma");
+panel.hass={...hass,language:"en"};
+assert.equal(heroTitle(),"Radio programme");
+panel.hass=hass;
+hass.states["sensor.now"]={...programmeState,state:"unavailable"};
+panel.hass=hass;
+assert.equal(heroTitle(),"Bron niet beschikbaar");
+hass.states["sensor.now"]=programmeState;
+panel.hass=hass;
+assert.equal(heroTitle(),"Radioprogramma","source recovery refreshes the title");
+hass.states["sensor.now"]=originalNow;
+panel.hass=hass;
+assert.equal(heroTitle(),"A track","current track replaces programme label");
+
 // Each HA update must preserve the compact layout, even before fullscreen was used.
 for(let i=0;i<6;i++){
   assert.ok(!panel._sections.hero.className.split(/\s+/).includes("wide"),"hero remains compact on refresh "+i);

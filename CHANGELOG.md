@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Show “Radioprogramma” (Radio programme) when a radio metadata source is available but has no current track. Distinguish source outages and leave Spotify track information unchanged.
+
 ## 1.2.2
 
 - Fix Control Center flicker when pressing the plus/minus volume buttons. Volume-only service calls and state updates refresh volume controls without toggling global playback busy state or rebuilding unrelated cards. Retain the slider and per-user preference.
