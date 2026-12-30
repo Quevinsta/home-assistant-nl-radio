@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 import aiohttp
 
-from .api import Track, clean_text
+from .api import Track, clean_text, broadcast_marker, broadcast_kind
 from .titles import format_538_title
 from dataclasses import replace
 
@@ -25,9 +25,18 @@ def parse_icy(data, observed_at):
     if not match:
         return EMPTY
     label = match[1].strip()
-    if any(ord(c) < 32 for c in label) or len(label) > 512 or label.count(' - ') != 1:
+    if any(ord(c) < 32 for c in label) or len(label) > 512:
+        return EMPTY
+    if kind := broadcast_marker(label):
+        return Track(None, None, None, None, None, observed_at=observed_at, broadcast_kind=kind)
+    if label.count(' - ') != 1:
         return EMPTY
     artist, title = (clean_text(s) for s in label.split(' - ', 1))
+    kind = broadcast_kind(artist, title)
+    if not kind and artist and artist.casefold().startswith(('radio ', 'omroep ')):
+        kind = broadcast_marker(title)
+    if kind:
+        return Track(None, None, None, None, None, observed_at=observed_at, broadcast_kind=kind)
     if not artist or not title or any(x.casefold().startswith(('radio ', 'omroep ', 'nu:', 'reclame', 'nieuws', 'jingle')) for x in (artist, title)):
         return EMPTY
     return Track(artist, title, None, None, None, observed_at=observed_at)

@@ -1,8 +1,10 @@
 # Changelog
 
-## Unreleased
+## 1.2.3 (unreleased)
 
 - Show “Radioprogramma” (Radio programme) when a radio metadata source is available but has no current track. Distinguish source outages and leave Spotify track information unchanged.
+- Recognize explicit, current news, advertising and jingle markers in supported metadata feeds. Keep them out of music history, favorites and cover lookups. Do not infer break types from missing music.
+- Show those same statuses in the AWTRIX Now Playing blueprint for automatic and fixed stations; explicit events override Music Assistant track fallback. Re-import the blueprint after updating.
 
 ## 1.2.2
 

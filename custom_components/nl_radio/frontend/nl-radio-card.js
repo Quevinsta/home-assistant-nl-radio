@@ -4,11 +4,11 @@
   if (customElements.get(TAG)) return;
   const translations = {
     nl: { station: "Radiozender", player: "Mediaspeler", chooseStation: "Kies een zender", choosePlayer: "Kies een mediaspeler",
-      noStations: "Geen actieve NL Radio-zenders", noTrack: "Geen actuele muziekinformatie", noHistory: "Nog geen nummers opgeslagen",
+      noStations: "Geen actieve NL Radio-zenders", noTrack: "Geen actuele muziekinformatie", radioProgramme:"Radioprogramma", noMetadata:"Geen muziekmetadata beschikbaar", broadcastLabels:{news:"Nieuws",advertising:"Reclame",jingle:"Jingle"}, noHistory: "Nog geen nummers opgeslagen",
       programme: "Programma", nextProgramme: "Hierna", noProgramme: "Geen actuele programma-informatie", history: "Recent afgespeeld", play: "Afspelen", stop: "Stoppen", error: "Bediening mislukt. Controleer de mediaspeler.",
       disconnected: "Niet beschikbaar", loading: "Bezig…", select: "Selecteer een zender en mediaspeler" },
     en: { station: "Radio station", player: "Media player", chooseStation: "Choose a station", choosePlayer: "Choose a player",
-      noStations: "No active NL Radio stations", noTrack: "No current music information", noHistory: "No tracks recorded yet",
+      noStations: "No active NL Radio stations", noTrack: "No current music information", radioProgramme:"Radio programme", noMetadata:"No music metadata available", broadcastLabels:{news:"News",advertising:"Advertising",jingle:"Jingle"}, noHistory: "No tracks recorded yet",
       programme: "Programme", nextProgramme: "Up next", noProgramme: "No current programme information", history: "Recently played", play: "Play", stop: "Stop", error: "Playback control failed. Check the media player.",
       disconnected: "Unavailable", loading: "Working…", select: "Select a station and media player" },
   };
@@ -50,7 +50,7 @@
       const a = state.attributes || {};
       if (!a.station_key || !a.station) continue;
       if (a.nl_radio_kind === "stream" && available(state) && a.stream_url)
-        streams.push({id: a.station_key, name: a.station, brand: a.brand_name || a.station, order: Number.isInteger(a.station_order) ? a.station_order : 999, logo: a.station_logo});
+        streams.push({id: a.station_key, name: a.station, brand: a.brand_name || a.station, order: Number.isInteger(a.station_order) ? a.station_order : 999, logo: a.station_logo, metadata:a.metadata_supported!==false});
       if (a.nl_radio_kind === "now_playing") now.set(a.station_key, state);
       if (a.nl_radio_kind === "history") history.set(a.station_key, state);
       if (a.nl_radio_kind === "programme") programmes.set(a.station_key, state);
@@ -183,7 +183,9 @@
       this._options(this._playerSelect,players,this._player,tr.choosePlayer);
       const now=station&&data.now.get(station.id), attr=available(now)?now.attributes:{};
       this._stationName.textContent=station?.name||tr.chooseStation;
-      this._song.textContent=text(attr.title)||tr.noTrack;this._artist.textContent=text(attr.artist);
+      const kind=now?.state!=="unavailable"?now?.attributes?.broadcast_kind:null;
+      const broadcast=Object.hasOwn(tr.broadcastLabels,kind)?tr.broadcastLabels[kind]:"";
+      this._song.textContent=broadcast||text(attr.title)||(!station?tr.noTrack:station.metadata===false?tr.noMetadata:!now||now.state==="unavailable"?tr.disconnected:tr.radioProgramme);this._artist.textContent=text(attr.artist);
       const imageState = station && data.images.get(station.id);
       const showArt=this._config.show_artwork!==false, art=showArt?trackArtwork(attr,imageState):"", logo=showArt?artURL(station?.logo):"", image=art||logo;
       if(this._art!==art||this._logo!==logo){this._art=art;this._logo=logo;this._image.classList.toggle("station-art",!art);this._image.hidden=!image;this._fallback.hidden=!!image;if(image)this._image.src=image;else this._image.removeAttribute("src");}
@@ -269,3 +271,4 @@
   window.customCards=window.customCards||[];
   if(!window.customCards.some(card=>card.type===TAG))window.customCards.push({type:TAG,name:"NL Radio",description:"Radio stations, current track, playback and recent playlist",preview:false,documentationURL:"https://github.com/Quevinsta/home-assistant-nl-radio"});
 })();
+

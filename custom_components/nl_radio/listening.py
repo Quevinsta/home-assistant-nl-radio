@@ -266,6 +266,9 @@ class ListeningMeter:
                               "station_color": station_color(station),
                               "artist": current.artist if current else None,
                               "title": current.title if current else None,
+                              "broadcast_kind": track.current_broadcast(now) if track else None,
+                              "metadata_status": ("stream_only" if station.provider == "stream_only" else
+                                                  "online" if track is not None else "offline"),
                               "player_artist": player_track[0] if player_track else None,
                               "player_title": player_track[1] if player_track else None}
         return result

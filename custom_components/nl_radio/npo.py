@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 
-from .api import GRACE, MAX_BYTES, MetadataError, Track, clean_text
+from .api import GRACE, MAX_BYTES, MetadataError, Track, clean_text, broadcast_kind, latest_timed
 
 AMSTERDAM = ZoneInfo("Europe/Amsterdam")
 ART_HOSTS = {"npo-artistdb.b-cdn.net", "i.scdn.co",
@@ -48,14 +48,16 @@ def npo_art(value):
     return None
 
 
-def make_track(artist, title, start, end, image):
+def make_track(artist, title, start, end, image, event_type=None):
     artist, title = clean_text(artist), clean_text(title)
-    if not artist or not title or start is None or end is None:
+    kind = broadcast_kind(artist, title, event_type)
+    if (not kind and (not artist or not title)) or start is None or end is None:
         return None
     seconds = (end - start).total_seconds()
     if not 0 < seconds <= 86400:
         return None
-    return Track(artist, title, start, int(seconds), npo_art(image))
+    return Track(None if kind else artist, None if kind else title, start, int(seconds),
+                 None if kind else npo_art(image), broadcast_kind=kind)
 
 
 def parse_npo(payload, now):
@@ -68,11 +70,11 @@ def parse_npo(payload, now):
         track = make_track(item.get("artist"), item.get("title"),
                            npo_time(item.get("startdatetime")),
                            npo_time(item.get("enddatetime") or item.get("stopdatetime")),
-                           item.get("image_url_400x400") or item.get("image_url_200x200"))
-        if track and track.started_at <= now + GRACE:
+                           item.get("image_url_400x400") or item.get("image_url_200x200"), item.get("type"))
+        if track and track.started_at <= (now if track.broadcast_kind else now + GRACE):
             tracks.append(track)
     # A healthy but empty playlist, e.g. talk/news, is not a connection failure.
-    return max(tracks, key=lambda t: t.started_at, default=Track(None, None, None, None, None))
+    return latest_timed(tracks, now)
 
 
 def parse_blend(payload, now):
@@ -80,7 +82,7 @@ def parse_blend(payload, now):
     if not isinstance(payload, dict) or payload.get("success") is not True or not isinstance(payload.get("tracks"), list):
         raise MetadataError("Invalid NPO Blend playlist")
     rows = [{"artist": row.get("artist"), "title": row.get("song"),
-             "startdatetime": row.get("from"), "enddatetime": row.get("until")}
+             "startdatetime": row.get("from"), "enddatetime": row.get("until"), "type": row.get("type")}
             for row in payload["tracks"] if isinstance(row, dict)]
     return parse_npo({"data": rows}, now)
 

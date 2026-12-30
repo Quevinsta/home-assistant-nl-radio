@@ -45,6 +45,35 @@ def parse_time(value: object) -> datetime | None:
     except (ValueError, OverflowError):
         return None
 
+# Exact labels only: never infer a break from elapsed time or a song title alone.
+_BROADCAST_MARKERS = {
+    "news": "news", "nieuws": "news", "nieuwsbulletin": "news",
+    "news bulletin": "news", "nos nieuws": "news", "nos journaal": "news",
+    "anp nieuws": "news",
+    "ad": "advertising", "advertisement": "advertising", "advertising": "advertising",
+    "commercial": "advertising", "commercial break": "advertising", "ad break": "advertising",
+    "adbreak": "advertising", "reclame": "advertising", "reclameblok": "advertising",
+    "jingle": "jingle",
+}
+
+
+def broadcast_marker(value):
+    """Recognize only explicit, whole metadata labels."""
+    return _BROADCAST_MARKERS.get(" ".join(value.casefold().split())) if isinstance(value, str) else None
+
+
+def broadcast_kind(artist, title, event_type=None):
+    """Prefer a structured event type; otherwise require an unambiguous label."""
+    if kind := broadcast_marker(event_type):
+        return kind
+    a, t = broadcast_marker(artist), broadcast_marker(title)
+    if t and (not artist or a == t):
+        return t
+    if a and not title:
+        return a
+    return None
+
+
 @dataclass(frozen=True)
 class Track:
     artist: str | None
@@ -54,6 +83,7 @@ class Track:
     artwork: str | None
     recording_id: str | None = None
     observed_at: datetime | None = None
+    broadcast_kind: str | None = None
 
     @property
     def label(self) -> str | None:
@@ -69,6 +99,8 @@ class Track:
         return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode()).hexdigest()
 
     def is_current(self, now: datetime) -> bool:
+        if self.broadcast_kind:
+            return False
         if self.artist and self.title and self.observed_at and self.started_at is None and self.duration is None:
             return self.observed_at <= now <= self.observed_at + timedelta(seconds=95)
         if not (self.artist and self.title and self.started_at and self.duration):
@@ -77,6 +109,34 @@ class Track:
             return self.started_at - GRACE <= now <= self.started_at + timedelta(seconds=self.duration) + GRACE
         except OverflowError:
             return False
+
+    def current_broadcast(self, now: datetime) -> str | None:
+        """A non-music event must have a verified time window or fresh ICY observation."""
+        if self.broadcast_kind not in {"news", "advertising", "jingle"}:
+            return None
+        if self.observed_at and self.started_at is None and self.duration is None:
+            return self.broadcast_kind if self.observed_at <= now <= self.observed_at + timedelta(seconds=95) else None
+        if self.started_at is None or not self.duration:
+            return None
+        try:
+            # Unlike music, don't extend explicitly timed breaks into adjacent items.
+            return self.broadcast_kind if self.started_at <= now < self.started_at + timedelta(seconds=self.duration) else None
+        except OverflowError:
+            return None
+
+
+def latest_timed(tracks, now):
+    """Preserve normal song grace, but don't replace a confirmed break with a future song."""
+    candidates = [t for t in tracks if t.started_at and t.started_at <= now + GRACE]
+    if not candidates:
+        return Track(None, None, None, None, None)
+    latest = max(candidates, key=lambda t: (t.started_at, bool(t.broadcast_kind)))
+    actual = max((t for t in candidates if t.started_at <= now),
+                 key=lambda t: (t.started_at, bool(t.broadcast_kind)), default=None)
+    if latest.started_at > now and actual and actual.current_broadcast(now):
+        return actual
+    return latest
+
 
 def parse_payload(payload: object, stations: tuple[Station, ...]) -> dict[str, Track]:
     if not isinstance(payload, dict):
@@ -89,11 +149,14 @@ def parse_payload(payload: object, stations: tuple[Station, ...]) -> dict[str, T
         if not any(field in item for field in ("artist", "title", "createdAt")):
             continue
         duration = item.get("duration")
+        artist, title = clean_text(item.get("artist")), clean_text(item.get("title"))
+        kind = broadcast_kind(artist, title, item.get("type"))
         result[station.id] = Track(
-            clean_text(item.get("artist")), clean_text(item.get("title")),
+            None if kind else artist, None if kind else title,
             parse_time(item.get("createdAt")),
             duration if type(duration) is int and 0 < duration <= 86400 else None,
-            cover_url(item.get("albumArt")),
+            None if kind else cover_url(item.get("albumArt")),
+            broadcast_kind=kind,
         )
     if not result:
         raise MetadataError("No recognized station metadata")

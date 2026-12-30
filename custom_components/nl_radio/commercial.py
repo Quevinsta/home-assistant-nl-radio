@@ -11,7 +11,7 @@ import aiohttp
 
 from .artwork import isrc
 from .titles import RADIO_538_MOUNTS, format_538_title
-from .api import GRACE, MAX_BYTES, MetadataError, Track, clean_text, parse_time
+from .api import MAX_BYTES, MetadataError, Track, clean_text, parse_time, broadcast_kind, broadcast_marker, latest_timed
 
 TRITON_URL = "https://np.tritondigital.com/public/nowplaying"
 QMUSIC_URL = "https://api.qmusic.nl/2.0/tracks/plays"
@@ -21,8 +21,7 @@ EMPTY = Track(None, None, None, None, None)
 
 
 def latest(tracks, now):
-    return max((t for t in tracks if t.started_at and t.started_at <= now + GRACE),
-               key=lambda t: t.started_at, default=EMPTY)
+    return latest_timed(tracks, now)
 
 
 def epoch(value, divisor):
@@ -47,7 +46,8 @@ def parse_triton(data, mount, now):
     for row in root:
         if row.tag != "nowplaying-info" or row.get("mountName") != mount:
             raise MetadataError("Unexpected Triton station")
-        if row.get("type") != "track":
+        event_type = row.get("type")
+        if event_type != "track" and not broadcast_marker(event_type):
             continue
         props = {p.get("name"): p.text for p in row.findall("property")}
         artist = clean_text(props.get("track_artist_name"))
@@ -62,7 +62,10 @@ def parse_triton(data, mount, now):
             duration = (milliseconds + 999) // 1000 if 0 < milliseconds <= 86400000 else None
         except (ValueError, TypeError):
             duration = None
-        if artist and title and start:
+        kind = broadcast_kind(artist, title, event_type)
+        if kind and start and start <= now:
+            tracks.append(Track(None, None, start, duration, None, broadcast_kind=kind))
+        elif not kind and artist and title and start:
             tracks.append(Track(artist, title, start, duration, None, isrc(clean_text(props.get("track_id")))))
     return latest(tracks, now)
 
@@ -96,10 +99,12 @@ def parse_qmusic(payload, now):
         title = clean_text(row.get("title"))
         start = parse_time(row.get("played_at"))
         duration = row.get("duration")
-        if artist and title and start:
-            tracks.append(Track(artist, title, start,
-                                duration if type(duration) is int and 0 < duration <= 86400 else None,
-                                qmusic_art(row.get("thumbnail"))))
+        duration = duration if type(duration) is int and 0 < duration <= 86400 else None
+        kind = broadcast_kind(artist, title, row.get("type"))
+        if kind and start and start <= now:
+            tracks.append(Track(None, None, start, duration, None, broadcast_kind=kind))
+        elif not kind and artist and title and start:
+            tracks.append(Track(artist, title, start, duration, qmusic_art(row.get("thumbnail"))))
     return latest(tracks, now)
 
 
@@ -145,8 +150,9 @@ class CommercialProvider:
 
 class TalpaProvider(CommercialProvider):
     async def fetch_station(self, station):
-        data = await self.read(TRITON_URL, {"mountName": station.key, "numberToFetch": 2,
-                                           "eventType": "track"},
+        # Triton's documented history endpoint accepts an unfiltered event request.
+        # Keep a small window so unrelated events do not hide the recent track.
+        data = await self.read(TRITON_URL, {"mountName": station.key, "numberToFetch": 8},
                                {"text/xml", "application/xml"})
         return parse_triton(data, station.key, datetime.now(timezone.utc))
 

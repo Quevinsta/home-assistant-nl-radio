@@ -70,6 +70,7 @@ class NLRadioSensor(NLRadioEntity, SensorEntity):
         return {
             "station": self.station.name, "station_key": self.station.id,
             "nl_radio_kind": "now_playing",
+            "broadcast_kind": track.current_broadcast(datetime.now(timezone.utc)) if track and self.available else None,
             "station_color": station_color(self.station),
             "source_station_key": self.station.key,
             "provider": self.station.provider,

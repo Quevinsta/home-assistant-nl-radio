@@ -26,7 +26,7 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         self.env.filters["to_json"] = lambda value: json.dumps(value, ensure_ascii=False)
 
     def render(self, firmware, attrs=None, available=True, uppercase=True, show_station=True, two_rows=True, station_label="", player="", prefix=" awtrixng-77b9d7/ ",
-               use_station_colors=True, text_color=None, use_player_metadata=False):
+               use_station_colors=True, text_color=None, use_player_metadata=False, source_state=None):
         if attrs is None:
             attrs = {"station": "Radio Veronica", "artist": "Bob Marley", "title": "One Love"}
         data = dict(source="sensor.veronica_now_playing", player=player, prefix=prefix,
@@ -35,6 +35,7 @@ class AWTRIXBlueprintTests(unittest.TestCase):
                     station_label=station_label, track_font="matrix-chunky8x",
                     text_color=text_color if text_color is not None else [255, 255, 255], lifetime=100,
                     uppercase=uppercase, show_station=show_station, scroll_speed=80,
+                    states=lambda _: source_state or ("playing" if available else "unavailable"),
                     has_value=lambda _: available, state_attr=lambda _, key: attrs.get(key))
         topic = self.env.from_string(self.action["topic"]).render(**data).strip()
         raw = self.env.from_string(self.action["payload"]).render(**data).strip()
@@ -150,16 +151,16 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         # Without track metadata, still display the station rather than removing the app.
         attrs["active_players"] = meter.active_radio({}, now)
         _, payload = self.render("awtrix_ng", attrs, player=player)
-        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "BRON NIET BESCHIKBAAR")
 
     def test_auto_without_current_track_and_legacy(self):
         player = "media_player.platenkast"
         attrs = {"nl_radio_kind": "listening", "active_players": {
             player: {"station": "JOE", "artist": None, "title": None}}}
         _, payload = self.render("awtrix_ng", attrs, player=player)
-        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "RADIOPROGRAMMA")
         _, payload = self.render("awtrix3", attrs, player=player, show_station=False)
-        self.assertEqual(payload["text"], "JOE - LIVE RADIO")
+        self.assertEqual(payload["text"], "JOE - RADIOPROGRAMMA")
         self.assertEqual(self.render("awtrix_ng", attrs)[1], "")
         self.assertEqual(self.render("awtrix_ng", attrs, player=player, available=False)[1], "")
 
@@ -197,7 +198,7 @@ class AWTRIXBlueprintTests(unittest.TestCase):
                "player_artist": "Alice Cooper", "player_title": "Poison"}
         attrs = {"nl_radio_kind": "listening", "active_players": {player: row}}
         _, payload = self.render("awtrix_ng", attrs, player=player)
-        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "RADIOPROGRAMMA")
         _, payload = self.render("awtrix_ng", attrs, player=player, use_player_metadata=True)
         self.assertEqual(payload["layout"]["regions"][1]["text"], "ALICE COOPER - POISON")
         row.update(artist="Feed artist", title="Feed track")
@@ -205,6 +206,28 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         self.assertEqual(payload["layout"]["regions"][1]["text"], "FEED ARTIST - FEED TRACK")
         _, payload = self.render("awtrix_ng", attrs, player=player, use_player_metadata=True, available=False)
         self.assertEqual(payload, "")
+
+    def test_broadcast_labels_in_fixed_and_automatic_modes(self):
+        player = "media_player.test"
+        for kind, label in (("news", "Nieuws"), ("advertising", "Reclame"), ("jingle", "Jingle"), (None, "Radioprogramma")):
+            fixed = {"nl_radio_kind": "now_playing", "station": "JOE", "broadcast_kind": kind}
+            row = {"station": "JOE", "artist": None, "title": None, "broadcast_kind": kind,
+                   "metadata_status": "online", "player_artist": "Previous", "player_title": "Song"}
+            automatic = {"nl_radio_kind": "listening", "active_players": {player: row}}
+            for firmware in ("awtrix_ng", "awtrix3"):
+                with self.subTest(kind=kind, firmware=firmware):
+                    _, payload = self.render(firmware, fixed, available=False, source_state="unknown", uppercase=False)
+                    actual = payload["layout"]["regions"][1]["text"] if firmware == "awtrix_ng" else payload["text"]
+                    self.assertEqual(actual, label if firmware == "awtrix_ng" else "JOE - " + label)
+                    _, payload = self.render(firmware, automatic, player=player, uppercase=False, use_player_metadata=bool(kind))
+                    actual = payload["layout"]["regions"][1]["text"] if firmware == "awtrix_ng" else payload["text"]
+                    self.assertEqual(actual, label if firmware == "awtrix_ng" else "JOE - " + label)
+        _, payload = self.render("awtrix_ng", {"nl_radio_kind": "now_playing", "station": "JOE",
+                                 "broadcast_kind": "news"}, available=False, source_state="unavailable")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "BRON NIET BESCHIKBAAR")
+        row.update(metadata_status="stream_only")
+        _, payload = self.render("awtrix_ng", automatic, player=player)
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
 
     def test_all_long_headings_can_scroll_when_needed(self):
         _, payload = self.render("awtrix_ng", {"station": "538 Dance Department", "artist": "Artist", "title": "Title"})

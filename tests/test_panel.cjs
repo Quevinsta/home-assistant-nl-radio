@@ -157,7 +157,7 @@ const path=require("node:path");
     assert.equal(await radioDown.isDisabled(),true);
     await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=1;panel.hass=hass;});
     assert.equal(await radioUp.isDisabled(),true);
-    await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=.4;panel.remove();window.panel=document.createElement("nl-radio-panel-v122");panel.panel={config:{version:"1.2.2"}};panel.hass=hass;document.body.append(panel);});
+    await page.evaluate(()=>{hass.states["media_player.room"].attributes.volume_level=.4;panel.remove();window.panel=document.createElement("nl-radio-panel-v123");panel.panel={config:{version:"1.2.3"}};panel.hass=hass;document.body.append(panel);});
     // Use the stable backwards-compatible tag for the rest of the established suite.
     await page.evaluate(()=>{if(!panel._prefs.volumeButtons)throw Error("volume preference not restored");panel.remove();window.panel=document.createElement("nl-radio-panel-v120");panel.panel={config:{version:"1.0.0"}};panel.hass=hass;document.body.append(panel);});
     assert.equal(await panel.locator("#nlradio-volume").isVisible(),false);

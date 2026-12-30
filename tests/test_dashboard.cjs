@@ -42,8 +42,12 @@ const path = require("node:path");
     await page.locator("nl-radio-card .play").click();
     await page.locator("nl-radio-card .stop").click();
     assert.deepEqual(await page.evaluate(()=>calls),[["nl_radio","play_station",{station:"joe",media_player:"media_player.room"}],["media_player","media_stop",{entity_id:"media_player.room"}]]);
+    for(const [kind,nl] of [["news","Nieuws"],["advertising","Reclame"],["jingle","Jingle"],[null,"Radioprogramma"]]){
+      await page.evaluate(kind=>{const n=states["sensor.renamed_now"];n.state="unknown";n.attributes.broadcast_kind=kind;card.hass={...hass};},kind);
+      await check(".song",nl);
+    }
     await page.evaluate(()=>{states["sensor.renamed_now"].state="unavailable";card.hass={...hass};});
-    await check(".song","Geen actuele muziekinformatie");
+    await check(".song","Niet beschikbaar");
     await check(".programme-title","Morning show");
     assert.equal(await page.locator("nl-radio-card .row").count(),1);
     assert.equal(await page.locator("nl-radio-card .play").isEnabled(),true);
@@ -54,7 +58,7 @@ const path = require("node:path");
     assert.equal(await page.locator("nl-radio-card .history .row").count(),0);
     assert.equal(await page.locator("nl-radio-card .programme").isVisible(),false);
     await page.evaluate(()=>{card.hass={...hass,language:"en"};});
-    await check(".song","No current music information");
+    await check(".song","Unavailable");
     assert.equal(await page.locator("nl-radio-card select").first().inputValue(),"kink");
     await page.evaluate(()=>{card.setConfig({station:"joe",history_limit:0});card.hass=hass;});
     assert.equal(await page.locator("nl-radio-card .history").isVisible(),false);

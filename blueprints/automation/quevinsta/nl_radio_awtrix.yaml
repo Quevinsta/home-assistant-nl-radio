@@ -1,6 +1,6 @@
 blueprint:
   name: NL Radio - AWTRIX Now Playing
-  description: Volg automatisch je mediaspeler of selecteer een vaste zender. Toont de zendernaam bovenaan en het scrollende nummer onderaan op AWTRIX NG (TC002). AWTRIX 3 en kleinere NG-displays hebben een eenregelige modus. Shows station and scrolling track on the TC002. Removes the app when automatic radio playback stops; shows LIVE RADIO if track metadata is missing.
+  description: Volg automatisch je mediaspeler of selecteer een vaste zender. Toont de zendernaam bovenaan en het scrollende nummer onderaan op AWTRIX NG (TC002). AWTRIX 3 en kleinere NG-displays hebben een eenregelige modus. Toont Nieuws, Reclame, Jingle of Radioprogramma als de zenderbron dit aangeeft of actueel nummer ontbreekt. Removes the app when automatic radio playback stops.
   domain: automation
   input:
     now_playing:
@@ -144,13 +144,20 @@ actions:
         {%- set automatic = state_attr(source, 'nl_radio_kind') == 'listening' -%}
         {%- set active = (state_attr(source, 'active_players') or {}) if automatic else {} -%}
         {%- set row = active.get(player) if automatic and player else none -%}
-        {%- set artist = row.artist if row else state_attr(source, 'artist') if not automatic else none -%}
-        {%- set title = row.title if row else state_attr(source, 'title') if not automatic else none -%}
-        {%- if automatic and row and use_player_metadata and not (artist and title) -%}
+        {%- set source_state = states(source) -%}
+        {%- set fixed_station = state_attr(source, 'station') -%}
+        {%- set fixed_sensor = not automatic and state_attr(source, 'nl_radio_kind') == 'now_playing' and fixed_station -%}
+        {%- set artist = row.artist if row else state_attr(source, 'artist') if not automatic and source_state != 'unavailable' else none -%}
+        {%- set title = row.title if row else state_attr(source, 'title') if not automatic and source_state != 'unavailable' else none -%}
+        {%- set kind = row.broadcast_kind | default(none) if row else state_attr(source, 'broadcast_kind') if not automatic and source_state != 'unavailable' else none -%}
+        {%- set labels = dict(news='Nieuws', advertising='Reclame', jingle='Jingle') -%}
+        {%- set event_label = labels.get(kind) -%}
+        {%- set status = row.metadata_status | default(none) if row else ('offline' if source_state == 'unavailable' else none) -%}
+        {%- if automatic and row and use_player_metadata and not event_label and not (artist and title) -%}
           {%- set artist = row.player_artist | default(none) -%}
           {%- set title = row.player_title | default(none) -%}
         {%- endif -%}
-        {%- if has_value(source) and ((automatic and row and row.station) or (not automatic and artist and title)) -%}
+        {%- if (automatic and has_value(source) and row and row.station) or (not automatic and (fixed_sensor or (has_value(source) and artist and title))) -%}
           {%- set station = row.station if automatic else (state_attr(source, 'station') or 'NL Radio') -%}
           {%- set custom_label = '' if automatic else station_label | trim -%}
           {%- set heading = custom_label or station -%}
@@ -158,7 +165,7 @@ actions:
             {%- set heading = heading[6:] -%}
           {%- endif -%}
           {%- set heading_scroll = dict(mode='wrap', speed=scroll_speed | int, whenFits='static') -%}
-          {%- set detail = artist ~ ' - ' ~ title if artist and title else 'LIVE RADIO' -%}
+          {%- set detail = event_label or (artist ~ ' - ' ~ title if artist and title else 'Bron niet beschikbaar' if status == 'offline' else 'Live radio' if status == 'stream_only' else 'Radioprogramma') -%}
           {%- set heading = heading | upper if uppercase else heading -%}
           {%- set detail = detail | upper if uppercase else detail -%}
           {%- set text_case = 'upper' if uppercase else 'asTyped' -%}

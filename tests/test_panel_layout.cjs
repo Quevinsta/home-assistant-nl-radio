@@ -72,7 +72,8 @@ assert.equal(stepRow.hidden,true);assert.equal(stepSlider.hidden,false);
 // player changes must still use the standard update path.
 const volumeState={...hass,user:{id:"volume-only"},states:{...hass.states,"media_player.volume":{state:"idle",attributes:{friendly_name:"Speaker",supported_features:4,volume_level:.4}}}};
 storage.set("nl-radio-panel-v1:volume-only",JSON.stringify({player:"media_player.volume",volumeButtons:true}));
-const volumePanel=new(registered.get("nl-radio-panel-v122"))();volumePanel.hass=volumeState;
+assert.ok(registered.get("nl-radio-panel-v122"),"previous panel tag remains compatible");
+const volumePanel=new(registered.get("nl-radio-panel-v123"))();volumePanel.hass=volumeState;
 let fullRenders=0;const originalRender=volumePanel._render.bind(volumePanel);
 volumePanel._render=()=>{fullRenders++;originalRender();};
 const withLevel={...volumeState,states:{...volumeState.states,"media_player.volume":{...volumeState.states["media_player.volume"],attributes:{...volumeState.states["media_player.volume"].attributes,volume_level:.41}}}};
@@ -226,7 +227,16 @@ assert.equal(heroTitle(),"Radioprogramma");
 panel.hass={...hass,language:"en"};
 assert.equal(heroTitle(),"Radio programme");
 panel.hass=hass;
-hass.states["sensor.now"]={...programmeState,state:"unavailable"};
+for(const [kind,nl,en] of [["news","Nieuws","News"],["advertising","Reclame","Advertising"],["jingle","Jingle","Jingle"]]){
+  hass.states["sensor.now"]={...programmeState,attributes:{...programmeState.attributes,broadcast_kind:kind}};
+  panel.hass=hass;
+  assert.equal(heroTitle(),nl);
+  assert.ok(panel._hero.children[0].className.includes("station-art"));
+  assert.equal(findBy(panel._hero,n=>n.className.includes("track-save")),null);
+  panel.hass={...hass,language:"en"};
+  assert.equal(heroTitle(),en);
+}
+hass.states["sensor.now"]={...programmeState,state:"unavailable",attributes:{...programmeState.attributes,broadcast_kind:"news"}};
 panel.hass=hass;
 assert.equal(heroTitle(),"Bron niet beschikbaar");
 hass.states["sensor.now"]=programmeState;
