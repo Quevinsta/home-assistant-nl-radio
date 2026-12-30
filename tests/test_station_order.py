@@ -20,7 +20,7 @@ class StationOrderTests(unittest.TestCase):
     def test_npo_order(self):
         stations = sorted((s for s in reversed(STATIONS) if s.brand == "npo"), key=station_display_key)
         self.assertEqual([s.name for s in stations], ["NPO Radio 1", "NPO Radio 2", "NPO 3FM",
-            "NPO Klassiek", "NPO Radio 5", "NPO FunX", "NPO Blend"])
+            "NPO Klassiek", "NPO Radio 5", "NPO FunX", "NPO Blend", "NPO Sterren NL"])
 
     def test_regional_alphabetical(self):
         stations = sorted((s for s in STATIONS if s.brand == "regional"), key=station_display_key)

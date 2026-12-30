@@ -58,6 +58,8 @@ play_station:
             label: NPO 3FM
           - value: npo_blend
             label: NPO Blend
+          - value: npo_sterrennl
+            label: NPO Sterren NL
           - value: npo_funx
             label: NPO FunX
           - value: npo_klassiek
@@ -194,6 +196,14 @@ play_station:
             label: Radio West
           - value: regional_joy
             label: Joy Radio
+          - value: regional_drechtstad
+            label: Drechtstad FM
+          - value: regional_1achterhoek
+            label: 1Achterhoek
+          - value: regional_tukker
+            label: Tukker FM
+          - value: regional_radionl
+            label: RADIONL
           - value: regional_oost
             label: Radio Oost
           mode: dropdown

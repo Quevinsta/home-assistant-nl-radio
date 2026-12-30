@@ -12,7 +12,8 @@ class SonosPlaybackTest(unittest.TestCase):
 
     def test_native_sonos_extensionless_mp3(self):
         for key in ("slam_slam", "100nl_100pnl", "sublime_web21", "veronica_dab01",
-                    "npo_radio2", "regional_rijnmond"):
+                    "npo_radio2", "regional_rijnmond", "npo_sterrennl",
+                    "regional_drechtstad", "regional_1achterhoek", "regional_tukker", "regional_radionl"):
             with self.subTest(key=key):
                 station = self.stations[key]
                 url = playback_url(station, "sonos")

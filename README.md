@@ -12,9 +12,11 @@
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[Nieuw in v1.2.3](#nieuw-in-v123) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-95) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
+[Nieuw in v1.2.3](#nieuw-in-v123) · [Installatie](#installatie) · [Screenshots](#screenshots) · [Functies](#functies) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-100) · [Kaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Veelgestelde vragen](#veelgestelde-vragen) · [Downloads](#downloadstatistieken)
 
 </div>
+
+> De zenderlijst op main bevat ook wijzigingen voor de volgende release. De vijf nieuwe zenders zijn voorlopig alleen als stream beschikbaar.
 
 > Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.2.3**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.3). Niet alle hardwarecombinaties zijn afzonderlijk getest.
 
@@ -23,7 +25,7 @@
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
-| **95** | **14** | **29** | **10** |
+| **100** | **18** | **29** | **10** |
 
 ## Screenshots
 
@@ -56,7 +58,7 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 ## Functies
 
 **Live radio en programmagids**
-- 95 landelijke, digitale en regionale stations in 14 radiofamilies; voeg maximaal 30 eigen streams toe.
+- 100 landelijke, digitale en regionale stations in 14 radiofamilies; voeg maximaal 30 eigen streams toe.
 - Actuele artiest en titel, albumhoes als native afbeeldingsentiteit, programmagids, dj indien bekend en recent afgespeelde nummers.
 - Direct radio afspelen via compatibele Home Assistant-mediaspelers en de Media Browser.
 
@@ -217,21 +219,21 @@ onder **Instellingen → Vormgeving** kies je Automatisch om de kerst-, oudjaar-
 
 Via **Instellingen → Apparaten & diensten → NL Radio → Configureren** kies je een metadata-interval van 30, 45 of 60 seconden. Standaard blijft 30 seconden; 60 halveert het geplande aantal metadata-rondes (niet alle overige API-verzoeken). Maximaal 12 metadata-verzoeken lopen tegelijk; bij herhaalde merkstoringen wordt tijdelijk minder vaak geprobeerd. Programmagidsen houden hun eigen interval. De integratie bewaart maximaal 1024 geverifieerde hoeslinks met een geldigheid tot 24 uur, ook na een herstart; er worden geen albumhoesbestanden op schijf opgeslagen. Album- en zenderafbeeldingen delen een 16 MiB-geheugencache met maximaal vier gelijktijdige downloads. In **Bronstatus** zie je per actuele track de artworkbron of zoekstatus. Bij ontbrekende artwork zonder ISRC kan ook buiten Mediahuis Deezer als fallback gebruikt worden na MusicBrainz.
 
-## Zenders (95)
+## Zenders (100)
 
-95 landelijke, digitale en regionale stations, verdeeld over veertien radiofamilies. Alle Nederlandse provincies zijn vertegenwoordigd.
+100 landelijke, digitale en regionale stations, verdeeld over veertien radiofamilies. Alle Nederlandse provincies zijn vertegenwoordigd.
 
 De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien standaard ingeklapte radiofamilies met hun eigen merknaam om meerdere stations aan te vinken, of alle zenders in één keer toevoegen met de schakelaar **Alle radiozenders toevoegen**. Wijzig je selectie later via **Instellingen → Apparaten & diensten → NL Radio → ⋮ → Opnieuw configureren**. Bij verwijderde selecties blijven geregistreerde entiteiten eventueel als niet-beschikbaar achter; deze kun je zelf opruimen nadat je eventuele verwijzingen hebt gecontroleerd. De integratie pollt uitsluitend de geselecteerde stations.
 
 <details>
-<summary><strong>Bekijk alle 95 radiozenders</strong></summary>
+<summary><strong>Bekijk alle 100 radiozenders</strong></summary>
 
 | Radiofamilie | Stations |
 |---|---|
 | Radio Veronica (5) | Radio Veronica, Non-Stop, 80s, Rock Radio, Top 3000 |
 | 100% NL (5) | 100% NL, Non-stop, Feest, 70s & 80s, 90s & 00s |
 | SLAM! (10) | SLAM!, Non-stop, Housuh in de Pauzuh, MixMarathon, 90s, 00s, 10s, The Boom Room, WKNDMX, Juize |
-| NPO (7) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend |
+| NPO (8) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend, NPO Sterren NL |
 | Radio 538 (12) | Radio 538, Non-Stop, Greatest Hits, 90s, Ochtendshow, Ibiza, Dance Department, Party, Hitzone, Top 50, Zomer, Tomorrowland |
 | Radio 10 (8) | Radio 10, 60s & 70s, 80s, 90s, Disco Classics, Soul & Jazz, Non-Stop, Top 4000 |
 | Sky Radio (10) | Sky Radio, Hits, Love Songs, Non-Stop, 00s & 10s, Christmas, 80s, Smooth Hits, Summer Hits, Top 1000 |
@@ -241,7 +243,7 @@ De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien 
 | Sublime (5) | Sublime, Jazz, R&B 90s & 00s, Soul Classics, Sunday Chill |
 | Radio Noordzee (1) | Radio Noordzee |
 | BNR (2) | BNR Nieuwsradio, Business Beats |
-| Regionaal (14) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost, Joy Radio |
+| Regionaal (18) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost, Joy Radio, Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL |
 
 </details>
 
@@ -264,6 +266,10 @@ De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien 
 | Radio Oost | — | Ja |
 | NH Radio | — | — |
 | Omroep Flevoland Radio | — | — |
+| Drechtstad FM | — | — |
+| 1Achterhoek | — | — |
+| Tukker FM | — | — |
+| RADIONL | — | — |
 
 ICY levert geen begintijd of speelduur. `observed_at` is het tijdstip waarop de integratie het nummer waarnam; deze tijd wordt ook gebruikt voor de lokale geschiedenis, niet als exacte uitzendtijd. Een leeg of ongeldig streamlabel geeft geen actuele track. Alleen geselecteerde ICY-zenders worden eenmaal per minuut bemonsterd (maximaal twee kleine audioblokken, geen audio-opslag of -doorgifte). Afhankelijk van de metadata-interval en streamrespons gebruikt dit extra netwerkverkeer. Bij een herhaald identiek label wordt conservatief één geschiedenisitem bijgehouden. De bestaande MusicBrainz/Cover Art Archive-fallback kan albumhoezen vinden. De regionale gidsen hebben geen betrouwbaar apart presentatorenveld; DJ blijft onbekend. Brabant gebruikt de volgende gepubliceerde starttijd als einde; een laatste blok zonder bevestigde eindtijd wordt niet getoond.
 
@@ -400,7 +406,7 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Entiteiten
 
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. De acht regionale stations zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Naast de gedeelde luistertijdsensor zijn er afspeeloverzichtsensoren voor actieve spelers, afspeelbron en een bevestigde Spotify-playlist wanneer bekend.
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. Zenders zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Naast de gedeelde luistertijdsensor zijn er afspeeloverzichtsensoren voor actieve spelers, afspeelbron en een bevestigde Spotify-playlist wanneer bekend.
 
 Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. De bestaande URL-sensoren blijven compatibel.
 
@@ -487,7 +493,7 @@ Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home As
 
 Top 2000 blijft een zelfstandige integratie.
 
-Volledig in hoofdletters aangeleverde songtitels van de Radio 538-familie worden automatisch leesbaar gemaakt; reeds gemengde titels en artiestennamen blijven behouden.
+Volledig in hoofdletters aangeleverde songtitels en artiestennamen van de Radio 538-familie en Joy Radio worden automatisch leesbaar gemaakt. Bestaande gemengde schrijfwijzen en bekende artiestenstijlen blijven behouden; de correctie is een benadering wanneer de bron alleen hoofdletters levert.
 
 </details>
 

@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 import aiohttp
 
 from .api import Track, clean_text, broadcast_marker, broadcast_kind
-from .titles import format_538_title
+from .titles import format_538_title, format_artist_name
 from dataclasses import replace
 
 # Strictly limited to streams whose artist-title order has been verified live.
@@ -74,7 +74,7 @@ class RegionalProvider:
                                 if (track.artist or "").casefold() == "joy radio":
                                     track = EMPTY
                                 elif track.title:
-                                    track = replace(track, title=format_538_title(track.title))
+                                    track = replace(track, artist=format_artist_name(track.artist), title=format_538_title(track.title))
                             break
         except (aiohttp.ClientError, asyncio.TimeoutError, asyncio.IncompleteReadError, ValueError):
             pass

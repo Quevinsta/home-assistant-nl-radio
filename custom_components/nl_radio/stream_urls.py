@@ -17,6 +17,8 @@ def playback_url(station, platform):
         return url
     # Mediahuis uses extensionless MP3 mounts; other known MP3 endpoints
     # explicitly end in -mp3, _mp3 or /mp3. Do not guess custom/AAC formats.
-    if station.provider == "mediahuis" or path.endswith(("-mp3", "_mp3", "/mp3")):
+    if station.provider == "mediahuis" or station.id in {
+        "regional_drechtstad", "regional_1achterhoek", "regional_tukker", "regional_radionl",
+    } or path.endswith(("-mp3", "_mp3", "/mp3")):
         return SONOS_RADIO_PREFIX + url
     return url

@@ -55,13 +55,19 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(restored.snapshot(),self.history.snapshot())
         self.assertFalse(restored.update({"a":track()}, NOW))
 
-    def test_existing_538_history_is_normalized_without_duplicates(self):
-        old = PlaylistHistory(["radio_538", "a"])
-        old.update({"radio_538": track(title="FEVER DREAM"), "a": track(title="FEVER DREAM")}, NOW)
-        restored = PlaylistHistory(["radio_538", "a"], old.snapshot())
-        self.assertEqual(restored.rows("radio_538")[0]["title"], "Fever Dream")
+    def test_existing_538_and_joy_history_is_normalized_without_duplicates(self):
+        # Simulate a stored playlist written before artist normalization existed.
+        old = {"artist": "ALEX WARREN", "title": "FEVER DREAM", "started_at": NOW.isoformat(),
+               "duration": 240, "album_art": "https://cdn.example/a.png"}
+        restored = PlaylistHistory(["radio_538", "regional_joy", "a"],
+            {station: [dict(old)] for station in ["radio_538", "regional_joy", "a"]})
+        for station in ("radio_538", "regional_joy"):
+            self.assertEqual(restored.rows(station)[0]["title"], "Fever Dream")
+            self.assertEqual(restored.rows(station)[0]["artist"], "Alex Warren")
+            self.assertFalse(restored.update({station: track(title="Fever Dream", artist="Alex Warren")}, NOW))
+            self.assertEqual(len(restored.rows(station)), 1)
         self.assertEqual(restored.rows("a")[0]["title"], "FEVER DREAM")
-        self.assertFalse(restored.update({"radio_538": track(title="Fever Dream")}, NOW))
+        self.assertEqual(restored.rows("a")[0]["artist"], "ALEX WARREN")
 
     def test_corrupt_storage(self):
         data={"a":[None,{},{"artist":"A","title":"B","started_at":"bad","duration":5}], "fake":[{}]}

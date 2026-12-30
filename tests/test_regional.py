@@ -70,7 +70,7 @@ class RegionalTests(unittest.IsolatedAsyncioTestCase):
             await web.TCPSite(runner,'127.0.0.1',0).start()
             async with ClientSession() as session:
                 result=await RegionalProvider(session).fetch('regional',[replace(station,stream_url=f'http://127.0.0.1:{runner.addresses[0][1]}/')])
-                self.assertEqual((result[station.id].artist,result[station.id].title),('WILL SMITH','Miami'))
+                self.assertEqual((result[station.id].artist,result[station.id].title),('Will Smith','Miami'))
         finally: await runner.cleanup()
 
     def test_regiogroei_channel_date_and_literal_only(self):

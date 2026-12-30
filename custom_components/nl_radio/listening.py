@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 
 from .const import STATIONS
 from .station_colors import station_color
+from .titles import CAPS_METADATA_IDS, format_artist_name, format_538_title
 from .stream_urls import SONOS_RADIO_PREFIX
 
 
@@ -262,6 +263,8 @@ class ListeningMeter:
             track = tracks.get(station_id) if metadata_available else None
             current = track if track and track.is_current(now) else None
             player_track = self.player_tracks.get(player)
+            if player_track and station_id in CAPS_METADATA_IDS:
+                player_track = (format_artist_name(player_track[0]), format_538_title(player_track[1]))
             result[player] = {"station_key": station_id, "station": station.name,
                               "station_color": station_color(station),
                               "artist": current.artist if current else None,

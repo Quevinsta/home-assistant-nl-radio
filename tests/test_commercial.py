@@ -56,10 +56,26 @@ class Parse(unittest.TestCase):
             raw = xml(station.key).replace(b"Title & More", b"FEVER DREAM").replace(b">Artist<", b">ALEX WARREN<")
             track = c.parse_triton(raw, station.key, NOW)
             self.assertEqual(track.title, "Fever Dream")
-            self.assertEqual(track.artist, "ALEX WARREN")
+            self.assertEqual(track.artist, "Alex Warren")
         for station in (s for s in STATIONS if s.provider == "talpa" and s.brand != "538"):
-            raw = xml(station.key).replace(b"Title & More", b"FEVER DREAM")
-            self.assertEqual(c.parse_triton(raw, station.key, NOW).title, "FEVER DREAM")
+            raw = xml(station.key).replace(b"Title & More", b"FEVER DREAM").replace(b">Artist<", b">ALEX WARREN<")
+            track = c.parse_triton(raw, station.key, NOW)
+            self.assertEqual(track.title, "FEVER DREAM")
+            self.assertEqual(track.artist, "ALEX WARREN")
+
+    def test_artist_casing_preserves_recognizable_styles(self):
+        for artist, expected in (
+            ("ARMIN VAN BUUREN", "Armin van Buuren"),
+            ("DJ TIËSTO", "DJ Tiësto"), ("ABBA", "ABBA"), ("AC/DC", "AC/DC"),
+            ("A-HA", "a-ha"), ("P!NK", "P!nk"), ("SZA", "SZA"),
+            ("DAVID GUETTA FEAT. SIA", "David Guetta feat. Sia"),
+            ("D'ANGELO", "D'Angelo"), ("WILL.I.AM", "will.i.am"),
+            ("deadmau5", "deadmau5"), ("McFly", "McFly"), ("Seal", "Seal"),
+            ("SEAL", "Seal"), ("ALEX WARREN & BTS", "Alex Warren & BTS"),
+        ):
+            with self.subTest(artist=artist):
+                raw = xml("RADIO538").replace(b">Artist<", b">" + artist.replace("&", "&amp;").encode() + b"<")
+                self.assertEqual(c.parse_triton(raw, "RADIO538", NOW).artist, expected)
 
     def test_stale_and_future(self):
         self.assertFalse(c.parse_triton(xml("R", NOW-timedelta(minutes=20)), "R", NOW).is_current(NOW))

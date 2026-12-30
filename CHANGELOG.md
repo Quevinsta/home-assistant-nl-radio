@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Add Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL as stream-only stations, pending dedicated metadata-source validation.
+
+- Normalize fully uppercase artist names from all Radio 538 channels and Joy Radio, including stored history and radio-player metadata fallback. Preserve mixed-case names and common artist stylizations.
+
 ## 1.2.3
 
 - Show “Radioprogramma” (Radio programme) when a radio metadata source is available but has no current track. Distinguish source outages and leave Spotify track information unchanged.

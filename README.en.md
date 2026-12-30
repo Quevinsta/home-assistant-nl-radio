@@ -12,9 +12,11 @@
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.2.3](#new-in-v123) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
+[New in v1.2.3](#new-in-v123) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-100) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
 
 </div>
+
+> The main branch station list includes upcoming changes. The five new stations currently have stream-only support.
 
 > Independent community project by Quevinsta. Current stable release: [**v1.2.3**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.3). Not every hardware combination has been individually tested.
 
@@ -23,7 +25,7 @@
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
-| **95** | **14** | **29** | **10** |
+| **100** | **18** | **29** | **10** |
 
 ## Screenshots
 
@@ -56,7 +58,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 ## Features
 
 **Live radio and programme guides**
-- 95 national, digital and regional stations across 14 radio families; add up to 30 custom streams.
+- 100 national, digital and regional stations across 14 radio families; add up to 30 custom streams.
 - Live artist/title, album artwork as native image entities, programme guides and presenters where provided, and recent tracks.
 - Direct radio playback through compatible Home Assistant players and Media Browser.
 
@@ -212,11 +214,11 @@ under **Settings → Appearance**, choose Automatic to follow the calendar, or c
 
 Use **Settings → Devices & services → NL Radio → Configure** to select a 30, 45 or 60-second metadata refresh interval (30 remains the default). A 60-second interval halves scheduled metadata rounds, not all other requests. At most 12 music metadata requests run concurrently; repeated brand outages trigger bounded retry backoff. Programme guides retain their own interval. Up to 1024 verified artwork links are retained for up to 24 hours, including across restart; no cover image files are stored on disk. Album and station images share a 16 MiB memory cache and four parallel downloads. **Source status** shows the cover source or search state for current tracks. Outside Mediahuis, missing artwork without an ISRC can use Deezer as a fallback after MusicBrainz.
 
-## Stations (95)
+## Stations (100)
 
-95 national, digital and regional stations, covering all Dutch provinces. Expand one of the fourteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
+100 national, digital and regional stations, covering all Dutch provinces. Expand one of the fourteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
 
-See the [complete station selection](README.md#zenders-95) in the Dutch README.
+See the [complete station selection](README.md#zenders-100) in the Dutch README.
 
 <details>
 <summary><strong>Radio families</strong></summary>
@@ -331,7 +333,7 @@ Native album-cover and station-logo image entities, music metadata, programme in
 <details>
 <summary><strong>Entities, attributes, polling and playlist history</strong></summary>
 
-Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; a fallback lookup is available. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 86 music-metadata stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, eight stations without music metadata with two base entities each, and a shared listening-time sensor. Additional playback overview sensors expose the active player count, source and confirmed Spotify playlist when known. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; a fallback lookup is available. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 87 metadata-capable stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, 13 stream-only stations with two base entities each, and a shared listening-time sensor. Additional playback overview sensors expose the active player count, source and confirmed Spotify playlist when known. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
 
 The recently played tracks sensor stores up to 25 observed tracks per selected station, newest first. Its state is the count; the `tracks` attribute contains `artist`, `title`, `started_at` (UTC), `duration` (seconds) and optional `album_art`. History starts when the feature is installed (no historical backfill), uses no extra network requests and retains data during source outages and restarts. Deselection stops collection but retains previous history; removing the integration entry deletes its history. The track list is excluded from Recorder.
 
@@ -371,7 +373,7 @@ After v1.0.0, continue compatibility and device testing across Home Assistant in
 
 This independent community project is not affiliated with any radio station or broadcaster.
 
-All-uppercase song titles from the Radio 538 family are formatted for readability; mixed-case titles and artist names remain unchanged.
+All-uppercase song titles and artist names from the Radio 538 family and Joy Radio are formatted for readability. Existing mixed case and recognized artist stylizations are preserved; formatting is best effort when the source provides uppercase only.
 
 Questions or issues? Use [GitHub Issues](https://github.com/Quevinsta/home-assistant-nl-radio/issues).
 

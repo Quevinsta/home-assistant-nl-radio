@@ -25,6 +25,7 @@ STATION_COLORS = {
     "npo_radio5": (255, 210, 0),
     "npo_funx": (195, 85, 255),
     "npo_blend": (200, 110, 255),
+    "npo_sterrennl": (255, 140, 0),
     "regional_brabant": (255, 50, 50),
     "regional_utrecht": (255, 50, 50),
     "regional_flevoland": (255, 50, 50),
@@ -38,6 +39,10 @@ STATION_COLORS = {
     "regional_rijnmond": (0, 175, 255),
     "regional_west": (255, 90, 180),
     "regional_joy": (220, 225, 75),
+    "regional_drechtstad": (0, 155, 255),
+    "regional_1achterhoek": (0, 155, 255),
+    "regional_tukker": (255, 200, 0),
+    "regional_radionl": (255, 140, 0),
     "regional_oost": (0, 180, 255),
 }
 

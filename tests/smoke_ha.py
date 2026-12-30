@@ -42,6 +42,7 @@ async def main():
             from custom_components.nl_radio import config_flow
             from custom_components import nl_radio
             from custom_components.nl_radio.const import STATIONS, DEFAULT_STATIONS
+            stream_only_count = sum(s.provider == "stream_only" for s in STATIONS)
             from custom_components.nl_radio.programmes import ProgrammeClient, Programme, SOURCES
             from datetime import timedelta
             programme_failed = set()
@@ -218,7 +219,7 @@ async def main():
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
                 await entry.runtime_data.programmes.async_refresh()
                 all_ids=ids(entry)
-                assert len(all_ids)==(len(STATIONS)-8)*11+8*2+2*len(SOURCES)+1,len(all_ids)
+                assert len(all_ids)==(len(STATIONS)-stream_only_count)*11+stream_only_count*2+2*len(SOURCES)+1,len(all_ids)
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert set(initial)<=set(all_ids)
                 regional_now = next(hass.states.get(i) for i in all_ids if hass.states.get(i).attributes.get("station_key")=="regional_brabant" and hass.states.get(i).attributes.get("nl_radio_kind")=="now_playing")
@@ -241,7 +242,7 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 assert len(entry.runtime_data.history.rows(DEFAULT_STATIONS[0])) == 2
                 assert hass.states.get(example_history).state == "2"
-                assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)-8
+                assert sum(hass.states.get(i).state=="on" for i in all_ids)==len(STATIONS)-stream_only_count
                 # Reconfigure with all stations selected: every subgroup remembers its state.
                 reconfig = await hass.config_entries.flow.async_init("nl_radio", context={"source": "reconfigure", "entry_id": entry.entry_id})
                 check_form(reconfig, [s.id for s in STATIONS])
@@ -289,7 +290,7 @@ async def main():
                 from custom_components.nl_radio.diagnostics import async_get_config_entry_diagnostics
                 diagnostics = await async_get_config_entry_diagnostics(hass, entry)
                 assert len(diagnostics["stations"]) == len(STATIONS)
-                assert sum(r["metadata_supported"] for r in diagnostics["stations"]) == 86
+                assert sum(r["metadata_supported"] for r in diagnostics["stations"]) == sum(s.provider != "stream_only" for s in STATIONS)
                 player = "media_player.test"
                 hass.states.async_set(player,"playing",{"media_content_id":item.url})
                 await hass.async_block_till_done()
@@ -386,7 +387,7 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert not entry.runtime_data.last_update_success
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-8)*8
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-stream_only_count)*8
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert hass.states.get(example_history).state == "2"
                 failed.clear()

@@ -97,6 +97,8 @@ STATIONS = (
     npo("radio5", "NPO Radio 5", "https://www.nporadio5.nl/", "radio5"),
     npo("funx", "NPO FunX", "https://www.funx.nl/", "funx"),
     npo("blend", "NPO Blend", "https://www.npoblend.nl/", "npoblend"),
+    Station("npo_sterrennl", "NPO Sterren NL", "stream_only", "npo", "sterrennl",
+            "https://icecast.omroep.nl/radio2-sterrennl-mp3", "https://www.nporadio5.nl/sterrennl/", "NPO"),
     talpa('538', 'radio_538', 'Radio 538', 'RADIO538',
           'https://www.538.nl/zenders/radio-538'),
     talpa('538', 'radio_538_dance_department', '538 Dance Department', 'TLPSTR01',
@@ -224,6 +226,14 @@ STATIONS = (
             "https://d3jhv0ayn0z3fg.cloudfront.net/icecast/omroepwest/radio", "https://www.omroepwest.nl/", "Radio West"),
     Station("regional_joy", "Joy Radio", "regional_icy", "regional", "joy",
             "https://stream.joyradio.nl/joyradio", "https://joyradio.nl/", "Joy Radio"),
+    Station("regional_drechtstad", "Drechtstad FM", "stream_only", "regional", "drechtstad",
+            "https://ms3ic.mx-cd.net/107-660395/drechtstad_FM", "https://www.rtvdordrecht.nl/", "RTV Dordrecht"),
+    Station("regional_1achterhoek", "1Achterhoek", "stream_only", "regional", "1achterhoek",
+            "https://nlpo.stream.vip/achterhoek/mp3-192/nlpo.stream.vip/", "https://www.1achterhoek.nl/", "1Achterhoek"),
+    Station("regional_tukker", "Tukker FM", "stream_only", "regional", "tukker",
+            "https://stream.tukkerfm.nl/tukkerfm", "https://tukker.fm/", "Tukker FM"),
+    Station("regional_radionl", "RADIONL", "stream_only", "regional", "radionl",
+            "https://stream.radionl.fm/radionl", "https://radionl.fm/", "RADIONL"),
     Station("regional_oost", "Radio Oost", "stream_only", "regional", "oost",
             "https://streams.rtvoost.nl/audio/oost/mp3", "https://www.oost.nl/", "Radio Oost"),
 )
@@ -241,7 +251,7 @@ MAIN_STATION_BY_BRAND = {
 }
 NPO_STATION_ORDER = (
     "npo_radio1", "npo_radio2", "npo_3fm", "npo_klassiek",
-    "npo_radio5", "npo_funx", "npo_blend",
+    "npo_radio5", "npo_funx", "npo_blend", "npo_sterrennl",
 )
 
 
