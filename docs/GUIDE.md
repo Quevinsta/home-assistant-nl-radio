@@ -4,14 +4,14 @@
 
 [Installation](#installation) · [Control Center](#radio-control-center) · [Stations](#stations-100) · [Dashboard cards](#dashboard-card) · [Blueprints](#blueprints) · [Entities](#entities) · [FAQ](#frequently-asked-questions) · [Screenshots](#screenshots)
 
-> Independent community project by Quevinsta. Current stable release: [**v1.3.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.0). Not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.3.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1). Not every hardware combination has been individually tested.
 
 > [!IMPORTANT]
 > **Music Assistant is required for full NL Radio functionality, including Spotify.** Install the Music Assistant server and its [Home Assistant integration](https://www.home-assistant.io/integrations/music_assistant/). Radio entities and supported direct radio streams remain available without Music Assistant, but Spotify and Music Assistant-specific controls do not.
 
 | Radio stations | Regional stations | Programme guides | Standalone cards |
 | :---: | :---: | :---: | :---: |
-| **100** | **18** | **29** | **10** |
+| **100** | **18** | **33** | **10** |
 
 ## Screenshots
 
@@ -62,9 +62,15 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
+## New in v1.3.1
+
+- **Station coverage:** logo URLs for Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL. Dedicated track metadata and cover fallback for the latter three; programme guides for Drechtstad FM, 1Achterhoek, RADIONL (partial) and Sterren NL. Dedicated track feeds for Drechtstad FM and 1Achterhoek and a Tukker FM guide are still unconfirmed.
+- **Artist names:** normalize uppercase artist names on all JOE and Qmusic channels, including saved history and player fallback, while leaving song titles unchanged.
+- Actual hardware playback remains untested; external artwork URLs may change.
+
 ## New in v1.3.0
 
-- **100 radio stations:** Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL. Select them via **Settings → Devices & services → NL Radio → Reconfigure**. Initially stream-only; dedicated metadata, programme guides and station logos are not yet validated. Live playback on hardware has not been tested.
+- **100 radio stations:** Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL. Select them via **Settings → Devices & services → NL Radio → Reconfigure**. Initially stream-only; see v1.3.1 for expanded support. Live playback on hardware has not been tested.
 - **Metadata:** fully uppercase artist names on 538 and Joy Radio are formatted for readability, preserving recognizable stylizations such as ABBA, AC/DC and P!nk. Saved listening history and radio-specific player metadata fallback are also normalized.
 
 ## New in v1.2.3
@@ -89,7 +95,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - **Automations:** additional playback overview sensors, group actions and a Multiroom radio alarm.
 - Existing radio entities, dashboard cards and improvements from v1.1.6 remain available.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.0) · [Full changelog](../CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1) · [Full changelog](../CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
@@ -209,7 +215,7 @@ Use **Settings → Devices & services → NL Radio → Configure** to select a 3
 
 100 national, digital and regional stations, covering all Dutch provinces. Expand one of the fourteen initially collapsed radio families labeled with their station brands and check the stations you want, or turn on **Add all radio stations** to select all at once; the five Veronica channels are selected by default. Change selection using **Settings > Devices & services > NL Radio > Reconfigure**.
 
-See the [complete station selection](HANDLEIDING.md#zenders-100) in the Dutch README.
+See the [complete station selection](HANDLEIDING.md#zenders-100) in the Dutch guide.
 
 <details>
 <summary><strong>Radio families</strong></summary>
@@ -219,7 +225,7 @@ See the [complete station selection](HANDLEIDING.md#zenders-100) in the Dutch RE
 | Radio Veronica (5) | Radio Veronica, Non-Stop, 80s, Rock Radio, Top 3000 |
 | 100% NL (5) | 100% NL, Non-stop, Feest, 70s & 80s, 90s & 00s |
 | SLAM! (10) | SLAM!, Non-stop, Housuh in de Pauzuh, MixMarathon, 90s, 00s, 10s, The Boom Room, WKNDMX, Juize |
-| NPO (7) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend |
+| NPO (8) | NPO Radio 1, NPO Radio 2, NPO 3FM, NPO Klassiek, NPO Radio 5, NPO FunX, NPO Blend, NPO Sterren NL |
 | Radio 538 (12) | Radio 538, Non-Stop, Greatest Hits, 90s, Ochtendshow, Ibiza, Dance Department, Party, Hitzone, Top 50, Zomer, Tomorrowland |
 | Radio 10 (8) | Radio 10, 60s & 70s, 80s, 90s, Disco Classics, Soul & Jazz, Non-Stop, Top 4000 |
 | Sky Radio (10) | Sky Radio, Hits, Love Songs, Non-Stop, 00s & 10s, Christmas, 80s, Smooth Hits, Summer Hits, Top 1000 |
@@ -229,7 +235,7 @@ See the [complete station selection](HANDLEIDING.md#zenders-100) in the Dutch RE
 | Sublime (5) | Sublime, Jazz, R&B 90s & 00s, Soul Classics, Sunday Chill |
 | Radio Noordzee (1) | Radio Noordzee |
 | BNR (2) | BNR Nieuwsradio, Business Beats |
-| Regional (14) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost, Joy Radio |
+| Regional (18) | Omroep Brabant Radio, Radio M Utrecht, Omroep Flevoland Radio, L1 Radio, Omroep Zeeland Radio, Omrop Fryslân Radio, Radio Drenthe, Radio Gelderland, Radio Noord, NH Radio, Radio Rijnmond, Radio West, Radio Oost, Joy Radio, Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL |
 
 </details>
 
@@ -238,7 +244,7 @@ See the [complete station selection](HANDLEIDING.md#zenders-100) in the Dutch RE
 
 - Music: Omroep Brabant, Zeeland, Fryslân, Gelderland, Rijnmond and Joy Radio expose artist/title in their own ICY audio streams. Cover lookup and local history are available. `observed_at` records detection time, not broadcast start; duration and exact start remain unknown. Only selected ICY stations are sampled every 60 seconds, reading at most two bounded audio blocks; audio is not stored or relayed. This adds network traffic. Identical consecutive labels are conservatively deduplicated.
 - Programme guide: those five plus Radio M Utrecht, L1, Drenthe, Noord, West and Oost (eleven in total). Official regional guides do not expose reliable structured presenter names, so they remain unknown. Brabant guide derives end from the next listed start and omits the final slot without a confirmed end.
-- NH Radio and Omroep Flevoland remain stream-only; six other regional stations have programme but no verified music metadata.
+- Tukker FM and RADIONL now expose live web-card track metadata (observation time rather than precise start/duration). Drechtstad FM, 1Achterhoek and RADIONL have programme sources; RADIONL only publishes a subset of daily slots. NH Radio and Omroep Flevoland remain stream-only without programme guides.
 
 </details>
 
@@ -324,7 +330,7 @@ Native album-cover and station-logo image entities, music metadata, programme in
 <details>
 <summary><strong>Entities, attributes, polling and playlist history</strong></summary>
 
-Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; a fallback lookup is available. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 87 metadata-capable stations have eleven base entities each, plus 58 programme/presenter entities for 29 supported stations, 13 stream-only stations with two base entities each, and a shared listening-time sensor. Additional playback overview sensors expose the active player count, source and confirmed Spotify playlist when known. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
+Each music station has eleven entities including native images: now playing, artist, title, album art URL, start time, duration, stream URL, current metadata flag, recently played tracks, the native album-cover image and station-logo image. Polling is shared by Mediahuis brand and per selected NPO, Triton or DPG station every 30 seconds by default (configurable to 30, 45 or 60 seconds); provider/brand and individual station failures are isolated, with bounded commercial concurrency. Talk programmes may have no current music metadata; NPO Blend and the Triton metadata feed do not directly expose album art; a fallback lookup is available. 538 Ochtendshow returned an empty playlist during verification; its stream is available. Qmusic Thema is seasonal. The 90 metadata-capable stations have eleven base entities each, plus 66 programme/presenter entities for 33 supported stations, 10 stream-only stations with two base entities each, and a shared listening-time sensor. Additional playback overview sensors expose the active player count, source and confirmed Spotify playlist when known. BNR News has no current track metadata; BNR Business Beats reports titles but not duration, so only last-reported metadata is shown. A stream URL remains available when metadata is unavailable.
 
 The recently played tracks sensor stores up to 25 observed tracks per selected station, newest first. Its state is the count; the `tracks` attribute contains `artist`, `title`, `started_at` (UTC), `duration` (seconds) and optional `album_art`. History starts when the feature is installed (no historical backfill), uses no extra network requests and retains data during source outages and restarts. Deselection stops collection but retains previous history; removing the integration entry deletes its history. The track list is excluded from Recorder.
 
@@ -364,7 +370,7 @@ After v1.0.0, continue compatibility and device testing across Home Assistant in
 
 This independent community project is not affiliated with any radio station or broadcaster.
 
-All-uppercase song titles and artist names from the Radio 538 family and Joy Radio are formatted for readability. Existing mixed case and recognized artist stylizations are preserved; formatting is best effort when the source provides uppercase only.
+All-uppercase song titles and artist names from the Radio 538 family and Joy Radio are formatted for readability. Only artist names are normalized for JOE and Qmusic. Existing mixed case and recognized artist stylizations are preserved; formatting is best effort when the source provides uppercase only.
 
 Questions or issues? Use [GitHub Issues](https://github.com/Quevinsta/home-assistant-nl-radio/issues).
 

@@ -4,14 +4,14 @@
 
 [Installatie](#installatie) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-100) · [Dashboardkaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Entiteiten](#entiteiten) · [Veelgestelde vragen](#veelgestelde-vragen) · [Screenshots](#screenshots)
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.3.0**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.0). Niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.3.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1). Niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 > [!IMPORTANT]
 > **Music Assistant is vereist voor de volledige functionaliteit van NL Radio, waaronder Spotify.** Installeer de Music Assistant-server én de bijbehorende [Home Assistant-integratie](https://www.home-assistant.io/integrations/music_assistant/). Zonder Music Assistant blijven radio-entiteiten en ondersteunde directe radiostreams beschikbaar, maar Spotify en Music Assistant-specifieke bediening niet.
 
 | Radiozenders | Regionale zenders | Programmagidsen | Losse kaarten |
 | :---: | :---: | :---: | :---: |
-| **100** | **18** | **29** | **10** |
+| **100** | **18** | **33** | **10** |
 
 ## Screenshots
 
@@ -62,9 +62,15 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
+## Nieuw in v1.3.1
+
+- **Uitgebreide zenderinformatie:** logo-URL’s voor Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL en NPO Sterren NL. Eigen muziekmetadata en albumhoesfallback voor de laatste drie; programmagidsen voor Drechtstad FM, 1Achterhoek, RADIONL (beperkt) en Sterren NL. Nog geen bevestigde eigen muziekfeed voor Drechtstad FM en 1Achterhoek of gids voor Tukker FM.
+- **Artiestennamen:** ook bij JOE en alle Qmusic-zenders worden volledig in hoofdletters aangeleverde artiestennamen gecorrigeerd, inclusief luistergeschiedenis en spelerfallback. Songtitels van die zenders blijven ongewijzigd.
+- Live afspelen op echte hardware is nog niet getest; logo-URL’s zijn geselecteerd, externe afbeeldingen kunnen wijzigen.
+
 ## Nieuw in v1.3.0
 
-- **100 radiozenders:** Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL en NPO Sterren NL zijn toegevoegd. Selecteer ze via **Instellingen → Apparaten & diensten → NL Radio → Opnieuw configureren**. Voorlopig zijn ze alleen beschikbaar als stream; eigen nummerinformatie, programmagids en zenderlogo zijn nog niet gevalideerd. Afspelen op echte hardware is nog niet getest.
+- **100 radiozenders:** Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL en NPO Sterren NL zijn toegevoegd. Selecteer ze via **Instellingen → Apparaten & diensten → NL Radio → Opnieuw configureren**. Bij v1.3.0 waren ze alleen beschikbaar als stream; zie v1.3.1 voor de uitgebreide ondersteuning. Afspelen op echte hardware is nog niet getest.
 - **Metadata:** volledig in hoofdletters aangeleverde artiestennamen bij 538 en Joy Radio worden leesbaar gemaakt, met behoud van herkenbare schrijfwijzen zoals ABBA, AC/DC en P!nk. Ook de luistergeschiedenis en radio-specifieke spelerfallback worden gecorrigeerd.
 
 ## Nieuw in v1.2.3
@@ -89,7 +95,7 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - **Automatiseringen:** extra afspeeloverzichtsensoren, groepsacties en Multiroom-radiowekker.
 - Alle bestaande radio-entiteiten, dashboardkaarten en verbeteringen uit v1.1.6 blijven beschikbaar.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.0) · [Volledig wijzigingsoverzicht](../CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1) · [Volledig wijzigingsoverzicht](../CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 
@@ -257,12 +263,12 @@ De vijf Veronica-zenders staan standaard geselecteerd. Open een van de veertien 
 | Radio Oost | — | Ja |
 | NH Radio | — | — |
 | Omroep Flevoland Radio | — | — |
-| Drechtstad FM | — | — |
-| 1Achterhoek | — | — |
-| Tukker FM | — | — |
-| RADIONL | — | — |
+| Drechtstad FM | — | Ja |
+| 1Achterhoek | — | Ja |
+| Tukker FM | Ja | — |
+| RADIONL | Ja | Beperkt |
 
-ICY levert geen begintijd of speelduur. `observed_at` is het tijdstip waarop de integratie het nummer waarnam; deze tijd wordt ook gebruikt voor de lokale geschiedenis, niet als exacte uitzendtijd. Een leeg of ongeldig streamlabel geeft geen actuele track. Alleen geselecteerde ICY-zenders worden eenmaal per minuut bemonsterd (maximaal twee kleine audioblokken, geen audio-opslag of -doorgifte). Afhankelijk van de metadata-interval en streamrespons gebruikt dit extra netwerkverkeer. Bij een herhaald identiek label wordt conservatief één geschiedenisitem bijgehouden. De bestaande MusicBrainz/Cover Art Archive-fallback kan albumhoezen vinden. De regionale gidsen hebben geen betrouwbaar apart presentatorenveld; DJ blijft onbekend. Brabant gebruikt de volgende gepubliceerde starttijd als einde; een laatste blok zonder bevestigde eindtijd wordt niet getoond.
+Tukker FM en RADIONL leveren actuele nummerinformatie via de openbare website; de waarneming krijgt een observatietijd, zonder exacte start of duur. ICY levert evenmin een begintijd of speelduur. `observed_at` is het tijdstip waarop de integratie het nummer waarnam; deze tijd wordt ook gebruikt voor de lokale geschiedenis, niet als exacte uitzendtijd. Een leeg of ongeldig streamlabel geeft geen actuele track. Alleen geselecteerde ICY-zenders worden eenmaal per minuut bemonsterd (maximaal twee kleine audioblokken, geen audio-opslag of -doorgifte). Afhankelijk van de metadata-interval en streamrespons gebruikt dit extra netwerkverkeer. Bij een herhaald identiek label wordt conservatief één geschiedenisitem bijgehouden. De bestaande MusicBrainz/Cover Art Archive-fallback kan albumhoezen vinden. De oudere regionale gidsen hebben geen betrouwbaar apart presentatorenveld; RADIONL vermeldt wel geplande presentatoren bij de beschikbare slots. Brabant gebruikt de volgende gepubliceerde starttijd als einde; een laatste blok zonder bevestigde eindtijd wordt niet getoond.
 
 </details>
 
@@ -397,7 +403,7 @@ De integratie is NL/EN vertaald. Blueprintteksten zijn Engels (geen automatische
 
 ## Entiteiten
 
-Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 29 zenders zijn er daarnaast twee programma-entiteiten. Zenders zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Naast de gedeelde luistertijdsensor zijn er afspeeloverzichtsensoren voor actieve spelers, afspeelbron en een bevestigde Spotify-playlist wanneer bekend.
+Per geselecteerde muziekzender één apparaat en elf basisentiteiten. Voor 33 zenders zijn er daarnaast twee programma-entiteiten. Zenders zonder muziekmetadata hebben een stream-URL sensor en een zenderlogo-afbeelding, indien beschikbaar aangevuld met programma-entiteiten. Naast de gedeelde luistertijdsensor zijn er afspeeloverzichtsensoren voor actieve spelers, afspeelbron en een bevestigde Spotify-playlist wanneer bekend.
 
 Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. De bestaande URL-sensoren blijven compatibel.
 
@@ -418,8 +424,8 @@ Albumhoezen en zenderlogo’s zijn als native `image.*`-entiteiten beschikbaar. 
 | Stream-URL | sensor | Directe radiostreamlink |
 | Actuele nummerinformatie | binary_sensor | Metadata is niet verlopen |
 | Recent afgespeelde nummers | sensor | Aantal opgeslagen nummers en playlist in het attribuut `tracks` |
-| Programma (29 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
-| DJ / Presentator (29 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
+| Programma (33 zenders) | sensor | Gepland huidig programma, start/eindtijd en volgend programma |
+| DJ / Presentator (33 zenders) | sensor | Presentatoren indien vermeld of betrouwbaar gekoppeld aan de officiële programmanaam |
 
 De Nu op de radio-sensor bevat attributen zoals `artist`, `title`, `album_art`, `started_at`, `duration`, `stream_url`, `last_reported_track`, `last_reported_at`, `station_key`, `source_station_key`, `provider` en `brand`. De stream-URL sensor bevat ook het attribuut `stream_url`. Verlopen metadata wordt geen actuele muziekstatus; een ontbrekende bron resulteert in onbeschikbare metadata voor de getroffen zenders. De statische stream-URL blijft beschikbaar.
 
@@ -484,7 +490,7 @@ Een centrale coordinator en een providerregistry ontkoppelen bronnen van Home As
 
 Top 2000 blijft een zelfstandige integratie.
 
-Volledig in hoofdletters aangeleverde songtitels en artiestennamen van de Radio 538-familie en Joy Radio worden automatisch leesbaar gemaakt. Bestaande gemengde schrijfwijzen en bekende artiestenstijlen blijven behouden; de correctie is een benadering wanneer de bron alleen hoofdletters levert.
+Volledig in hoofdletters aangeleverde songtitels en artiestennamen van de Radio 538-familie en Joy Radio worden automatisch leesbaar gemaakt. Bij JOE en Qmusic geldt dit alleen voor artiestennamen. Bestaande gemengde schrijfwijzen en bekende artiestenstijlen blijven behouden; de correctie is een benadering wanneer de bron alleen hoofdletters levert.
 
 </details>
 

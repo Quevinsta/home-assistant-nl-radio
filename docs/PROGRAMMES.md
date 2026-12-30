@@ -35,3 +35,12 @@ Op 21 december 2026 retourneerden de zes ongedateerde NPO-pagina’s nog 20 dece
 De officiële BNR-site retourneerde HTTP 403 bij directe aanvragen. De onafhankelijke radiogids https://www.oorboekje.nl/radiogids/21-12-2026/spraak levert gedateerde BNR Nieuwsradio-blokken van 06:00 tot de volgende ochtend. De adapter valideert datum en zender, combineert de twee benodigde uitzenddagen, gebruikt uitsluitend titel, tijd en expliciet vermelde presentator; geen beschrijvingen. Een succesvolle dag wordt 12 uur gecachet (fouten 30 minuten), om de bron zo weinig mogelijk te belasten. De gids is geen bevestiging van de live presentator. BNR Business Beats krijgt geen gekopieerde gids. De programmabron wordt vermeld in de BNR-tab.
 
 De streamsensor markeert `programme_supported` per zender. Het Control Center verbergt de Programmagids-tab bij zenders zonder ondersteunde bron, maar laat de tab staan als een ondersteunde bron tijdelijk faalt. De losse gidskaart blijft expliciet configureerbaar.
+
+## v1.3.1 — vier extra programmagidsen
+
+- **Drechtstad FM:** [officiële radiopagina](https://www.rtvdordrecht.nl/radio), geselecteerde kalenderdatum en programmatitels/tijdsloten; de eindminuut :59 is inclusief. Geen betrouwbare apart vermelde dj.
+- **1Achterhoek:** [officiële weekgids](https://1achterhoek.nl/radio/), de gepubliceerde weekdag en tijdsloten. Een naam in een programmaregel wordt niet automatisch als dj beschouwd.
+- **RADIONL:** [officiële programmeringspagina](https://radionl.fm/programmering), alleen de beschikbare blokken van vandaag met eventuele presentator; geen garantie op een volledige dag.
+- **Sterren NL:** [officiële programmering](https://www.nporadio5.nl/sterrennl/programmering), gedateerde programmaverwijzingen met tijden en titel. De vorige dag kan een nachtprogramma aanvullen.
+
+De adapters zijn met lokale fixtures getest. Tukker FM heeft nog geen ondersteunde programmagids. Het totale aantal ondersteunde programmagidsbronnen is 33.

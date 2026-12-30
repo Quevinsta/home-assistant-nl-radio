@@ -103,3 +103,11 @@ Voor Mediahuis: publieke Deezer-zoekinterface `https://api.deezer.com/search/tra
 ## Albumhoesbronnen en belasting (bèta 22)
 
 Deezer en MusicBrainz/Cover Art Archive blijven de onafhankelijke bronnen. Bij een track zonder ISRC buiten Mediahuis gebruikt de resolver zo nodig ook Deezer, met dezelfde strenge artiest-, titel- en albumartiestcontrole. Bèta 21-titelmatching voor Veronica blijft intact. De URL-cache bewaart geverifieerde links maximaal 24 uur, ook na herstart, met een gehashte sleutel in plaats van de leesbare artiest/titel. Geen afbeeldingen op schijf. De iTunes Search API is niet toegevoegd: de [Apple-documentatie](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/) beperkt gebruik van promotioneel beeldmateriaal. Dit is geen bevestiging van gebruiksrechten van andere providers.
+
+## v1.3.1 — nieuwe zenders
+
+- **NPO Sterren NL:** openbare JSON-feed `https://www.nporadio5.nl/sterrennl/api/tracks` retourneerde op 30 december 2026 actuele artiest, titel, begin- en eindtijd en waar beschikbaar albumhoezen. De bestaande NPO-adapter verwerkt dit formaat.
+- **RADIONL** en **Tukker FM:** openbare [RADIONL-programmering](https://radionl.fm/programmering) en [Tukker FM-playlist](https://tukker.fm/playlist) tonen een actuele trackkaart en recente tijden. De nieuwe HTML-adapter leest uitsluitend deze zichtbare velden, zonder audio of scripts uit te voeren. Bij ongeldige of verouderde waarnemingen wordt geen actuele track getoond. Albumhoezen worden alleen van het toegestane afbeeldingspad geaccepteerd; bestaande coverfallback blijft werken.
+- **Drechtstad FM** en **1Achterhoek:** nog geen bevestigde rechtstreeks uitleesbare eigen trackmetadatafeed. De streams en onafhankelijke programmagids blijven beschikbaar.
+
+De nieuwe adapters zijn offline getest; daadwerkelijk afspelen op hardware is niet gevalideerd. Volledig in hoofdletters aangeleverde artiestennamen van JOE en Qmusic worden leesbaar gemaakt zonder de songtitel aan te passen.

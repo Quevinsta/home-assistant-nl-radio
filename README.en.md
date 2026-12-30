@@ -23,14 +23,14 @@ Listen to Dutch radio, discover what's playing and control radio and Spotify fro
 
 ## Features
 
-- **Live radio:** 100 national, digital and regional stations; current artist and title, album artwork, recent tracks, programme guides and presenters where available (29 supported guides). Add up to 30 custom streams.
+- **Live radio:** 100 national, digital and regional stations; current artist and title, album artwork, recent tracks, programme guides and presenters where available (33 supported guides). Add up to 30 custom streams.
 - **Control Center:** desktop, mobile, fullscreen and mini player; customize colors, themes, favorite stations and tracks.
 - **Spotify:** dedicated playback page, library, playlists and queue through Music Assistant.
 - **Multiroom and Sonos:** central speaker selection, supported grouping and individual volumes. Choose a slider or +/− buttons.
 - **Home Assistant:** ten standalone dashboard cards, sensors, Media Browser and eight blueprints including AWTRIX 3/NG and radio alarms.
 - **Listening statistics:** listening time, session history, CSV export, preference backup and privacy-friendly diagnostics.
 
-**Please note:** the five new stations are currently stream-only. Live playback, dedicated track metadata, album artwork, station logos and programme guides have not yet been validated.
+**Please note:** Drechtstad FM and 1Achterhoek have station logos and programme guides, but no confirmed dedicated track feed yet. RADIONL has a partial guide; Tukker FM has no supported guide yet. Live playback of the five new stations on actual hardware has not been tested.
 
 ## Installation
 

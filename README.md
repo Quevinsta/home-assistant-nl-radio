@@ -23,14 +23,14 @@ Luister naar Nederlandse radio, ontdek wat er nu speelt en bedien radio en Spoti
 
 ## Functies
 
-- **Live radio:** 100 landelijke, digitale en regionale zenders; waar beschikbaar actuele artiest en titel, albumhoes, recente nummers, programmagids en dj-informatie (29 ondersteunde gidsen). Voeg maximaal 30 eigen streams toe.
+- **Live radio:** 100 landelijke, digitale en regionale zenders; waar beschikbaar actuele artiest en titel, albumhoes, recente nummers, programmagids en dj-informatie (33 ondersteunde gidsen). Voeg maximaal 30 eigen streams toe.
 - **Control Center:** desktop, mobiel, fullscreen en minispeler; personaliseer kleuren, thema’s, favoriete zenders en nummers.
 - **Spotify:** eigen afspeelpagina met bibliotheek, playlists en wachtrij via Music Assistant.
 - **Multiroom en Sonos:** centrale speakerselectie, groepsbediening en volume per speaker waar ondersteund. Kies tussen een slider en +/− knoppen.
 - **Home Assistant:** tien losse dashboardkaarten, sensoren, Media Browser en acht blueprints, waaronder AWTRIX 3/NG en radiowekker.
 - **Luisterstatistieken:** luistertijd, sessiegeschiedenis, CSV-export, voorkeurenback-up en privacyvriendelijke diagnostiek.
 
-**Let op:** de vijf nieuwe zenders zijn voorlopig stream-only. Live afspelen, eigen nummerinformatie, albumhoezen, zenderlogo’s en programmagidsen zijn nog niet gevalideerd.
+**Let op:** voor Drechtstad FM en 1Achterhoek zijn zenderlogo’s en programmagidsen toegevoegd, maar er is nog geen bevestigde bron voor eigen nummerinformatie. RADIONL toont een beperkte gids; Tukker FM heeft nog geen ondersteunde programmagids. Live afspelen van de vijf nieuwe stations op echte hardware is nog niet getest.
 
 ## Installatie
 

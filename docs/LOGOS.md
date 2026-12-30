@@ -22,3 +22,7 @@ Op 21 december 2026 zijn de werkelijk geselecteerde logo-URL's van alle 94 stati
 Bij ontbreken van een albumhoes behoudt het logo in het Control Center (inclusief fullscreen) en de dashboardkaart zijn maximale oorspronkelijke afbeeldingsgrootte via CSS `object-fit: scale-down`. Albumhoezen behouden hun normale weergave. Bij latere bronstoringen is het lokale NL-logo de fallback. De resultaten zijn een momentopname: externe afbeeldingen kunnen wijzigen of verdwijnen.
 
 **Aanvulling v1.1.2:** Joy Radio gebruikt het officiële vierkante logo (1080 × 1080), opgehaald en gedecodeerd op 22 december 2026. De oorspronkelijke audit hierboven blijft een historische momentopname van 94 stations.
+
+## v1.3.1 — vijf aanvullende zenderlogo’s
+
+Voor 1Achterhoek, Tukker FM, RADIONL en NPO Sterren NL zijn logo-URL’s van de eigen websites geselecteerd. Voor Drechtstad FM wordt de publieke zenderafbeelding uit de Tuninga Radio-catalogus gebruikt. De logo’s worden extern opgehaald, niet meegeleverd; de lokale NL Radio-afbeelding blijft fallback bij bronproblemen. De nieuwe URL’s zijn opgenomen in de allowlist en met lokale tests gecontroleerd; een nieuwe volledige afbeeldingsdecoder-audit is niet uitgevoerd.
