@@ -101,6 +101,20 @@ class Parse(unittest.TestCase):
         self.assertEqual(t.duration, 213)
         self.assertTrue(t.is_current(NOW))
         self.assertEqual(t.artwork, "https://cdn-radio.dpgmedia.net/example/cover.jpg")
+    def test_joe_and_qmusic_artist_casing_only(self):
+        for station in (s for s in STATIONS if s.brand in {"joe", "qmusic"}):
+            for artist, expected in (("TAYLOR SWIFT", "Taylor Swift"), ("ABBA", "ABBA"), ("AC/DC", "AC/DC"), ("McFly", "McFly")):
+                with self.subTest(station=station.id, artist=artist):
+                    payload = qpayload()
+                    payload["played_tracks"][0].update(artist={"name": artist}, title="ALL CAPS TITLE")
+                    track = c.parse_qmusic(payload, NOW, station.id)
+                    self.assertEqual(track.artist, expected)
+                    self.assertEqual(track.title, "ALL CAPS TITLE")
+                    self.assertEqual(track.duration, 213)
+        payload = qpayload()
+        payload["played_tracks"][0]["artist"]["name"] = "TAYLOR SWIFT"
+        self.assertEqual(c.parse_qmusic(payload, NOW).artist, "TAYLOR SWIFT")
+
     def test_unsafe_art(self):
         for v in ("//evil.example/x", "https://evil.example/x", "https://cdn-radio.dpgmedia.net@evil.example/x",
                   "/\\evil.example/x", "https://cdn-radio.dpgmedia.net:81/x"):
@@ -121,7 +135,9 @@ class HTTP(unittest.IsolatedAsyncioTestCase):
         requests = []
         async def handler(request):
             requests.append((request.path, request.query["_station_id"]))
-            return web.json_response(qpayload())
+            payload = qpayload()
+            payload["played_tracks"][0]["artist"]["name"] = "TAYLOR SWIFT"
+            return web.json_response(payload)
         app = web.Application()
         app.router.add_get("/main", handler)
         app.router.add_get("/nonstop", handler)
@@ -135,6 +151,7 @@ class HTTP(unittest.IsolatedAsyncioTestCase):
                 async with ClientSession() as session:
                     tracks = await api.RadioClient(session, chosen).fetch()
                     self.assertEqual(set(tracks), {s.id for s in chosen})
+                    self.assertTrue(all(t.artist == "Taylor Swift" for t in tracks.values()))
                     self.assertCountEqual(requests, [("/main","joe_nl"),("/nonstop","joe_nl_nonstop")])
         finally:
             await runner.cleanup()

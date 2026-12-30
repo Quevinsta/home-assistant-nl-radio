@@ -69,6 +69,16 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(restored.rows("a")[0]["title"], "FEVER DREAM")
         self.assertEqual(restored.rows("a")[0]["artist"], "ALEX WARREN")
 
+    def test_joe_qmusic_artist_history_normalizes_without_title_changes(self):
+        from test_api import STATIONS
+        ids = [s.id for s in STATIONS if s.brand in {"joe", "qmusic"}]
+        old = {"artist": "TAYLOR SWIFT", "title": "ALL CAPS TITLE", "started_at": NOW.isoformat(), "duration": 240, "album_art":"https://cdn.example/a.png"}
+        restored = PlaylistHistory(ids, {station:[dict(old)] for station in ids})
+        for station in ids:
+            self.assertEqual(restored.rows(station)[0]["artist"], "Taylor Swift")
+            self.assertEqual(restored.rows(station)[0]["title"], "ALL CAPS TITLE")
+            self.assertFalse(restored.update({station: track(artist="Taylor Swift", title="ALL CAPS TITLE")}, NOW))
+
     def test_corrupt_storage(self):
         data={"a":[None,{},{"artist":"A","title":"B","started_at":"bad","duration":5}], "fake":[{}]}
         self.assertEqual(PlaylistHistory(["a"],data).snapshot(),{})

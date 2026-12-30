@@ -173,6 +173,17 @@ class MusicAssistantListeningTest(unittest.TestCase):
         self.m.reconcile([self.ma("a", uri="library://track/23")], 123)
         self.assertEqual(self.m.active_radio({}, now), {})
 
+    def test_joe_qmusic_player_metadata_artist_casing_only(self):
+        from datetime import datetime, timezone
+        for station in (s for s in STATIONS if s.brand in {"joe", "qmusic"}):
+            with self.subTest(station=station.id):
+                meter = ListeningMeter([station])
+                meter.reconcile([self.ma("a",name=station.name,uri=station.stream_url,
+                    media_artist="TAYLOR SWIFT",media_title="ALL CAPS TITLE")],100)
+                row = meter.active_radio({},datetime.now(timezone.utc))["a"]
+                self.assertEqual(row["player_artist"], "Taylor Swift")
+                self.assertEqual(row["player_title"], "ALL CAPS TITLE")
+
     def test_playback_transitions_only_when_station_changes(self):
         from nl_radio_client_test.listening import playback_changes
         self.assertEqual(list(playback_changes({}, {"a":"joe"})), [

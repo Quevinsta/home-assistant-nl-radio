@@ -10,7 +10,7 @@ from xml.etree import ElementTree
 import aiohttp
 
 from .artwork import isrc
-from .titles import RADIO_538_MOUNTS, format_538_title, format_artist_name
+from .titles import RADIO_538_MOUNTS, format_538_title, format_artist_name, format_station_metadata
 from .api import MAX_BYTES, MetadataError, Track, clean_text, parse_time, broadcast_kind, broadcast_marker, latest_timed
 
 TRITON_URL = "https://np.tritondigital.com/public/nowplaying"
@@ -87,7 +87,7 @@ def qmusic_art(value):
     return None
 
 
-def parse_qmusic(payload, now):
+def parse_qmusic(payload, now, station_id=None):
     if not isinstance(payload, dict) or not isinstance(payload.get("played_tracks"), list):
         raise MetadataError("Invalid Qmusic playlist")
     tracks = []
@@ -104,6 +104,7 @@ def parse_qmusic(payload, now):
         if kind and start and start <= now:
             tracks.append(Track(None, None, start, duration, None, broadcast_kind=kind))
         elif not kind and artist and title and start:
+            artist, title = format_station_metadata(station_id, artist, title)
             tracks.append(Track(artist, title, start, duration, qmusic_art(row.get("thumbnail"))))
     return latest(tracks, now)
 
@@ -163,7 +164,7 @@ class QmusicProvider(CommercialProvider):
         data = await self.read(url, {"limit": 2, "_station_id": station.key},
                                {"application/json"})
         try:
-            return parse_qmusic(json.loads(data), datetime.now(timezone.utc))
+            return parse_qmusic(json.loads(data), datetime.now(timezone.utc), station.id)
         except (ValueError, UnicodeError) as err:
             raise MetadataError("Invalid Qmusic JSON") from err
 

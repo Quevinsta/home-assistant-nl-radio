@@ -1,11 +1,12 @@
-"""Display formatting for fully capitalized music metadata from 538 and Joy Radio."""
+"""Display formatting for fully capitalized music metadata from 538, Joy Radio, JOE and Qmusic."""
 import re
 
 from .const import STATIONS
 
 RADIO_538_MOUNTS = frozenset(s.key for s in STATIONS if s.brand == "538")
 RADIO_538_IDS = frozenset(s.id for s in STATIONS if s.brand == "538")
-CAPS_METADATA_IDS = RADIO_538_IDS | {"regional_joy"}
+CAPS_TITLE_IDS = RADIO_538_IDS | {"regional_joy"}
+CAPS_ARTIST_IDS = CAPS_TITLE_IDS | frozenset(s.id for s in STATIONS if s.brand in {"joe", "qmusic"})
 # Preserve recognizable abbreviations and common roman numerals, not arbitrary
 # short words (e.g. UP, ME and GO are ordinary words in song titles).
 ACRONYMS = frozenset("DJ MC VIP EDM R&B RNB USA UK EU NYC LA TV FM AM DNA SOS OMG YMCA LGBTQ I II III IV V VI VII VIII IX X XI XII".split())
@@ -59,3 +60,12 @@ def format_artist_name(artist: str | None) -> str | None:
     formatted = re.sub(r"(?<=\s)(?:feat|ft)(?=\.?\s)", lambda m: m.group().lower(), formatted, flags=re.IGNORECASE)
     formatted = re.sub(r"\b[OD]['’][^\W\d_]", lambda m: m.group()[:-1] + m.group()[-1].upper(), formatted)
     return _ARTIST_PATTERN.sub(lambda m: _ARTIST_STYLES.get(m.group().upper(), m.group()), formatted)
+
+
+def format_station_metadata(station_id, artist, title):
+    """Apply the station's casing policy without changing other metadata."""
+    if station_id in CAPS_ARTIST_IDS:
+        artist = format_artist_name(artist)
+    if station_id in CAPS_TITLE_IDS:
+        title = format_538_title(title)
+    return artist, title

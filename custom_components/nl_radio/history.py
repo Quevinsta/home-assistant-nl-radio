@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 from .api import Track, clean_text, parse_time
 from .artwork import mediahuis_cover_path
-from .titles import CAPS_METADATA_IDS, format_538_title, format_artist_name
+from .titles import CAPS_ARTIST_IDS, format_station_metadata
 
 HISTORY_LIMIT = 25
 DUPLICATE_WINDOW = timedelta(seconds=5)
@@ -59,10 +59,15 @@ class PlaylistHistory:
                 if isinstance(rows, list):
                     tracks = [_restore_row(row) for row in rows[:HISTORY_LIMIT]]
                     restored = [track for track in tracks if track is not None]
-                    if station in CAPS_METADATA_IDS:
-                        restored = [replace(track, artist=format_artist_name(track.artist), title=format_538_title(track.title)) for track in restored]
+                    if station in CAPS_ARTIST_IDS:
+                        restored = [self._normalized(station, track) for track in restored]
                     if restored:
                         self._tracks[station] = sorted(restored, key=lambda x: x.started_at or x.observed_at, reverse=True)
+
+    @staticmethod
+    def _normalized(station, track):
+        artist, title = format_station_metadata(station, track.artist, track.title)
+        return replace(track, artist=artist, title=title)
 
     def update(self, tracks: dict[str, Track], now: datetime | None = None) -> bool:
         """Record new observed tracks; never record expired, future or incomplete tracks."""
@@ -71,8 +76,8 @@ class PlaylistHistory:
         for station, track in tracks.items():
             if station not in self._allowed or not track.is_current(now) or (track.started_at or track.observed_at) > now:
                 continue
-            if station in CAPS_METADATA_IDS:
-                track = replace(track, artist=format_artist_name(track.artist), title=format_538_title(track.title))
+            if station in CAPS_ARTIST_IDS:
+                track = self._normalized(station, track)
             existing = self._tracks.setdefault(station, [])
             if existing:
                 last = existing[0]
