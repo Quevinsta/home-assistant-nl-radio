@@ -12,11 +12,11 @@
 [![Automated checks](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Release asset downloads](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Release%20asset%20downloads&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
 
-[New in v1.2.2](#new-in-v122) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
+[New in v1.2.3](#new-in-v123) · [Installation](#installation) · [Screenshots](#screenshots) · [Features](#features) · [Control Center](#radio-control-center) · [Stations](#stations-95) · [Cards](#dashboard-card) · [Blueprints](#blueprints) · [FAQ](#frequently-asked-questions) · [Downloads](#download-statistics)
 
 </div>
 
-> Independent community project by Quevinsta. Current stable release: [**v1.2.2**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.2). Not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.2.3**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.3). Not every hardware combination has been individually tested.
 
 > [!IMPORTANT]
 > **Music Assistant is required for full NL Radio functionality, including Spotify.** Install the Music Assistant server and its [Home Assistant integration](https://www.home-assistant.io/integrations/music_assistant/). Radio entities and supported direct radio streams remain available without Music Assistant, but Spotify and Music Assistant-specific controls do not.
@@ -74,7 +74,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
-## In development: v1.2.3
+## New in v1.2.3
 
 - **Radio information:** displays Radio programme when no current song is available, and News, Advertising or Jingle only when explicitly and currently reported by the broadcaster. A source outage remains distinct. Not every station supplies these event labels.
 - **AWTRIX Now Playing:** the same statuses (Dutch display labels) in automatic and fixed-station modes; explicit events take precedence over the optional Music Assistant track fallback. Re-import the updated blueprint after installing v1.2.3.
@@ -96,7 +96,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - **Automations:** additional playback overview sensors, group actions and a Multiroom radio alarm.
 - Existing radio entities, dashboard cards and improvements from v1.1.6 remain available.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.2) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.2.3) · [Full changelog](CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 

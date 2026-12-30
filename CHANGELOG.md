@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2.3 (unreleased)
+## 1.2.3
 
 - Show “Radioprogramma” (Radio programme) when a radio metadata source is available but has no current track. Distinguish source outages and leave Spotify track information unchanged.
 - Recognize explicit, current news, advertising and jingle markers in supported metadata feeds. Keep them out of music history, favorites and cover lookups. Do not infer break types from missing music.
