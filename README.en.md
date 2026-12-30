@@ -30,6 +30,8 @@ Listen to Dutch radio, discover what's playing and control radio and Spotify fro
 - **Home Assistant:** ten standalone dashboard cards, sensors, Media Browser and eight blueprints including AWTRIX 3/NG and radio alarms.
 - **Listening statistics:** listening time, session history, CSV export, preference backup and privacy-friendly diagnostics.
 
+**Please note:** the five new stations are currently stream-only. Live playback and dedicated track metadata have not yet been validated.
+
 ## Installation
 
 Recommended: **Home Assistant 2025.12.5 or later** with Marketplace and a working Music Assistant installation.

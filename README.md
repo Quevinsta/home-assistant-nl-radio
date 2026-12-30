@@ -30,6 +30,8 @@ Luister naar Nederlandse radio, ontdek wat er nu speelt en bedien radio en Spoti
 - **Home Assistant:** tien losse dashboardkaarten, sensoren, Media Browser en acht blueprints, waaronder AWTRIX 3/NG en radiowekker.
 - **Luisterstatistieken:** luistertijd, sessiegeschiedenis, CSV-export, voorkeurenback-up en privacyvriendelijke diagnostiek.
 
+**Let op:** de vijf nieuwe zenders zijn voorlopig stream-only. Live afspelen en eigen nummerinformatie zijn nog niet gevalideerd.
+
 ## Installatie
 
 Aanbevolen: **Home Assistant 2025.12.5 of nieuwer** met Marketplace en een werkende Music Assistant-installatie.
