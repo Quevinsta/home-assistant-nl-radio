@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - Add Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL as stream-only stations, pending dedicated metadata-source validation.
 
