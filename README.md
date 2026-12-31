@@ -11,9 +11,10 @@
 [![Stabiele release](https://img.shields.io/github/v/release/Quevinsta/home-assistant-nl-radio?label=integratie&cacheSeconds=300)](https://github.com/Quevinsta/home-assistant-nl-radio/releases/latest)
 [![Automatische controles](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml/badge.svg)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/tests.yml)
 [![Releasebestanden gedownload](https://img.shields.io/github/downloads/Quevinsta/home-assistant-nl-radio/total?label=Releasebestanden%20gedownload&cacheSeconds=3600)](https://github.com/Quevinsta/home-assistant-nl-radio/actions/workflows/download-stats.yml)
-[![Steun via Ko-fi](https://img.shields.io/badge/Ko--fi-Steun%20de%20ontwikkeling-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/quevinsta)
 
 [Installatie](#installatie) · [Functies](#functies) · [Screenshots](#screenshots) · [Documentatie](#documentatie) · [Downloads](#downloadstatistieken)
+
+<a href="https://ko-fi.com/quevinsta"><img src="https://img.shields.io/badge/Trakteer%20me%20op%20koffie-FF5E5B?style=for-the-badge&amp;logo=ko-fi&amp;logoColor=white" height="38" alt="Trakteer me op koffie via Ko-fi"></a>
 
 Blij met de integratie? [Steun de ontwikkeling met een kopje koffie](https://ko-fi.com/quevinsta). De integratie blijft gratis.
 
