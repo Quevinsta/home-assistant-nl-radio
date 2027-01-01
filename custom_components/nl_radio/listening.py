@@ -36,6 +36,7 @@ ALIASES = {
         "Veronica De Beste 80s", "Radio Veronica De Beste 80s",
         "Veronica Goud van Oud", "Radio Veronica Goud van Oud",
     ),
+    "100nl_100pnl": ("100%NL FM Stream",),
     "veronica_dab02": ("Radio Veronica Non-Stop",),
     "veronica_web07": ("Radio Veronica Rock Radio",),
     "veronica_web06": ("Radio Veronica Top 3000",),
@@ -53,6 +54,7 @@ ALIASES = {
     "regional_west": ("Omroep West",), "regional_oost": ("RTV Oost",),
 }
 MA_PLATFORMS = {"music_assistant", "mass"}
+MA_BUILTIN_RADIO_PREFIX = "builtin://radio/"
 RADIO_URI = re.compile(r"[a-zA-Z][a-zA-Z0-9_+.-]*://radio/[^\s]+\Z")
 
 
@@ -114,6 +116,14 @@ class StationMatcher:
         # A normal track/album with a similar name must never be treated as radio.
         if not player.is_ma or not isinstance(content, str) or not content or len(content) > 2048:
             return None
+        # Music Assistant's built-in radio provider wraps a raw stream in a
+        # radio URI, even when HA reports media_content_type="music". Its
+        # embedded HTTP(S) URL identifies the actual station more reliably
+        # than the album/channel labels, which can retain the previous source.
+        if content.startswith(MA_BUILTIN_RADIO_PREFIX):
+            embedded = content[len(MA_BUILTIN_RADIO_PREFIX):]
+            if embedded.startswith(("https://", "http://")):
+                return self.urls.get(stream_identity(embedded))
         radio_uri = bool(RADIO_URI.fullmatch(content))
         # Some MA players expose an HTTP source instead of their library URI.
         # Only accept a non-catalogue URL if MA explicitly identifies radio media.

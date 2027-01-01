@@ -419,6 +419,18 @@ const activeHass={...hass,user:{id:"active-player"},states:{...orderStates,
 activePanel.hass=activeHass;activePanel._prefs.player="media_player.room";activePanel._render();
 assert.equal(activePanel._playingStation.hidden,false);activePanel._playingStation.click();
 assert.equal(activePanel._prefs.station,"radio_538");assert.equal(activePanel._playingStation.hidden,true);
+// The status line uses the same active_players mapping as AWTRIX and M1.
+assert.equal(activePanel._status.textContent,"Status mediaspeler: playing · Radio 538");
+for(const [key,name,uri,album] of [
+  ["veronica_veronica","Radio Veronica","library://radio/23","Radio Veronica"],
+  ["100nl_100pnl","100% NL","builtin://radio/https://stream.100p.nl/100pnl","100%NL FM Stream"]
+]){
+  activeHass.states["sensor.switch_"+key]={state:"stream",attributes:{station_key:key,station:name,brand_name:name,nl_radio_kind:"stream"}};
+  Object.assign(activeHass.states["media_player.room"].attributes,{supported_features:4109,media_content_id:uri,media_content_type:"music",media_album_name:album});
+  activeHass.states["sensor.listening"].attributes.active_players["media_player.room"]={station_key:key,station:name};
+  activePanel.hass=activeHass;activePanel._prefs.player="media_player.room";activePanel._render();
+  assert.equal(activePanel._status.textContent,"Status mediaspeler: playing · "+name);
+}
 activeHass.states["media_player.room"].state="paused";activePanel._prefs.station="npo_radio2";activePanel._render();
 assert.equal(activePanel._playingStation.hidden,true);
 activePanel.widget={kind:"playback",station:"removed",media_player:"media_player.room"};activePanel.hass=activeHass;

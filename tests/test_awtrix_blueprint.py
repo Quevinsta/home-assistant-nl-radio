@@ -153,6 +153,32 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         _, payload = self.render("awtrix_ng", attrs, player=player)
         self.assertEqual(payload["layout"]["regions"][1]["text"], "BRON NIET BESCHIKBAAR")
 
+    def test_switch_veronica_to_100nl_builtin_radio(self):
+        from datetime import datetime, timezone
+        from test_api import STATIONS, api
+        from nl_radio_client_test.listening import ListeningMeter, PlayerObservation
+        meter = ListeningMeter(STATIONS)
+        player = "media_player.test"
+        now = datetime.now(timezone.utc)
+        for key, uri, album, heading in (
+            ("veronica_veronica", "library://radio/23", "Radio Veronica", "RADIO VERONICA"),
+            ("100nl_100pnl", "builtin://radio/https://stream.100p.nl/100pnl",
+             "100%NL FM Stream", "100% NL"),
+        ):
+            meter.reconcile([PlayerObservation(player, "playing", {
+                "media_content_id": uri, "media_content_type": "music",
+                "media_album_name": album, "media_channel": None,
+                "media_artist": "Example Artist", "media_title": "Example Title",
+            }, "music_assistant")], 100)
+            attrs = {"nl_radio_kind": "listening", "active_players": meter.active_radio({
+                key: api.Track("Example Artist", "Example Title", now, 180, None)
+            }, now)}
+            _, payload = self.render("awtrix_ng", attrs, player=player)
+            self.assertEqual(payload["layout"]["regions"][0]["text"], heading)
+            self.assertEqual(payload["layout"]["regions"][1]["text"], "EXAMPLE ARTIST - EXAMPLE TITLE")
+            _, payload = self.render("awtrix3", attrs, player=player)
+            self.assertEqual(payload["text"], heading + " - EXAMPLE ARTIST - EXAMPLE TITLE")
+
     def test_auto_without_current_track_and_legacy(self):
         player = "media_player.platenkast"
         attrs = {"nl_radio_kind": "listening", "active_players": {

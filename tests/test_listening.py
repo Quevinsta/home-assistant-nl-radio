@@ -106,6 +106,61 @@ class MusicAssistantListeningTest(unittest.TestCase):
         self.assertIsNone(self.m.matcher.match(self.ma("a",uri="library://radio/23",name="Unknown")))
         self.assertEqual(self.m.matcher.match(self.ma("a",uri="library://radio/23",name="JOE")),self.joe.id)
 
+    def test_every_catalogue_station_matches_direct_builtin_and_library_radio(self):
+        # Exercise the actual catalogue, not a few manually chosen stations.
+        # All 100 built-in URLs must identify the new station even with a
+        # stale/different album or channel during a source switch.
+        from datetime import datetime, timezone
+        from nl_radio_client_test.listening import playback_changes
+        now = datetime.now(timezone.utc)
+        meter = ListeningMeter(STATIONS)
+        self.assertEqual(len(meter.urls), len(STATIONS))
+        for index, station in enumerate(STATIONS):
+            with self.subTest(station=station.id):
+                uri = "builtin://radio/" + station.stream_url
+                p = self.ma("player", uri=uri, name="Old album",
+                            media_channel="Old channel", media_content_type="music")
+                previous = dict(meter.player_stations)
+                meter.reconcile([p], 100 + index)
+                self.assertEqual(meter.active_radio({}, now)["player"]["station_key"], station.id)
+                self.assertEqual(list(playback_changes(previous, meter.player_stations))[0]["station"], station.id)
+                self.assertEqual(meter.matcher.match(self.ma("player", uri=station.stream_url)), station.id)
+                self.assertEqual(meter.matcher.match(self.ma("player", uri="library://radio/42", name=station.name)), station.id)
+        meter.reconcile([self.ma("player", state="paused", uri=uri)], 200)
+        self.assertEqual(meter.active_radio({}, now), {})
+
+    def test_switch_veronica_to_100nl_real_builtin_uri(self):
+        from datetime import datetime, timezone
+        from nl_radio_client_test.api import Track
+        veronica = next(s for s in STATIONS if s.id == "veronica_veronica")
+        nl100 = next(s for s in STATIONS if s.id == "100nl_100pnl")
+        now = datetime.now(timezone.utc)
+        meter = ListeningMeter([veronica, nl100])
+        meter.reconcile([self.ma("player", uri="library://radio/23", name=veronica.name)], 100)
+        p = self.ma("player", uri="builtin://radio/https://stream.100p.nl/100pnl",
+                    name="100%NL FM Stream", media_channel=None, media_content_type="music",
+                    media_artist="Example artist", media_title="Example title")
+        self.assertTrue(meter.reconcile([p], 110))
+        rows = meter.active_radio({nl100.id: Track("Example artist", "Example title", now, 180, None)}, now)
+        self.assertEqual(rows["player"]["station_key"], "100nl_100pnl")
+        self.assertEqual(rows["player"]["station"], "100% NL")
+        self.assertEqual(rows["player"]["title"], "Example title")
+        self.assertEqual(meter.matcher.match(self.ma("player", uri="library://radio/56", name="100%NL FM Stream")), nl100.id)
+
+    def test_builtin_url_does_not_inherit_stale_label_or_match_other_players(self):
+        matcher = self.m.matcher
+        for uri in (
+            "builtin://radio/https://unrelated.example/radio",
+            "builtin://radio/https://stream.100p.nl/100pnl",  # not configured in this matcher
+            "builtin://radio/https://user@stream.radioveronica.nl/dab01",
+            "builtin://radio/https://stream.radioveronica.nl/dab01?different=1",
+            "builtin://track/" + self.veronica.stream_url,
+        ):
+            self.assertIsNone(matcher.match(self.ma("player", uri=uri)))
+        wrapped = "builtin://radio/" + self.veronica.stream_url
+        self.assertIsNone(matcher.match(self.player("direct", "playing", {"media_content_id": wrapped})))
+        self.assertIsNone(matcher.match(self.ma("player", uri=wrapped, state="paused")))
+
     def test_active_player_mapping_tracks_switch_and_pause(self):
         from datetime import datetime, timedelta, timezone
         from nl_radio_client_test.api import Track

@@ -2,6 +2,7 @@
 
 ## 1.3.3
 
+- Recognize Music Assistant built-in radio URIs containing exact configured stream URLs, even when the station label differs or is stale. Verified against all 100 catalogue stations and the reported Radio Veronica → 100% NL transition used by the Control Center, AWTRIX and Apollo M1.
 - Prioritize album artwork for actively playing radio stations; search Deezer before MusicBrainz for tracks without an ISRC (including NPO Blend), match typographic apostrophes and dashes without accepting different recordings, and retry temporary failures on the next poll. Keep strict independent cover verification for Mediahuis stations such as Radio Veronica and 100% NL.
 
 ## 1.3.2
