@@ -62,8 +62,7 @@ STATION_LOGOS = {
 CACHE_LIMIT = 1024
 POSITIVE_TTL = 86400
 NEGATIVE_TTL = 3600
-RETRY_TTL = 120
-VERONICA_RETRY_TTL = 30
+RETRY_TTL = 30
 # Shared across entries, to respect MusicBrainz's one-request-per-second policy.
 _mb_lock = asyncio.Lock()
 _mb_next = 0.0
@@ -78,7 +77,10 @@ def isrc(value):
 
 
 def normal(value):
-    return " ".join(unicodedata.normalize("NFKC", value or "").casefold().split())
+    # These are typographic variants of the same text, not different recordings.
+    value = unicodedata.normalize("NFKC", value or "").casefold()
+    value = value.translate(str.maketrans({"’": "'", "‘": "'", "‐": "-", "‑": "-", "–": "-", "—": "-"}))
+    return " ".join(value.split())
 
 
 def mediahuis_cover_path(url):
@@ -167,7 +169,7 @@ def release_groups(payload, track, *, verified_album=False, veronica=False):
             if isinstance(ident, str) and UUID.fullmatch(ident) and ident not in matches:
                 matches.append(ident)
     # Avoid a long chain of image requests.
-    return matches[:2]
+    return matches[:3]
 
 
 def deezer_cover(url):
@@ -370,13 +372,15 @@ class ArtworkResolver:
     def rejected(self, url):
         return bool(url and self.failed_urls.get(url, 0) > time.monotonic())
 
-    def enrich(self, tracks, stations, schedule, now=None):
+    def enrich(self, tracks, stations, schedule, now=None, *, priority_station_ids=()):
         """Return promptly; await no HTTP during metadata refresh."""
         if self.session is None:
             return tracks
         now = now or datetime.now(timezone.utc)
         previous = self.pending
         needed = {}
+        priority_keys = set()
+        priority_station_ids = set(priority_station_ids)
         result = dict(tracks)
         stations = sorted(stations, key=station_order)
         for station in stations:
@@ -403,10 +407,16 @@ class ArtworkResolver:
                     result[station.id] = replace(track, artwork=cached[1])
             elif key not in self.inflight:
                 needed[key] = track
+                if station.id in priority_station_ids:
+                    priority_keys.add(key)
         # Keep waiting current tracks ahead of new arrivals. Rebuilding in
         # catalogue order every poll could repeatedly postpone theme channels.
-        self.pending = {key: needed[key] for key in previous if key in needed}
-        self.pending.update(needed)
+        waiting = {key: needed[key] for key in previous if key in needed}
+        waiting.update(needed)
+        # Promote currently playing stations ahead of background lookups,
+        # preserving waiting order within each priority class.
+        self.pending = {key: track for key, track in waiting.items() if key in priority_keys}
+        self.pending.update((key, track) for key, track in waiting.items() if key not in priority_keys)
         if self.pending and (self.worker is None or self.worker.done()):
             self.worker = schedule(self._work())
         return result
@@ -434,7 +444,7 @@ class ArtworkResolver:
             ttl = POSITIVE_TTL if url else NEGATIVE_TTL
             self.failures.pop(key, None)
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
-            url, ttl = None, VERONICA_RETRY_TTL if key[0] == "veronica" else RETRY_TTL
+            url, ttl = None, RETRY_TTL
             self.failures[key] = True
         if url and not self.rejected(url):
             self.persistent.put(key, url)
@@ -556,7 +566,9 @@ class ArtworkResolver:
         brand, code, _, _ = key
         mediahuis = brand in {"mediahuis", "veronica"}
         deezer_failed = False
-        if mediahuis:
+        # The faster catalogue also serves broadcasters like NPO Blend that
+        # publish no image and no ISRC. Keep the existing verified ISRC route.
+        if mediahuis or not code:
             try:
                 url = await self._deezer_lookup(track, veronica=brand == "veronica")
                 if url:
@@ -572,9 +584,8 @@ class ArtworkResolver:
             except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
                 # Artwork source failure must not block other sources.
                 pass
-        # For other providers with no recording ID, try the independent Deezer
-        # catalogue if the existing MusicBrainz source has no reliable image.
-        # ISRC paths stay as before; Deezer search cannot reliably prove ISRC.
+        # MusicBrainz remains the independent fallback; a missing or offline
+        # Deezer result must never prevent this lookup.
         mb_failed = False
         try:
             url = await self._musicbrainz_lookup(track, code, mediahuis, brand == "veronica")
@@ -582,13 +593,6 @@ class ArtworkResolver:
                 return url
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
             mb_failed = True
-        if not mediahuis and not code:
-            try:
-                url = await self._deezer_lookup(track)
-                if url:
-                    return url
-            except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, UnicodeError):
-                deezer_failed = True
         if mb_failed or deezer_failed:
             # A temporary source failure is not proof of no matching cover.
             raise ValueError("Artwork catalog temporarily unavailable")

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Prioritize album artwork for actively playing radio stations; search Deezer before MusicBrainz for tracks without an ISRC (including NPO Blend), match typographic apostrophes and dashes without accepting different recordings, and retry temporary failures on the next poll. Keep strict independent cover verification for Mediahuis stations such as Radio Veronica and 100% NL.
+
 ## 1.3.2
 
 - Minor UI improvements and bug fixes.

@@ -62,8 +62,10 @@ class Parse(unittest.TestCase):
                              row(catalog + " (Remix)", artist, 2),
                              row(catalog, artist, 3),
                              row(broadcast, artist, 4)]}
-            self.assertEqual(a.deezer_candidates(data, track), [4])
-            self.assertEqual(a.deezer_candidates(data, track, veronica=True), [4, 3])
+            exact = [3, 4] if a.normal(broadcast) == a.normal(catalog) else [4]
+            self.assertEqual(a.deezer_candidates(data, track), exact)
+            self.assertEqual(a.deezer_candidates(data, track, veronica=True),
+                             exact if len(exact) == 2 else [4, 3])
             self.assertIsNone(a.deezer_album_cover(deezer_album(3, "Cover Artist"), track, 3))
             self.assertEqual(a.deezer_album_cover(deezer_album(3, artist), track, 3), VERIFIED)
 
@@ -177,6 +179,32 @@ class Background(unittest.IsolatedAsyncioTestCase):
         ])
         self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
         self.assertEqual(resolver._deezer_json.await_count, 2)
+
+    async def test_reported_stations_find_exact_typographic_matches(self):
+        track = api.Track("Artist’s Name", "Song – Title", NOW, 240, None)
+        for station_id in ("100nl_100pnl", "veronica_veronica", "npo_blend"):
+            station = next(s for s in STATIONS if s.id == station_id)
+            resolver = a.ArtworkResolver(object())
+            resolver._deezer_json = AsyncMock(side_effect=[
+                {"data": [
+                    {"title": "Song - Title (Remix)", "artist": {"name": "Artist's Name"}, "album": {"id": 1}},
+                    {"title": "Song - Title", "artist": {"name": "Other Artist"}, "album": {"id": 2}},
+                    {"title": "Song - Title", "artist": {"name": "Artist's Name"}, "album": {"id": 3}},
+                ]},
+                deezer_album(3, "Artist's Name"),
+            ])
+            resolver._musicbrainz_json = AsyncMock()
+            self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
+            resolver._musicbrainz_json.assert_not_awaited()
+
+    async def test_blend_uses_musicbrainz_when_deezer_unavailable(self):
+        station = next(s for s in STATIONS if s.id == "npo_blend")
+        track = replace(TRACK, recording_id=None)
+        resolver = a.ArtworkResolver(object())
+        resolver._deezer_lookup = AsyncMock(side_effect=ValueError("temporary error"))
+        resolver._musicbrainz_lookup = AsyncMock(return_value=VERIFIED)
+        self.assertEqual(await resolver.lookup(a.key_for(station, track), track), VERIFIED)
+        resolver._musicbrainz_lookup.assert_awaited_once()
 
     async def test_source_status_retry_and_search(self):
         station = next(s for s in STATIONS if s.brand == "veronica")
@@ -299,6 +327,25 @@ class Background(unittest.IsolatedAsyncioTestCase):
         tracks[stations[0].id] = replace(TRACK, title="New arrival")
         resolver.enrich(tracks, stations, asyncio.create_task, NOW)
         self.assertEqual(next(iter(resolver.pending)), waiting)
+        gate.set()
+        await resolver.worker
+
+    async def test_playing_station_jumps_ahead_of_waiting_background_tracks(self):
+        stations = [s for s in STATIONS if s.provider == "mediahuis"][:10]
+        resolver = a.ArtworkResolver(object())
+        gate = asyncio.Event()
+        async def lookup(key, track):
+            await gate.wait()
+            return VERIFIED
+        resolver.lookup = lookup
+        tracks = {s.id: replace(TRACK, title=s.name, recording_id=None) for s in stations}
+        resolver.enrich(tracks, stations, asyncio.create_task, NOW)
+        await asyncio.sleep(0)
+        waiting = list(resolver.pending)
+        self.assertGreater(len(waiting), 1)
+        selected = next(s for s in stations if a.key_for(s, tracks[s.id]) == waiting[-1])
+        resolver.enrich(tracks, stations, asyncio.create_task, NOW, priority_station_ids=[selected.id])
+        self.assertEqual(list(resolver.pending), [waiting[-1], *waiting[:-1]])
         gate.set()
         await resolver.worker
 

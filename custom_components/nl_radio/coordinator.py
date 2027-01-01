@@ -28,8 +28,12 @@ class NLRadioCoordinator(DataUpdateCoordinator[dict[str, Track]]):
         try:
             tracks = await self.client.fetch()
             if not self.history_closed:
+                # The first refresh happens before the listening tracker is ready.
+                tracker = getattr(self, "listening", None)
+                playing = tracker.meter.player_stations.values() if tracker else ()
                 tracks = self.artwork.enrich(tracks, self.client.stations,
-                    lambda coro: self.entry.async_create_background_task(self.hass, coro, "nl_radio_artwork"))
+                    lambda coro: self.entry.async_create_background_task(self.hass, coro, "nl_radio_artwork"),
+                    priority_station_ids=playing)
                 self.history.update(tracks)
             return tracks
         except MetadataError as err:
