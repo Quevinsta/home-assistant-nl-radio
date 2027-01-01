@@ -4,7 +4,7 @@
 
 [Installatie](#installatie) · [Control Center](#nl-radio-control-center) · [Zenders](#zenders-100) · [Dashboardkaarten](#dashboardkaart) · [Blueprints](#blueprints) · [Entiteiten](#entiteiten) · [Veelgestelde vragen](#veelgestelde-vragen) · [Screenshots](#screenshots)
 
-> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.3.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1). Niet alle hardwarecombinaties zijn afzonderlijk getest.
+> Onafhankelijk communityproject van Quevinsta. Huidige stabiele versie: [**v1.3.3**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.3). Niet alle hardwarecombinaties zijn afzonderlijk getest.
 
 > [!IMPORTANT]
 > **Music Assistant is vereist voor de volledige functionaliteit van NL Radio, waaronder Spotify.** Installeer de Music Assistant-server én de bijbehorende [Home Assistant-integratie](https://www.home-assistant.io/integrations/music_assistant/). Zonder Music Assistant blijven radio-entiteiten en ondersteunde directe radiostreams beschikbaar, maar Spotify en Music Assistant-specifieke bediening niet.
@@ -62,6 +62,11 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - Luisterstatistieken van herkenbare radio, ook via Music Assistant, met periodes, sessiegeschiedenis en CSV-export.
 - Optionele accountsynchronisatie van voorkeuren, JSON-back-up en privacyvriendelijke diagnostiek.
 
+## Nieuw in v1.3.3
+
+- Snellere albumhoeszoekopdrachten voor de actief beluisterde zender; verbeterde fallback voor 100% NL, Radio Veronica en NPO Blend.
+- Tijdelijke fouten worden sneller opnieuw geprobeerd. De controle op correcte artiest en titel blijft behouden.
+
 ## Nieuw in v1.3.1
 
 - **Uitgebreide zenderinformatie:** logo-URL’s voor Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL en NPO Sterren NL. Eigen muziekmetadata en albumhoesfallback voor de laatste drie; programmagidsen voor Drechtstad FM, 1Achterhoek, RADIONL (beperkt) en Sterren NL. Nog geen bevestigde eigen muziekfeed voor Drechtstad FM en 1Achterhoek of gids voor Tukker FM.
@@ -95,7 +100,7 @@ Open een afbeelding voor de volledige resolutie. De screenshots zijn gemaakt met
 - **Automatiseringen:** extra afspeeloverzichtsensoren, groepsacties en Multiroom-radiowekker.
 - Alle bestaande radio-entiteiten, dashboardkaarten en verbeteringen uit v1.1.6 blijven beschikbaar.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1) · [Volledig wijzigingsoverzicht](../CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.3) · [Volledig wijzigingsoverzicht](../CHANGELOG.md) · [Alle releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installatie
 

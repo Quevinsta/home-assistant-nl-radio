@@ -4,7 +4,7 @@
 
 [Installation](#installation) · [Control Center](#radio-control-center) · [Stations](#stations-100) · [Dashboard cards](#dashboard-card) · [Blueprints](#blueprints) · [Entities](#entities) · [FAQ](#frequently-asked-questions) · [Screenshots](#screenshots)
 
-> Independent community project by Quevinsta. Current stable release: [**v1.3.1**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1). Not every hardware combination has been individually tested.
+> Independent community project by Quevinsta. Current stable release: [**v1.3.3**](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.3). Not every hardware combination has been individually tested.
 
 > [!IMPORTANT]
 > **Music Assistant is required for full NL Radio functionality, including Spotify.** Install the Music Assistant server and its [Home Assistant integration](https://www.home-assistant.io/integrations/music_assistant/). Radio entities and supported direct radio streams remain available without Music Assistant, but Spotify and Music Assistant-specific controls do not.
@@ -62,6 +62,11 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - Listening statistics for recognized radio playback including Music Assistant, period totals, session history and CSV export.
 - Optional account preference synchronization, JSON preference backup and privacy-friendly diagnostics.
 
+## New in v1.3.3
+
+- Prioritize album artwork for the actively playing station and improve fallback for 100% NL, Radio Veronica and NPO Blend.
+- Retry temporary lookup failures sooner while preserving strict artist and title verification.
+
 ## New in v1.3.1
 
 - **Station coverage:** logo URLs for Drechtstad FM, 1Achterhoek, Tukker FM, RADIONL and NPO Sterren NL. Dedicated track metadata and cover fallback for the latter three; programme guides for Drechtstad FM, 1Achterhoek, RADIONL (partial) and Sterren NL. Dedicated track feeds for Drechtstad FM and 1Achterhoek and a Tukker FM guide are still unconfirmed.
@@ -95,7 +100,7 @@ Open any image to view it at full resolution. These screenshots were captured wi
 - **Automations:** additional playback overview sensors, group actions and a Multiroom radio alarm.
 - Existing radio entities, dashboard cards and improvements from v1.1.6 remain available.
 
-[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.1) · [Full changelog](../CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
+[Release notes](https://github.com/Quevinsta/home-assistant-nl-radio/releases/tag/v1.3.3) · [Full changelog](../CHANGELOG.md) · [All releases](https://github.com/Quevinsta/home-assistant-nl-radio/releases)
 
 ## Installation
 
