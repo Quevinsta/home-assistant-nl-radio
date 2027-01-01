@@ -1,18 +1,22 @@
 """Album artwork as a native Home Assistant image entity."""
+import asyncio
 from datetime import datetime, timezone
 
 from homeassistant.components.image import ImageEntity
+from homeassistant.components.media_player import DATA_COMPONENT
+from homeassistant.exceptions import HomeAssistantError
+from aiohttp import ClientError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .entity import NLRadioEntity
-from .cover_image import CoverImage, TYPES, ICO_TYPES
+from .cover_image import CoverImage, TYPES, ICO_TYPES, player_cover
 from .station_logos import station_logo, safe_logo_url
 from pathlib import Path
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
     async_add_entities(NLRadioImage(hass, entry.runtime_data, station)
-                       for station in entry.runtime_data.client.stations if station.provider != "stream_only")
+                       for station in entry.runtime_data.client.stations)
     async_add_entities(NLRadioLogo(hass, entry.runtime_data, station) for station in entry.runtime_data.client.stations)
 
 
@@ -31,7 +35,7 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
 
     @property
     def available(self):
-        return super().available and bool(self.current and self._cover.url)
+        return super().available and bool(self.current and (self._cover.url or self.current.player_image))
 
     @property
     def extra_state_attributes(self):
@@ -42,6 +46,30 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
         self._refresh()
         url = self._cover.url
         generation = self._cover.generation
+        track = self.current
+        if track and track.player_image:
+            entity, picture = track.player_image
+            state = self.hass.states.get(entity)
+            component = self.hass.data.get(DATA_COMPONENT)
+            player = component.get_entity(entity) if component else None
+            if (player and state and state.state == "playing"
+                    and state.attributes.get("entity_picture") == picture):
+                cache_key = ("music_assistant", entity, picture, track.artwork_key)
+                result = self.coordinator.image_memory.get(cache_key)
+                if result is None:
+                    try:
+                        result = player_cover(await asyncio.wait_for(player.async_get_media_image(), timeout=4))
+                    except (TimeoutError, OSError, ValueError, HomeAssistantError, ClientError):
+                        result = None
+                if generation != self._cover.generation:
+                    return None
+                state = self.hass.states.get(entity)
+                if result and state and state.state == "playing" and state.attributes.get("entity_picture") == picture:
+                    self.coordinator.image_memory.put(cache_key, result)
+                    data, self._attr_content_type = result
+                    return data
+            if generation == self._cover.generation:
+                self.coordinator.artwork.reject_player_image(track.player_image)
         result = await self._cover.fetch()
         if generation != self._cover.generation:
             return None

@@ -29,6 +29,8 @@ const path=require("node:path");
     assert.equal(await a.locator("select").isVisible(),false,"individual station selector starts hidden");
     assert.equal(await panel.locator(".multi-toolbar").locator("select").isVisible(),false,"shared controls start hidden");
     assert.equal(await a.getByRole("checkbox").count(),0,"no ambiguous second selection on speaker cards");
+    assert.equal(await route.isVisible(),false,"playback destinations are hidden by default");
+    await panel.locator(".multi-destinations > summary").tap();
     await route.locator(".multi-route-choices").getByText("Keuken",{exact:true}).tap();
     assert.equal(await page.evaluate(()=>panel._prefs.player),"media_player.a");
     await route.locator(".multi-route-choices").getByText("Woonkamer",{exact:true}).tap();

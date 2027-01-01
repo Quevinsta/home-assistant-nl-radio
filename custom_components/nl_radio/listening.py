@@ -1,6 +1,7 @@
 """Local accounting for known direct radio streams and Music Assistant radio queues."""
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import re
 import unicodedata
 from urllib.parse import urlsplit
@@ -209,6 +210,10 @@ class ListeningMeter:
         self.active = {}
         self.player_stations = {}
         self.player_tracks = {}
+        self.player_track_seen = {}
+        self.player_images = {}
+        self._blocked_images = {}
+        self._last_player_pictures = {}
         self._suppressed_tracks = {}
         if isinstance(saved, dict):
             for key, row in saved.items():
@@ -234,7 +239,7 @@ class ListeningMeter:
         station = self.urls.get(stream_identity(content)) if state == "playing" else None
         self._set(player, station, now)
 
-    def reconcile(self, players, now):
+    def reconcile(self, players, now, observed_at=None):
         players = tuple(players)
         # Keep the actual entity-to-station association separately from the
         # deduplicated statistics. A selected player must never inherit a
@@ -254,7 +259,36 @@ class ListeningMeter:
             else:
                 self._suppressed_tracks.pop(entity, None)
         self._suppressed_tracks = {p: track for p, track in self._suppressed_tracks.items() if p in matched}
-        changed = matched != self.player_stations or player_tracks != self.player_tracks
+        # The same image URL on a track switch may still contain the old cover.
+        # Only accept HA's own proxy for the identified Music Assistant entity.
+        from .live_metadata import player_image
+        observed_at = observed_at or datetime.now(timezone.utc)
+        seen = {}
+        images = {}
+        last_pictures = {}
+        for p in players:
+            entity = p.entity_id
+            picture = player_image(entity, p.attrs.get("entity_picture")) if entity in matched else None
+            if picture:
+                last_pictures[entity] = picture
+            if entity not in player_tracks:
+                if picture:
+                    self._blocked_images[entity] = picture
+                continue
+            same = (self.player_stations.get(entity) == matched[entity]
+                    and self.player_tracks.get(entity) == player_tracks[entity])
+            seen[entity] = self.player_track_seen.get(entity, observed_at) if same else observed_at
+            if not same and picture and picture == self._last_player_pictures.get(entity):
+                self._blocked_images[entity] = picture
+            if picture and picture != self._blocked_images.get(entity):
+                images[entity] = picture
+                self._blocked_images.pop(entity, None)
+        self._blocked_images = {p: image for p, image in self._blocked_images.items() if p in matched}
+        changed = (matched != self.player_stations or player_tracks != self.player_tracks
+                   or images != self.player_images)
+        self.player_track_seen = seen
+        self.player_images = images
+        self._last_player_pictures = last_pictures
         self.player_stations = matched
         self.player_tracks = player_tracks
         previous = {key: value[0] for key, value in self.active.items()}
@@ -270,7 +304,9 @@ class ListeningMeter:
             station = self.station_catalogue.get(station_id)
             if station is None:
                 continue
-            track = tracks.get(station_id) if metadata_available else None
+            track = tracks.get(station_id)
+            if not metadata_available and not (track and track.live):
+                track = None
             current = track if track and track.is_current(now) else None
             player_track = self.player_tracks.get(player)
             if player_track:

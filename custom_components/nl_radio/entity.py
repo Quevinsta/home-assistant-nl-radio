@@ -27,7 +27,7 @@ class NLRadioEntity(CoordinatorEntity[NLRadioCoordinator]):
 
     @property
     def available(self):
-        return super().available and self.track is not None
+        return bool(self.track and (super().available or self.track.live and self.current))
 
     @property
     def current(self):

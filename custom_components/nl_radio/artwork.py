@@ -349,7 +349,7 @@ def deezer_album_cover(payload, track, album_id, verified_primary=None):
 
 
 class ArtworkResolver:
-    def __init__(self, session, persistent=None):
+    def __init__(self, session, persistent=None, on_result=None):
         self.session = session
         self.persistent = persistent if persistent is not None else VerifiedArtworkCache()
         self.cache = OrderedDict()
@@ -357,7 +357,9 @@ class ArtworkResolver:
         self.inflight = set()
         self.pending = {}
         self.failed_urls = OrderedDict()
+        self.failed_player_images = OrderedDict()
         self.worker = None
+        self.on_result = on_result
 
     def reject_image(self, url):
         """A native artwork entity could not load this image. Retry after cooldown."""
@@ -368,6 +370,16 @@ class ArtworkResolver:
         self.failed_urls.move_to_end(url)
         while len(self.failed_urls) > CACHE_LIMIT:
             self.failed_urls.popitem(last=False)
+
+    def reject_player_image(self, image):
+        if not image:
+            return
+        self.failed_player_images[image] = time.monotonic() + 300
+        self.failed_player_images.move_to_end(image)
+        while len(self.failed_player_images) > CACHE_LIMIT:
+            self.failed_player_images.popitem(last=False)
+        if self.on_result:
+            self.on_result()
 
     def rejected(self, url):
         return bool(url and self.failed_urls.get(url, 0) > time.monotonic())
@@ -387,12 +399,22 @@ class ArtworkResolver:
             track = tracks.get(station.id)
             if not track or not track.is_current(now):
                 continue
+            if track.player_image and self.failed_player_images.get(track.player_image, 0) > time.monotonic():
+                track = replace(track, player_image=None)
+                result[station.id] = track
             # Mediahuis returns opaque image IDs without album/artist credits.
             # Never display these as verified covers, even when the URL is unique.
             if track.artwork and station.provider != "mediahuis" and not self.rejected(track.artwork):
                 continue
             if track.artwork:
                 track = replace(track, artwork=None)
+                result[station.id] = track
+            if track.player_image:
+                if self.failed_player_images.get(track.player_image, 0) <= time.monotonic():
+                    # Let HA's native media image serve the cover first. If it
+                    # cannot be loaded, the image entity opens the catalog fallback.
+                    continue
+                track = replace(track, player_image=None)
                 result[station.id] = track
             key = key_for(station, track)
             cached = self.cache.get(key)
@@ -451,6 +473,8 @@ class ArtworkResolver:
         self.cache[key] = (time.monotonic() + ttl, url)
         self.cache.move_to_end(key)
         self._trim_cache()
+        if self.on_result:
+            self.on_result()
 
     def _trim_cache(self):
         while len(self.cache) > CACHE_LIMIT:
@@ -460,6 +484,8 @@ class ArtworkResolver:
     def status(self, station, track):
         if not track:
             return {"artwork_source": None, "artwork_status": "no_track"}
+        if track.player_image:
+            return {"artwork_source": "music_assistant", "artwork_status": "available"}
         if track.artwork and not self.rejected(track.artwork):
             return {"artwork_source": artwork_source(track.artwork) or "broadcaster", "artwork_status": "available"}
         key = key_for(station, track)

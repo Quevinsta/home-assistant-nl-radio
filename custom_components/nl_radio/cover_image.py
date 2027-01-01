@@ -16,6 +16,20 @@ TYPES = {"image/jpeg", "image/png", "image/webp", "image/gif"}
 ICO_TYPES = {"image/x-icon", "image/vnd.microsoft.icon"}
 
 
+def player_cover(value):
+    """Bound the HA media-image result; only raster image bytes are accepted."""
+    if not isinstance(value, tuple) or len(value) != 2:
+        return None
+    data, content_type = value
+    if not isinstance(data, bytes) or not 0 < len(data) <= MAX_IMAGE_BYTES or content_type not in TYPES:
+        return None
+    signatures = {"image/jpeg": data.startswith(b"\xff\xd8\xff"),
+                  "image/png": data.startswith(b"\x89PNG\r\n\x1a\n"),
+                  "image/webp": data.startswith(b"RIFF") and data[8:12] == b"WEBP",
+                  "image/gif": data.startswith((b"GIF87a", b"GIF89a"))}
+    return (data, content_type) if signatures[content_type] else None
+
+
 def valid_ico(data):
     """Check the ICO directory and bounded embedded image payloads."""
     if len(data) < 22 or data[:4] != b"\x00\x00\x01\x00":

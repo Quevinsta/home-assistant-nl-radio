@@ -16,7 +16,7 @@ KEYS = ("now_playing", "artist", "title", "album_art", "started_at", "duration",
 
 async def async_setup_entry(hass, entry: NLRadioEntry, async_add_entities: AddEntitiesCallback):
     async_add_entities(NLRadioSensor(entry.runtime_data, station, key)
-                       for station in entry.runtime_data.client.stations for key in (("stream_url",) if station.provider == "stream_only" else KEYS))
+                       for station in entry.runtime_data.client.stations for key in KEYS)
     async_add_entities(NLRadioHistorySensor(entry.runtime_data, station)
                        for station in entry.runtime_data.client.stations if station.provider != "stream_only")
     async_add_entities([NLRadioListeningSensor(entry), *(NLRadioPlaybackOverviewSensor(entry, key) for key in ("count", "source", "playlist"))])

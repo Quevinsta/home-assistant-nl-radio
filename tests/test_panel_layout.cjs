@@ -1451,8 +1451,13 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   await roomPanel._multiAction([ra],"station","joe");assert.deepEqual(roomCalls.splice(0),[["nl_radio","play_station",{station:"joe",media_player:ra}]]);
   roomPanel._multiChecked.add(ra);roomPanel._multiChecked.add(rb);
   await roomPanel._multiAction([ra,rb],"volume_set",42,true);assert.equal(roomCalls.length,2);assert.ok(roomCalls.every(x=>x[2].volume_level===.42));roomCalls.length=0;
+  await roomPanel._multiJoinTo(ra,rb);assert.deepEqual(roomCalls.splice(0),[["media_player","join",{entity_id:ra,group_members:[rb]}]]);
   await roomPanel._multiGrouping();assert.deepEqual(roomCalls.splice(0),[["media_player","join",{entity_id:ra,group_members:[rb]}]]);
   roomStates[ra].attributes.group_members=[ra,rb];roomStates[rb].attributes.group_members=[ra,rb];roomPanel.hass=roomHass;
+  const actualGroup=findBy(roomPanel._multiroom,n=>n.dataset.group===ra);
+  assert.ok(actualGroup,"confirmed speakers appear in a single group card");
+  assert.ok(findBy(actualGroup,n=>n.dataset.player===rb));
+  await roomPanel._multiJoinTo(ra,rb);assert.equal(roomCalls.length,0);
   await roomPanel._multiAction([rb],"media_stop");await roomPanel._multiAction([ra],"media_stop",undefined,true);assert.equal(roomCalls.length,0);
   await roomPanel._multiAction([ra,rb],"media_stop",undefined,true);assert.deepEqual(roomCalls.splice(0),[["media_player","media_stop",{entity_id:ra}]]);
   await roomPanel._multiGrouping(rb);assert.deepEqual(roomCalls.splice(0),[["media_player","unjoin",{entity_id:rb}]]);

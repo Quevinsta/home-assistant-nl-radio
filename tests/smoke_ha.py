@@ -220,7 +220,7 @@ async def main():
                 assert entry.data == {"stations":[s.id for s in STATIONS]}
                 await entry.runtime_data.programmes.async_refresh()
                 all_ids=ids(entry)
-                assert len(all_ids)==(len(STATIONS)-stream_only_count)*11+stream_only_count*2+2*len(SOURCES)+1,len(all_ids)
+                assert len(all_ids)==(len(STATIONS)-stream_only_count)*11+stream_only_count*9+2*len(SOURCES)+4,len(all_ids)
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert set(initial)<=set(all_ids)
                 regional_now = next(hass.states.get(i) for i in all_ids if hass.states.get(i).attributes.get("station_key")=="regional_brabant" and hass.states.get(i).attributes.get("nl_radio_kind")=="now_playing")
@@ -344,6 +344,9 @@ async def main():
                 assert listening.attributes["active_players"][ma1]["station_color"] == [0, 155, 255]
                 assert listening.attributes["active_players"][ma2]["station_key"] == "veronica_dab01"
                 assert listening.attributes["active_players"][ma1]["player_title"] == "Test song"
+                assert listening.attributes["active_players"][ma1]["title"] == "Test song"
+                live_sensor = next(s for s in hass.states.async_all("sensor") if s.attributes.get("station_key") == "veronica_dab01" and s.attributes.get("nl_radio_kind") == "now_playing")
+                assert live_sensor.attributes["title"] == "Test song"
                 assert len([r for r in transitions if r["action"]=="started"]) == 2
                 hass.states.async_set(ma1, "playing", {**ma_attrs, "media_title": "Next song"})
                 await hass.async_block_till_done()
@@ -375,7 +378,7 @@ async def main():
                 await hass.async_block_till_done()
                 programme_failed.add("veronica_veronica")
                 await entry.runtime_data.programmes.async_refresh()
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==2
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==2+stream_only_count
                 programme_failed.clear()
                 await entry.runtime_data.programmes.async_refresh()
                 # One group outage (10 SLAM stations; stream URL sensors still available).
@@ -383,18 +386,18 @@ async def main():
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert entry.runtime_data.last_update_success
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==80
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==80+stream_only_count
                 failed.update(s.brand for s in STATIONS)
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
                 assert not entry.runtime_data.last_update_success
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-stream_only_count)*8
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==(len(STATIONS)-stream_only_count)*8+stream_only_count*7
                 assert sum(hass.states.get(i).state=="Test programme" for i in all_ids)==len(SOURCES)
                 assert hass.states.get(example_history).state == "2"
                 failed.clear()
                 await entry.runtime_data.async_refresh()
                 await hass.async_block_till_done()
-                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==0
+                assert sum(hass.states.get(i).state=="unavailable" for i in all_ids)==stream_only_count
                 # Beta 25: native options flow, stable custom station, no metadata request,
                 # real Media Browser resolution and removal without changing official IDs.
                 from custom_components.nl_radio.const import custom_stations
@@ -416,7 +419,7 @@ async def main():
                 custom_entities = er.async_entries_for_device(entity_registry, custom_device.id,
                     include_disabled_entities=True)
                 assert {e.unique_id for e in custom_entities} == {
-                    f"{custom.id}_stream_url", f"{custom.id}_station_logo"}
+                    f"{custom.id}_{key}" for key in ("stream_url", "station_logo", "album_image", "now_playing", "artist", "title", "album_art", "started_at", "duration")}
                 # Simulate records left by beta 28, including a disabled entity.
                 stale = custom_stations({"custom_stations":
                     "Previously removed | https://example.org/stale.mp3"})[0]

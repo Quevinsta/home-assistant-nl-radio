@@ -39,6 +39,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: NLRadioEntry) -> bool:
     entry.runtime_data = coordinator
     coordinator.listening = ListeningTracker(hass, entry, coordinator.client.stations)
     await coordinator.listening.start()
+    coordinator.listening.listeners.add(coordinator._publish_live)
+    coordinator._publish_live()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     # Reconcile only after a successful setup/reload. This also cleans records
     # left behind by earlier versions, without touching deselected built-in stations.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.4-beta.1
+
+- Bridge recently observed Music Assistant radio metadata immediately, preserving explicit broadcast breaks and verified source timing. Prefer matching local media images with safe catalogue fallback and publish completed artwork lookups without waiting for the next poll.
+- Simplify Multiroom around actual playback groups, group/individual volume and safe add/remove speaker controls. Keep advanced playback destination and batch controls in disclosures.
+- Add live metadata entities for stream-only stations, with no fabricated tracks when metadata is unavailable. Real hardware and live stream timing still require validation.
+
 ## 1.3.3
 
 - Recognize Music Assistant built-in radio URIs containing exact configured stream URLs, even when the station label differs or is stale. Verified against all 100 catalogue stations and the reported Radio Veronica → 100% NL transition used by the Control Center, AWTRIX and Apollo M1.

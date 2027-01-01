@@ -335,6 +335,7 @@ const path=require("node:path");
     await page.evaluate(()=>{hass.states["media_player.room"].attributes.group_members=["media_player.room"];hass.states["media_player.kitchen"].attributes.group_members=["media_player.kitchen"];hass.states["media_player.kitchen"].attributes.supported_features|=4;hass.states["media_player.kitchen"].attributes.volume_level=.2;panel.hass=hass;});
     assert.equal(await panel.locator(".speaker-picker").isVisible(),false);
     await panel.getByRole("button",{name:"Multiroom",exact:true}).click();
+    await panel.locator(".multi-destinations > summary").click();
     await panel.locator('[data-source="radio"] .speaker-option').filter({hasText:"Kitchen"}).locator('input[type="checkbox"]').check();
     await panel.getByRole("button",{name:"Radio",exact:true}).click();
     await panel.getByRole("button",{name:"Play",exact:true}).click();
