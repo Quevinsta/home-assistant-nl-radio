@@ -158,9 +158,9 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         attrs = {"nl_radio_kind": "listening", "active_players": {
             player: {"station": "JOE", "artist": None, "title": None}}}
         _, payload = self.render("awtrix_ng", attrs, player=player)
-        self.assertEqual(payload["layout"]["regions"][1]["text"], "RADIOPROGRAMMA")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "PROGRAMMA")
         _, payload = self.render("awtrix3", attrs, player=player, show_station=False)
-        self.assertEqual(payload["text"], "JOE - RADIOPROGRAMMA")
+        self.assertEqual(payload["text"], "JOE - PROGRAMMA")
         self.assertEqual(self.render("awtrix_ng", attrs)[1], "")
         self.assertEqual(self.render("awtrix_ng", attrs, player=player, available=False)[1], "")
 
@@ -198,7 +198,7 @@ class AWTRIXBlueprintTests(unittest.TestCase):
                "player_artist": "Alice Cooper", "player_title": "Poison"}
         attrs = {"nl_radio_kind": "listening", "active_players": {player: row}}
         _, payload = self.render("awtrix_ng", attrs, player=player)
-        self.assertEqual(payload["layout"]["regions"][1]["text"], "RADIOPROGRAMMA")
+        self.assertEqual(payload["layout"]["regions"][1]["text"], "PROGRAMMA")
         _, payload = self.render("awtrix_ng", attrs, player=player, use_player_metadata=True)
         self.assertEqual(payload["layout"]["regions"][1]["text"], "ALICE COOPER - POISON")
         row.update(artist="Feed artist", title="Feed track")
@@ -209,7 +209,7 @@ class AWTRIXBlueprintTests(unittest.TestCase):
 
     def test_broadcast_labels_in_fixed_and_automatic_modes(self):
         player = "media_player.test"
-        for kind, label in (("news", "Nieuws"), ("advertising", "Reclame"), ("jingle", "Jingle"), (None, "Radioprogramma")):
+        for kind, label in (("news", "Nieuws"), ("advertising", "Reclame"), ("jingle", "Jingle"), (None, "Programma")):
             fixed = {"nl_radio_kind": "now_playing", "station": "JOE", "broadcast_kind": kind}
             row = {"station": "JOE", "artist": None, "title": None, "broadcast_kind": kind,
                    "metadata_status": "online", "player_artist": "Previous", "player_title": "Song"}
@@ -228,6 +228,13 @@ class AWTRIXBlueprintTests(unittest.TestCase):
         row.update(metadata_status="stream_only")
         _, payload = self.render("awtrix_ng", automatic, player=player)
         self.assertEqual(payload["layout"]["regions"][1]["text"], "LIVE RADIO")
+
+    def test_programme_label_in_ng_single_row(self):
+        attrs = {"nl_radio_kind": "now_playing", "station": "JOE"}
+        for uppercase, expected in ((True, "PROGRAMMA"), (False, "Programma")):
+            _, payload = self.render("awtrix_ng", attrs, two_rows=False,
+                                     uppercase=uppercase, show_station=False)
+            self.assertEqual(payload["text"], expected)
 
     def test_all_long_headings_can_scroll_when_needed(self):
         _, payload = self.render("awtrix_ng", {"station": "538 Dance Department", "artist": "Artist", "title": "Title"})

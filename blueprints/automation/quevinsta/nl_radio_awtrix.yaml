@@ -1,6 +1,6 @@
 blueprint:
   name: NL Radio - AWTRIX Now Playing
-  description: Volg automatisch je mediaspeler of selecteer een vaste zender. Toont de zendernaam bovenaan en het scrollende nummer onderaan op AWTRIX NG (TC002). AWTRIX 3 en kleinere NG-displays hebben een eenregelige modus. Toont Nieuws, Reclame, Jingle of Radioprogramma als de zenderbron dit aangeeft of actueel nummer ontbreekt. Removes the app when automatic radio playback stops.
+  description: Volg automatisch je mediaspeler of selecteer een vaste zender. Toont de zendernaam bovenaan en het scrollende nummer onderaan op AWTRIX NG (TC002). AWTRIX 3 en kleinere NG-displays hebben een eenregelige modus. Toont Nieuws, Reclame, Jingle of Programma als de zenderbron dit aangeeft of actueel nummer ontbreekt. Removes the app when automatic radio playback stops.
   domain: automation
   input:
     now_playing:
@@ -165,7 +165,7 @@ actions:
             {%- set heading = heading[6:] -%}
           {%- endif -%}
           {%- set heading_scroll = dict(mode='wrap', speed=scroll_speed | int, whenFits='static') -%}
-          {%- set detail = event_label or (artist ~ ' - ' ~ title if artist and title else 'Bron niet beschikbaar' if status == 'offline' else 'Live radio' if status == 'stream_only' else 'Radioprogramma') -%}
+          {%- set detail = event_label or (artist ~ ' - ' ~ title if artist and title else 'Bron niet beschikbaar' if status == 'offline' else 'Live radio' if status == 'stream_only' else 'Programma') -%}
           {%- set heading = heading | upper if uppercase else heading -%}
           {%- set detail = detail | upper if uppercase else detail -%}
           {%- set text_case = 'upper' if uppercase else 'asTyped' -%}
