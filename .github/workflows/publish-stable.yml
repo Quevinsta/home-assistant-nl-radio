@@ -1,0 +1,53 @@
+name: Stable publiceren
+on:
+  push:
+    branches: [main]
+    paths: [".github/stable-release.md"]
+permissions:
+  contents: read
+concurrency:
+  group: nl-radio-release
+  cancel-in-progress: false
+jobs:
+  tests:
+    if: github.repository == 'Quevinsta/home-assistant-nl-radio' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Publish stable ')
+    uses: ./.github/workflows/tests.yml
+  publish:
+    needs: tests
+    if: github.repository == 'Quevinsta/home-assistant-nl-radio' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Publish stable ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate and publish immutable stable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("custom_components/nl_radio/manifest.json"))["version"])')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          [[ "$COMMIT_MESSAGE" == "Publish stable $tag" ]]
+          [[ "$(head -n 1 .github/stable-release.md)" == "# $tag" ]]
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$tag" >/dev/null 2>&1; then
+            echo "Release or tag already exists; refusing to overwrite."
+            exit 1
+          fi
+          tail -n +2 .github/stable-release.md > /tmp/nl-radio-release-notes.md
+          grep -q '[^[:space:]]' /tmp/nl-radio-release-notes.md
+          subtitle=$(sed -n '3s/^\*\*\(.*\)\*\*$/\1/p' .github/stable-release.md)
+          title="$tag"
+          if [[ -n "$subtitle" ]]; then title="$tag - $subtitle"; fi
+          python3 .github/scripts/package-integration.py nl_radio
+          gh release create "$tag" nl_radio.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$title" --notes-file /tmp/nl-radio-release-notes.md --latest
+  statistics:
+    needs: publish
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/download-stats.yml
