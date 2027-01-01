@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.2
+
+- Minor UI improvements and bug fixes.
+
 ## 1.3.1
 
 - Normalize fully uppercase artist names on all JOE and Qmusic stations, including stored history and radio-player metadata fallback. Preserve supplied song titles, mixed-case artists and recognizable artist stylizations.

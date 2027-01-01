@@ -35,6 +35,15 @@ const path=require("node:path");
     const panel=page.locator("body > nl-radio-panel-v120");
     assert.equal(await panel.locator(".bar img").getAttribute("src"),"/nl_radio/brand-nl-v15.png");
 
+    assert.equal(await panel.locator(".kofi-icon").getAttribute("href"),"https://ko-fi.com/quevinsta");
+    assert.equal(await panel.locator(".kofi-button").getAttribute("rel"),"noopener noreferrer");
+    assert.ok(await panel.locator(".kofi-icon").isVisible());
+    assert.ok(await panel.locator(".kofi-footer").isVisible());
+    await panel.evaluate(e=>{e._full=true;e._applyLayout();});
+    assert.equal(await panel.locator(".kofi-icon").isVisible(),false);
+    assert.equal(await panel.locator(".kofi-footer").isVisible(),false);
+    await panel.evaluate(e=>{e._full=false;e._applyLayout();});
+    assert.ok(await panel.locator(".kofi-icon").isVisible());
     assert.equal(await panel.locator(".version").textContent(),"v1.0.0");
     const placement=await panel.evaluate(e=>{const title=e.shadowRoot.querySelector("h1 span"),version=e.shadowRoot.querySelector(".version");return {title:title.getBoundingClientRect().right,version:version.getBoundingClientRect().left,size:parseFloat(getComputedStyle(version).fontSize),titleSize:parseFloat(getComputedStyle(title).fontSize)};});
     assert.ok(placement.version>=placement.title&&placement.size<placement.titleSize);

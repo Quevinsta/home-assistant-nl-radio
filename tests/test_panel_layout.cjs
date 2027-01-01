@@ -42,6 +42,24 @@ const hass={language:"nl",user:{id:"fixture"},services:{nl_radio:{play_station:{
   "sensor.now":{state:"Current",attributes:{...station,nl_radio_kind:"now_playing",title:"A track",artist:"Artist",artwork_source:"deezer",artwork_status:"available"}},
   "sensor.listening":{state:"4000",attributes:{nl_radio_kind:"listening",stations:{joe:{seconds:3600,sessions:2},other:{seconds:400,sessions:1},bad:{seconds:-10,sessions:4}}}},
 }};
+// Support links never navigate automatically and do not appear in widgets or fullscreen.
+const supportPanel=new(registered.get("nl-radio-panel-v123"))();
+supportPanel.hass={...hass,user:{id:"support-fixture"}};
+for(const link of [supportPanel._kofiIcon,supportPanel._kofiButton]){
+  assert.equal(link.getAttribute("href"),"https://ko-fi.com/quevinsta");
+  assert.equal(link.getAttribute("target"),"_blank");
+  assert.equal(link.getAttribute("rel"),"noopener noreferrer");
+  assert.equal(link.getAttribute("aria-label"),"Steun Quevinsta via Ko-fi");
+  assert.equal(link.hidden,false);
+}
+supportPanel._full=true;supportPanel._applyLayout();
+assert.equal(supportPanel._kofiIcon.hidden,true);assert.equal(supportPanel._kofiFooter.hidden,true);
+supportPanel._full=false;supportPanel._applyLayout();
+assert.equal(supportPanel._kofiIcon.hidden,false);assert.equal(supportPanel._kofiFooter.hidden,false);
+supportPanel._mini=true;supportPanel._applyLayout();assert.equal(supportPanel._kofiFooter.hidden,true);
+supportPanel._mini=false;supportPanel.hass={...hass,user:{id:"support-fixture"},language:"en"};
+assert.equal(supportPanel._kofiButton.getAttribute("aria-label"),"Support Quevinsta on Ko-fi");
+supportPanel.widget={kind:"now"};assert.equal(supportPanel._kofiIcon.hidden,true);assert.equal(supportPanel._kofiFooter.hidden,true);
 // Verify volume steppers without a browser: exact service values, limits and settings.
 const stepPanel=new(registered.get("nl-radio-panel-v121"))();
 stepPanel.hass=hass;
