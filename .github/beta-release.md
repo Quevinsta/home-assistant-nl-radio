@@ -1,21 +1,23 @@
-# v1.3.4-beta.2
+# v1.3.4-beta.3
 
-**Verbeterde albumhoezen / Improved artwork**
+**Vereenvoudigd Multiroom en verbeterd koppelen / Simplified Multiroom and improved grouping**
 
 ## Nederlands
 
-- Herken de albumhoes van Music Assistant ook wanneer Home Assistant een extern afbeeldingsadres en een afzonderlijke lokale proxy aanbiedt.
-- Houd de afbeeldingssleutel stabiel bij vernieuwde toegangstokens en wijzigingen in de zenderinformatie. Dit voorkomt onnodige herlaadacties in het Control Center en op gekoppelde schermen.
-- Behoud de bestaande terugvalopties voor ontbrekende albumhoezen.
-- Verbeteringen gelden voor alle 100 radiozenders.
+- Koppel beschikbare speakers direct met een knop per speaker, zonder een uitklapmenu.
+- Voorkom dat een metadata-update de speakerselectie wist.
+- Compactere weergave van gekoppelde speakers met gezamenlijke afspeelbediening en individuele volume- en loskoppelknoppen.
+- Ook inactieve speakers kunnen worden gekoppeld wanneer hun groepsstatus en ondersteunde functies dit toelaten.
+- Geavanceerde instellingen blijven standaard ingeklapt.
 
-Dit is een beta. De werking van albumhoezen en het knipperen op fysieke Apollo M1-schermen moet nog in de praktijk worden getest. Music Assistant is vereist voor de volledige functionaliteit.
+Beta: de automatische tests controleren het koppelen en de mobiele bediening; de werking met fysieke speakers moet nog in de praktijk worden bevestigd. Music Assistant is vereist voor de volledige functionaliteit.
 
 ## English
 
-- Recognize Music Assistant artwork when Home Assistant provides an external image URL alongside its local media image proxy.
-- Keep artwork identity stable across token rotation and broadcaster timing updates to avoid unnecessary reloads in the Control Center and connected displays.
-- Preserve existing artwork fallbacks.
-- Applies to all 100 catalogue stations.
+- Connect available speakers directly using named buttons rather than a dropdown.
+- Avoid losing a pending speaker selection on metadata updates.
+- Compact grouped speaker rows with shared playback controls, individual volume and unjoin controls.
+- Allow grouping idle speakers when supported and group topology is verified.
+- Keep advanced settings collapsed by default.
 
-Beta: artwork and flicker on physical Apollo M1 displays still require real-world validation. Music Assistant is required for full functionality.
+Beta: automated tests cover grouping and mobile controls; real hardware validation is still required. Music Assistant is required for full functionality.
