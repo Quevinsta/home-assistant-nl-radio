@@ -6,7 +6,7 @@ import unittest
 
 from test_api import STATIONS, NOW, api
 from nl_radio_client_test.listening import ListeningMeter, PlayerObservation
-from nl_radio_client_test.live_metadata import merge_live_tracks, player_image
+from nl_radio_client_test.live_metadata import merge_live_tracks, player_image, player_image_identity
 from nl_radio_client_test.cover_image import player_cover, MAX_IMAGE_BYTES
 from nl_radio_client_test.artwork import ArtworkResolver
 
@@ -34,7 +34,7 @@ class FastMetadata(unittest.TestCase):
                 effective = merge_live_tracks({}, meter, NOW)
                 self.assertEqual(effective[station.id].title, "New song")
                 self.assertTrue(effective[station.id].live)
-                self.assertEqual(effective[station.id].player_image, (ENTITY, PIC))
+                self.assertEqual(effective[station.id].player_image, (ENTITY, player_image(ENTITY, PIC)))
                 row = meter.active_radio(effective, NOW)[ENTITY]
                 self.assertEqual(row["title"], "New song")
                 meter.reconcile([observation(station, state="paused")], 101, NOW)
@@ -50,7 +50,7 @@ class FastMetadata(unittest.TestCase):
         self.assertIsNone(effective.player_image)
         meter.reconcile([observation(station, "Next song", PIC2)], 111, NOW+timedelta(seconds=11))
         new = merge_live_tracks({}, meter, NOW+timedelta(seconds=11))[station.id]
-        self.assertEqual(new.player_image, (ENTITY, PIC2))
+        self.assertEqual(new.player_image, (ENTITY, player_image(ENTITY, PIC2)))
         self.assertNotEqual(new.artwork_key, effective.artwork_key)
 
     def test_break_newer_provider_and_expiry_win(self):
@@ -67,13 +67,33 @@ class FastMetadata(unittest.TestCase):
         self.assertEqual(merge_live_tracks({}, meter, NOW+timedelta(seconds=100)),{})
 
     def test_proxy_guard_and_native_bytes(self):
-        self.assertEqual(player_image(ENTITY,PIC), PIC)
+        self.assertEqual(player_image_identity(ENTITY, {"entity_picture_local":PIC, "entity_picture":"http://music-assistant.local/cover.png"}), player_image(ENTITY,PIC))
+        self.assertEqual(player_image(ENTITY,PIC), player_image(ENTITY,PIC.replace("token=test","token=updated")))
+        self.assertNotEqual(player_image(ENTITY,PIC), player_image(ENTITY,PIC2))
         for value in ("https://evil.example/x", "//evil.example/x", "/api/media_player_proxy/media_player.other?token=x", PIC+"#x"):
             self.assertIsNone(player_image(ENTITY,value))
         self.assertIsNone(player_cover((b"<html>", "image/png")))
         self.assertIsNone(player_cover((b"x"*(MAX_IMAGE_BYTES+1), "image/png")))
         png = b"\x89PNG\r\n\x1a\n" + b"test"
         self.assertEqual(player_cover((png,"image/png")),(png,"image/png"))
+
+    def test_remote_ma_image_uses_local_proxy_and_keeps_stable_key(self):
+        for station in STATIONS:
+            with self.subTest(station=station.id):
+                meter = ListeningMeter([station])
+                obs = observation(station, picture="http://music-assistant.local/cover.png")
+                obs = replace(obs, attrs={**obs.attrs, "entity_picture_local":PIC})
+                meter.reconcile([obs],100,NOW)
+                track = merge_live_tracks({},meter,NOW)[station.id]
+                self.assertIsNotNone(track.artwork_key)
+                rotated = replace(obs, attrs={**obs.attrs,"entity_picture_local":PIC.replace("token=test","token=rotated")})
+                self.assertFalse(meter.reconcile([rotated],101,NOW+timedelta(seconds=1)))
+                provider = api.Track("Example artist","New song",NOW,180,COVER)
+                merged = merge_live_tracks({station.id:provider},meter,NOW+timedelta(seconds=1))[station.id]
+                self.assertEqual(track.artwork_key, merged.artwork_key)
+                changed = replace(rotated,attrs={**rotated.attrs,"media_title":"Other song"})
+                meter.reconcile([changed],102,NOW+timedelta(seconds=2))
+                self.assertIsNone(merge_live_tracks({},meter,NOW+timedelta(seconds=2))[station.id].player_image)
 
     def test_conflicting_independent_players_do_not_override_station(self):
         station=STATIONS[0];meter=ListeningMeter([station])

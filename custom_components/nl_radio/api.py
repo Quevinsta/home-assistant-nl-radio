@@ -96,8 +96,13 @@ class Track:
         """Bind artwork to the same recording and URL in independent entities."""
         if not (self.artist and self.title and (self.artwork or self.player_image)):
             return None
-        identity = (self.artist, self.title, self.recording_id,
-                    self.started_at.isoformat() if self.started_at else None, self.artwork, self.player_image)
+        # A provider timing update must not invalidate the same MA cover.
+        if self.player_image:
+            identity = ("music_assistant", self.artist.casefold().strip(),
+                        self.title.casefold().strip(), self.player_image)
+        else:
+            identity = (self.artist, self.title, self.recording_id,
+                        self.started_at.isoformat() if self.started_at else None, self.artwork)
         return hashlib.sha256(json.dumps(identity, ensure_ascii=False).encode()).hexdigest()
 
     def is_current(self, now: datetime) -> bool:

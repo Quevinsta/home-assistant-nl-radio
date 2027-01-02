@@ -9,6 +9,7 @@ from aiohttp import ClientError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .entity import NLRadioEntity
+from .live_metadata import player_image_identity
 from .cover_image import CoverImage, TYPES, ICO_TYPES, player_cover
 from .station_logos import station_logo, safe_logo_url
 from pathlib import Path
@@ -53,7 +54,7 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
             component = self.hass.data.get(DATA_COMPONENT)
             player = component.get_entity(entity) if component else None
             if (player and state and state.state == "playing"
-                    and state.attributes.get("entity_picture") == picture):
+                    and player_image_identity(entity, state.attributes) == picture):
                 cache_key = ("music_assistant", entity, picture, track.artwork_key)
                 result = self.coordinator.image_memory.get(cache_key)
                 if result is None:
@@ -64,7 +65,7 @@ class NLRadioImage(NLRadioEntity, ImageEntity):
                 if generation != self._cover.generation:
                     return None
                 state = self.hass.states.get(entity)
-                if result and state and state.state == "playing" and state.attributes.get("entity_picture") == picture:
+                if result and state and state.state == "playing" and player_image_identity(entity, state.attributes) == picture:
                     self.coordinator.image_memory.put(cache_key, result)
                     data, self._attr_content_type = result
                     return data

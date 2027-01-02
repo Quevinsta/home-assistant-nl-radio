@@ -2,7 +2,8 @@
 from dataclasses import replace
 from datetime import timedelta
 import re
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
+import hashlib
 
 from .api import Track
 from .artwork import normal
@@ -22,10 +23,21 @@ def player_image(entity, value):
     try:
         parts = urlsplit(value)
         if not parts.scheme and not parts.netloc and not parts.fragment and parts.path == "/api/media_player_proxy/" + entity and parts.query:
-            return value
+            cache = parse_qs(parts.query, max_num_fields=16).get("cache", [])
+            if len(cache) == 1 and cache[0]:
+                # HA periodically rotates the access token, but the cache hash
+                # identifies the image. Never place authorization tokens in keys.
+                return hashlib.sha256(cache[0].encode()).hexdigest()
     except ValueError:
         pass
     return None
+
+
+def player_image_identity(entity, attributes):
+    # HA exposes entity_picture_local when the normal picture points directly
+    # at a remotely accessible Music Assistant image.
+    return (player_image(entity, attributes.get("entity_picture_local"))
+            or player_image(entity, attributes.get("entity_picture")))
 
 
 def pair(track):

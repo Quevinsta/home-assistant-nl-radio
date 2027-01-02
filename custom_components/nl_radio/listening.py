@@ -261,14 +261,14 @@ class ListeningMeter:
         self._suppressed_tracks = {p: track for p, track in self._suppressed_tracks.items() if p in matched}
         # The same image URL on a track switch may still contain the old cover.
         # Only accept HA's own proxy for the identified Music Assistant entity.
-        from .live_metadata import player_image
+        from .live_metadata import player_image_identity
         observed_at = observed_at or datetime.now(timezone.utc)
         seen = {}
         images = {}
         last_pictures = {}
         for p in players:
             entity = p.entity_id
-            picture = player_image(entity, p.attrs.get("entity_picture")) if entity in matched else None
+            picture = player_image_identity(entity, p.attrs) if entity in matched else None
             if picture:
                 last_pictures[entity] = picture
             if entity not in player_tracks:

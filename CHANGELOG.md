@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4-beta.2
+
+- Recognize Music Assistant artwork via Home Assistant's local media image proxy even when the main image attribute is a remote URL. Keep artwork identity stable across token rotation and broadcaster timing updates to avoid repeated downloads and display flicker. Verified in catalogue-wide regression tests; actual display hardware still needs validation.
+
 ## 1.3.4-beta.1
 
 - Bridge recently observed Music Assistant radio metadata immediately, preserving explicit broadcast breaks and verified source timing. Prefer matching local media images with safe catalogue fallback and publish completed artwork lookups without waiting for the next poll.
