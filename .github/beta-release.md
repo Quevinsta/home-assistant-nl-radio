@@ -1,23 +1,21 @@
-# v1.3.4-beta.1
+# v1.3.4-beta.2
 
-**Snellere radio-informatie en vernieuwd Multiroom / Faster metadata and redesigned Multiroom**
+**Verbeterde albumhoezen / Improved artwork**
 
 ## Nederlands
 
-- Gebruik nieuw gemelde nummerinformatie van Music Assistant bij een herkende actieve radiozender, zonder te wachten op de volgende zenderpoll. Bevestigde nieuws- en reclameblokken en nieuwere zenderinformatie behouden voorrang.
-- Gebruik de bij het huidige nummer behorende Music Assistant-afbeelding via Home Assistant, met Deezer en MusicBrainz als terugvaloptie. Toon nieuwe zoekresultaten direct na afronding.
-- Gedeelde centrale metadata voor het Control Center, de bestaande AWTRIX-blueprint en Apollo M1.
-- Multiroom toont werkelijke afspeelgroepen eerst, met individueel en gezamenlijk volume, direct koppelen en loskoppelen. Afspeelbestemmingen voor Radio/Spotify en uitgebreide bediening staan in uitklapbare secties.
-- Nieuwe live-metadata- en albumafbeeldingsentiteiten voor stream-only zenders, indien Music Assistant bruikbare informatie verstrekt.
+- Herken de albumhoes van Music Assistant ook wanneer Home Assistant een extern afbeeldingsadres en een afzonderlijke lokale proxy aanbiedt.
+- Houd de afbeeldingssleutel stabiel bij vernieuwde toegangstokens en wijzigingen in de zenderinformatie. Dit voorkomt onnodige herlaadacties in het Control Center en op gekoppelde schermen.
+- Behoud de bestaande terugvalopties voor ontbrekende albumhoezen.
+- Verbeteringen gelden voor alle 100 radiozenders.
 
-Dit is een beta. De 100 zenders zijn automatisch getest op herkenning; de werkelijke snelheidswinst, albumhoezen en fysieke schermen moeten nog in de praktijk worden gevalideerd. Music Assistant is vereist voor de volledige functionaliteit.
+Dit is een beta. De werking van albumhoezen en het knipperen op fysieke Apollo M1-schermen moet nog in de praktijk worden getest. Music Assistant is vereist voor de volledige functionaliteit.
 
 ## English
 
-- Bridge newly reported Music Assistant track information immediately for a recognized playing station; preserve confirmed broadcast breaks and newer station data.
-- Prefer matching Music Assistant artwork through Home Assistant and fall back to external catalogues; publish completed lookup results without waiting for the next poll.
-- Share centrally resolved metadata with the Control Center, AWTRIX and Apollo M1.
-- Group actual Multiroom playback together with individual and group volume, simple join/unjoin and collapsible advanced playback destinations and controls.
-- Add live metadata and artwork entities for stream-only stations when Music Assistant supplies suitable information.
+- Recognize Music Assistant artwork when Home Assistant provides an external image URL alongside its local media image proxy.
+- Keep artwork identity stable across token rotation and broadcaster timing updates to avoid unnecessary reloads in the Control Center and connected displays.
+- Preserve existing artwork fallbacks.
+- Applies to all 100 catalogue stations.
 
-Beta: real playback, hardware displays and latency still require validation. Music Assistant is required for full functionality.
+Beta: artwork and flicker on physical Apollo M1 displays still require real-world validation. Music Assistant is required for full functionality.
