@@ -67,6 +67,40 @@ const path=require("node:path");
     await page.evaluate(()=>{panel.remove();window.panel=document.createElement("nl-radio-panel-v120");panel.hass=hass;document.body.append(panel);});
     assert.equal(await a.isVisible(),true,"remember Multiroom page");
     assert.equal(await page.evaluate(()=>calls.length),0,"restoration never starts playback");
-    console.log("Multiroom browser test passed: mobile layout, individual and shared commands, page persistence.");
+    // Existing idle group + two loose speakers, matching the reported layout.
+    await page.evaluate(()=>{
+      const a="media_player.a",b="media_player.b",c="media_player.c",d="media_player.d";
+      for(const [id,name] of [[a,"Platenkast"],[b,"Keuken"],[c,"Woonkamer"],[d,"Sonos Roam"]]){
+        hass.states[id]={state:"idle",attributes:{friendly_name:name,supported_features:524288+16384+1+4096+4+8,volume_level:.03,group_members:[id]}};
+      }
+      hass.states[a].attributes.group_members=[a,b];hass.states[b].attributes.group_members=[a,b];
+      hass.entities=Object.fromEntries([a,b,c,d].map(id=>[id,{platform:"sonos"}]));
+      hass.services.media_player.join={};hass.services.media_player.unjoin={};panel.hass={...hass};
+    });
+    const group=panel.locator('[data-group="media_player.a"]');
+    assert.equal(await group.isVisible(),true);
+    assert.equal(await group.locator(".multi-member").count(),2);
+    assert.equal(await group.locator(".multi-add-speaker select").count(),0,"no temporary selection to reset");
+    const link=group.getByRole("button",{name:"Koppel Woonkamer · Platenkast"});
+    assert.equal(await link.isEnabled(),true);
+    await page.evaluate(()=>{hass.states["media_player.a"].attributes.media_title="Nieuw nummer";panel.hass={...hass};});
+    await link.tap();
+    assert.deepEqual(await page.evaluate(()=>calls.splice(0)),[["media_player","join",{entity_id:"media_player.a",group_members:["media_player.c"]}]]);
+    // HA confirms actual grouping; no optimistic membership or duplicate requests.
+    await page.evaluate(()=>{
+      const ids=["media_player.a","media_player.b","media_player.c"];
+      for(const id of ids)hass.states[id].attributes.group_members=ids;
+      panel.hass={...hass};
+    });
+    assert.equal(await group.locator(".multi-member").count(),3);
+    assert.equal(await link.count(),0);
+    await group.getByRole("button",{name:"Loskoppelen Keuken"}).tap();
+    assert.deepEqual(await page.evaluate(()=>calls.splice(0)),[["media_player","unjoin",{entity_id:"media_player.b"}]]);
+    await page.evaluate(()=>{
+      const id="media_player.d";hass.states[id].state="unavailable";panel.hass={...hass};
+    });
+    assert.equal(await group.getByRole("button",{name:"Koppel Sonos Roam · Platenkast"}).count(),0);
+    const gb=await group.boundingBox();assert.ok(gb.x>=0&&gb.x+gb.width<=391,"compact group fits mobile");
+    console.log("Multiroom browser test passed: mobile layout, direct grouping, metadata refresh, individual and shared commands, page persistence.");
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

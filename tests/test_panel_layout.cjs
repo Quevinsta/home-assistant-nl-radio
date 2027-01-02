@@ -1457,6 +1457,16 @@ const widgetSelect=editor.shadowRoot.querySelector("select");widgetSelect.value=
   const actualGroup=findBy(roomPanel._multiroom,n=>n.dataset.group===ra);
   assert.ok(actualGroup,"confirmed speakers appear in a single group card");
   assert.ok(findBy(actualGroup,n=>n.dataset.player===rb));
+  const rc="media_player.gamma";roomStates[rc]=mp("Gamma",[rc]);roomStates[rc].state="idle";roomStates[ra].state="idle";roomStates[rb].state="idle";roomHass.entities[rc]={platform:"sonos"};roomPanel.hass={...roomHass};
+  let groupCard=findBy(roomPanel._multiroom,n=>n.dataset.group===ra);
+  assert.ok(groupCard);
+  assert.equal(findBy(groupCard,n=>n.tag==="select"&&n.getAttribute("aria-label")==="Speaker toevoegen · Alpha"),null);
+  const connect=()=>findBy(findBy(roomPanel._multiroom,n=>n.dataset.group===ra),n=>n.dataset.joinPlayer===rc);
+  assert.ok(connect());roomStates[ra].attributes.media_title="New title";roomPanel.hass={...roomHass};
+  connect().click();for(let i=0;i<8&&roomPanel._multiGroupingBusy;i++)await Promise.resolve();
+  assert.deepEqual(roomCalls.splice(0),[["media_player","join",{entity_id:ra,group_members:[rc]}]]);
+  roomStates[rc].state="unavailable";roomPanel.hass={...roomHass};assert.equal(connect(),null);
+  delete roomStates[rc];delete roomHass.entities[rc];roomStates[ra].state="playing";roomStates[rb].state="playing";roomPanel.hass=roomHass;
   await roomPanel._multiJoinTo(ra,rb);assert.equal(roomCalls.length,0);
   await roomPanel._multiAction([rb],"media_stop");await roomPanel._multiAction([ra],"media_stop",undefined,true);assert.equal(roomCalls.length,0);
   await roomPanel._multiAction([ra,rb],"media_stop",undefined,true);assert.deepEqual(roomCalls.splice(0),[["media_player","media_stop",{entity_id:ra}]]);

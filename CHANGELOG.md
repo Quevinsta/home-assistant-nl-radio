@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.4-beta.3
+
+- Simplify Multiroom with compact grouped speaker rows, shared playback controls and direct, named join buttons instead of a transient dropdown selection. Support grouping idle players, retain individual volume and unjoin controls, and keep advanced routing collapsed. Reject unavailable speakers and preserve verified group topology. Added regression coverage for joining an existing group after a metadata update.
+
 ## 1.3.4-beta.2
 
 - Recognize Music Assistant artwork via Home Assistant's local media image proxy even when the main image attribute is a remote URL. Keep artwork identity stable across token rotation and broadcaster timing updates to avoid repeated downloads and display flicker. Verified in catalogue-wide regression tests; actual display hardware still needs validation.

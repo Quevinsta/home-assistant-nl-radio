@@ -44,8 +44,8 @@
   Object.assign(strings.en,{multiRoutes:"Playback destinations",multiRoutesHelp:"Choose where to listen for each source. This only changes the playback destination, not what is currently playing.",multiRadioRoute:"Radio",multiSpotifyRoute:"Spotify",multiRouteOthers:"Also play on",multiRouteManage:"Manage speakers",multiRouteCount:"speakers",multiDirect:"Direct controls",multiDirectHelp:"Select speaker cards for shared controls or grouping.",multiStopSpotify:"Stop Spotify"});
   Object.assign(strings.nl,{musicAddPlaylist:"Toevoegen aan afspeellijst",musicChoosePlaylist:"Kies een Spotify-afspeellijst",musicPlaylistLoading:"Afspeellijsten ophalen…",musicPlaylistNone:"Geen bewerkbare Spotify-afspeellijsten gevonden. Synchroniseer je Spotify-bibliotheek in Music Assistant.",musicPlaylistLoadError:"Afspeellijsten ophalen mislukt. Controleer Music Assistant.",musicPlaylistAdd:"Toevoegen",musicPlaylistSending:"Toevoegverzoek versturen…",musicPlaylistSubmitted:"Toevoegverzoek verzonden. Music Assistant verwerkt de wijziging in Spotify.",musicPlaylistWriteError:"Toevoegen kon niet worden bevestigd. Controleer de afspeellijst voordat je het opnieuw probeert.",musicPlaylistClose:"Sluiten"});
   Object.assign(strings.en,{musicAddPlaylist:"Add to playlist",musicChoosePlaylist:"Choose a Spotify playlist",musicPlaylistLoading:"Loading playlists…",musicPlaylistNone:"No editable Spotify playlists found. Sync your Spotify library in Music Assistant.",musicPlaylistLoadError:"Could not load playlists. Check Music Assistant.",musicPlaylistAdd:"Add",musicPlaylistSending:"Submitting addition…",musicPlaylistSubmitted:"Add request submitted. Music Assistant processes the change in Spotify.",musicPlaylistWriteError:"Addition could not be confirmed. Check the playlist before trying again.",musicPlaylistClose:"Close"});
-  Object.assign(strings.nl,{roomPlayingNow:"Nu aan het afspelen",roomOther:"Overige speakers",roomDestinations:"Speakers kiezen voor volgend afspelen",roomAddSpeaker:"Speaker toevoegen",roomActualGroup:"Gekoppelde speakers",roomGroupVolume:"Groepsvolume"});
-  Object.assign(strings.en,{roomPlayingNow:"Now playing",roomOther:"Other speakers",roomDestinations:"Choose speakers for next playback",roomAddSpeaker:"Add speaker",roomActualGroup:"Grouped speakers",roomGroupVolume:"Group volume"});
+  Object.assign(strings.nl,{roomPlayingNow:"Nu aan het afspelen",roomOther:"Overige speakers",roomDestinations:"Speakers kiezen voor volgend afspelen",roomAddSpeaker:"Speaker toevoegen",roomActualGroup:"Gekoppelde speakers",roomGroupVolume:"Groepsvolume",roomConnect:"Koppel",roomCoordinator:"Hoofdspeaker"});
+  Object.assign(strings.en,{roomPlayingNow:"Now playing",roomOther:"Other speakers",roomDestinations:"Choose speakers for next playback",roomAddSpeaker:"Add speaker",roomActualGroup:"Grouped speakers",roomGroupVolume:"Group volume",roomConnect:"Connect",roomCoordinator:"Group leader"});
   Object.assign(strings.nl,{roomWhere:"Waar wil je luisteren?",roomChoose:"Vink de speakers aan waarop je wilt afspelen. Je huidige muziek verandert niet.",roomPrimary:"Hoofdspeaker",roomOptions:"Afspeelinstellingen",roomSpeakers:"Je speakers",roomTogether:"Samen bedienen of koppelen",roomTogetherHelp:"Kies de speakers die je nu samen wilt bedienen of koppelen.",roomStation:"Andere radiozender kiezen",roomMuted:"Geluid aan",roomSelected:"Gekozen",roomSource:"Muziekbron",roomGroup:"Gekoppeld aan",roomGroupLead:"Groep van",roomNoPrimary:"Kies eerst een speaker",roomOneRequired:"Spotify heeft minstens één speaker nodig.",roomSolo:"Losse speakers lopen mogelijk niet synchroon.",roomManage:"Zichtbaarheid en volgorde"});
   Object.assign(strings.en,{roomWhere:"Where do you want to listen?",roomChoose:"Select the speakers for your next playback. Your current music will not change.",roomPrimary:"Main speaker",roomOptions:"Playback settings",roomSpeakers:"Your speakers",roomTogether:"Control or group speakers together",roomTogetherHelp:"Choose the speakers you want to control or group together now.",roomStation:"Choose another radio station",roomMuted:"Unmute",roomSelected:"Selected",roomSource:"Music source",roomGroup:"Grouped with",roomGroupLead:"Group of",roomNoPrimary:"Choose a speaker first",roomOneRequired:"Spotify needs at least one speaker.",roomSolo:"Separate speakers may not play in sync.",roomManage:"Visibility and order"});
   const spotifyKinds=["track","album","artist","playlist"];
@@ -812,9 +812,20 @@
         .multi-group-card .multi-card .multi-heading{margin:0}
         .multi-group-card .multi-card>.button{min-height:44px}
         .multi-group-card>.multi-volume,.multi-group-card>.multi-actions{margin-top:8px}
-        .multi-add-speaker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
-        .multi-add-speaker .select{flex:1;min-width:180px;min-height:44px}
-        .multi-add-speaker .button{min-height:44px}
+        .multi-members{border:1px solid var(--studio-line);border-radius:10px;margin:12px 0;overflow:hidden}
+        .multi-member{display:grid;grid-template-columns:minmax(110px,1fr) minmax(180px,1.3fr) minmax(0,auto);align-items:center;gap:12px;padding:8px 12px;min-width:0}
+        .multi-member+.multi-member{border-top:1px solid var(--studio-line)}
+        .multi-member-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+        .multi-member-name .muted{font-size:12px}
+        .multi-member-actions{display:flex;gap:6px;flex-wrap:wrap}
+        .multi-member-actions .button{min-height:44px}
+        .multi-join-section{display:grid;gap:8px;margin:12px 0}
+        .multi-add-speaker{display:flex;gap:8px;flex-wrap:wrap}
+        .multi-add-speaker .button{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+        .multi-group-card>.multi-disclosure{border-top:1px solid var(--studio-line)}
+        .multi-member .volume-stepper .button{flex:0 1 54px}
+        .multi-group-card>.multi-volume .volume-stepper .button{flex:0 1 74px}
+        @media(max-width:850px){.multi-member{grid-template-columns:minmax(0,1fr);gap:4px;padding:10px}.multi-member .multi-volume{min-width:0}.multi-member-actions .button{flex:1}.multi-add-speaker .button{flex:1}}
         .multi-destinations{margin-bottom:12px}
         .multi-destinations .multi-routes{padding:0;border:0;box-shadow:none;background:none;margin:0}
         .multi-grid>.multi-section{grid-column:1/-1;margin:8px 0 0}
@@ -2077,9 +2088,9 @@
     }
     _multiJoinChoices(leader){
       const {visible}=this._multiModel(),group=this._multiVerifiedGroup(leader,visible),backend=groupPlatform(this._hass,leader);
-      if(!group||group[0]!==leader.id||!group.every(id=>visible.some(p=>p.id===id))||!groupPlayers(this._hass,[leader]).length||this._multiGroupingBusy||!this._hass.services?.media_player?.join||group.length>=21)return [];
+      if(!group||["unknown","unavailable"].includes(leader.s.state)||group[0]!==leader.id||!group.every(id=>visible.some(p=>p.id===id))||!groupPlayers(this._hass,[leader]).length||this._multiGroupingBusy||!this._hass.services?.media_player?.join||group.length>=21)return [];
       if(group.some(id=>this._multiBusy.has(id)||this._musicQueueAffects(visible.find(p=>p.id===id))))return [];
-      return visible.filter(p=>p.id!==leader.id&&groupPlatform(this._hass,p)===backend&&groupPlayers(this._hass,[p]).length&&this._multiGroup(p)?.length===1&&!this._multiBusy.has(p.id)&&!this._musicQueueAffects(p));
+      return visible.filter(p=>p.id!==leader.id&&!["unknown","unavailable"].includes(p.s.state)&&groupPlatform(this._hass,p)===backend&&groupPlayers(this._hass,[p]).length&&this._multiGroup(p)?.length===1&&!this._multiBusy.has(p.id)&&!this._musicQueueAffects(p));
     }
     async _multiJoinTo(leaderId,memberId){
       const {visible}=this._multiModel(),leader=visible.find(p=>p.id===leaderId);
@@ -2090,13 +2101,17 @@
       catch{if(key===this._key)this._multiMessage=this._t.groupFailed;}
       finally{busy.delete(leaderId);busy.delete(memberId);if(key===this._key){this._multiGroupingBusy=false;this._renderMultiroom();}}
     }
-    _multiAddSpeaker(leader,parent){
+    _multiAddSpeaker(leader,parent,collapsed=false){
       const eligible=this._multiJoinChoices(leader);if(!eligible.length)return;
-      const t=this._t,row=make("div","multi-add-speaker"),pick=make("select","select");
-      pick.append(new Option(t.roomAddSpeaker,""));pick.setAttribute("aria-label",t.roomAddSpeaker+" · "+leader.name);
-      for(const p of eligible)pick.append(new Option(p.name,p.id));
-      const add=this._button(t.roomAddSpeaker,()=>this._multiJoinTo(leader.id,pick.value),"mdi:link-plus");
-      add.disabled=true;pick.value="";pick.onchange=()=>{add.disabled=!pick.value;};row.append(pick,add);parent.append(row);
+      const t=this._t,section=collapsed?this._multiDisclosure("join-"+leader.id,t.roomAddSpeaker):make("div","multi-join-section");
+      if(!collapsed)section.append(make("strong","",t.roomAddSpeaker));
+      const row=make("div","multi-add-speaker");
+      for(const p of eligible){
+        const add=this._button(p.name,()=>this._multiJoinTo(leader.id,p.id),"mdi:link-plus");
+        add.dataset.joinPlayer=p.id;add.setAttribute("aria-label",t.roomConnect+" "+p.name+" · "+leader.name);
+        row.append(add);
+      }
+      section.append(row);parent.append(section);
     }
     _multiStationSelect(value,onChange,label){
       const select=make("select","select multi-station");
@@ -2132,7 +2147,7 @@
     _renderMultiroom(){
       if(!this._multiroom||!this._multiPage||!this._hasMultiroom())return;
       const t=this._t,{ranked,visible,chosen}=this._multiModel(),ids=chosen.map(p=>p.id),targets=this._multiTargets(chosen,true);
-      const sig=JSON.stringify([this._lang,this._prefs.multiSource,this._prefs.speakerGroups,this._prefs.compactRooms,ranked.map(p=>[p.id,p.name,p.s.state,p.s.attributes.supported_features,p.s.attributes.is_volume_muted,Number.isFinite(p.s.attributes.volume_level),p.s.attributes.media_title,p.s.attributes.media_artist,p.s.attributes.entity_picture,this._multiGroup(p),this._multiCurrent(p)?.key,this._multiCurrent(p)?.name]),this._data.stations,this._prefs.multiHidden,ids,[...this._multiDrafts],this._multiShared,this._multiLeader,[...this._multiBusy],this._multiGroupingBusy,this._multiMessage,Object.keys(this._hass.services?.media_player||{}).sort(),!!this._hass.services?.nl_radio?.play_station,this._prefs.player,this._prefs.extraPlayers,this._prefs.autoGroup,this._busy,this._groupBusy,this._hasSpotify(),this._spotifyState?.player,this._spotifyState?.extraPlayers,this._spotifyState?.busy,this._spotifyState?.playBusy,this._spotifyState?.queueCancelling,this._musicStopBusy,this._musicTransportBusy]);
+      const sig=JSON.stringify([this._lang,this._prefs.multiSource,this._prefs.speakerGroups,this._prefs.compactRooms,ranked.map(p=>[p.id,p.name,p.s.state,groupPlatform(this._hass,p),isSonosPlayer(this._hass,p),p.s.attributes.mass_player_type,p.s.attributes.supported_features,p.s.attributes.is_volume_muted,Number.isFinite(p.s.attributes.volume_level),p.s.attributes.media_title,p.s.attributes.media_artist,p.s.attributes.entity_picture,this._multiGroup(p),this._multiCurrent(p)?.key,this._multiCurrent(p)?.name]),this._data.stations,this._prefs.multiHidden,ids,[...this._multiDrafts],this._multiShared,this._multiLeader,[...this._multiBusy],this._multiGroupingBusy,this._multiMessage,Object.keys(this._hass.services?.media_player||{}).sort(),!!this._hass.services?.nl_radio?.play_station,this._prefs.player,this._prefs.extraPlayers,this._prefs.autoGroup,this._busy,this._groupBusy,this._hasSpotify(),this._spotifyState?.player,this._spotifyState?.extraPlayers,this._spotifyState?.busy,this._spotifyState?.playBusy,this._spotifyState?.queueCancelling,this._musicStopBusy,this._musicTransportBusy]);
       if(this._multiSig===sig){this._refreshMultiVolumes();return;}this._multiSig=sig;
       this._multiVolumes=[];
       this._multiroom.replaceChildren();
@@ -2171,6 +2186,25 @@
       const grid=make("div","multi-grid"),cards=new Map();
       for(const p of visible){
         const group=this._multiGroup(p),member=group?.[0]!==undefined&&group[0]!==p.id,current=this._multiCurrent(p),active=["playing","buffering"].includes(p.s.state),busy=this._multiBusy.has(p.id);
+        const verified=group?.length>1&&this._multiVerifiedGroup(visible.find(x=>x.id===group[0])||p,visible);
+        if(verified){
+          const card=make("article","multi-member");card.dataset.player=p.id;
+          const name=make("div","multi-member-name");name.append(icon("mdi:speaker"),make("strong","",p.name));
+          if(!member)name.append(make("span","muted",t.roomCoordinator));
+          card.append(name);
+          this._multiVolume([p],card,t.volume+" · "+p.name,false);
+          const controls=make("div","multi-member-actions");
+          if(this._multiAllowed(p,"volume_mute")){
+            const mute=action(controls,p.s.attributes.is_volume_muted?t.roomMuted:t.mute,"volume_mute",!p.s.attributes.is_volume_muted,[p],!busy,false);
+            mute.setAttribute("aria-pressed",String(p.s.attributes.is_volume_muted===true));
+          }
+          if(member&&groupPlayers(this._hass,[p]).length){
+            const unjoin=this._button(t.unjoinSpeaker,()=>this._multiGrouping(p.id),"mdi:link-off");
+            unjoin.disabled=busy||this._musicQueueAffects(p)||!!this._multiGroupingBusy||!this._hass.services?.media_player?.unjoin;
+            unjoin.setAttribute("aria-label",t.unjoinSpeaker+" "+p.name);controls.append(unjoin);
+          }
+          if(controls.children.length)card.append(controls);cards.set(p.id,card);continue;
+        }
         const card=make("article","box multi-card"+(active?" multi-active":""));card.dataset.player=p.id;
         const header=make("div","multi-heading"),name=make("div","multi-name");
         name.append(icon("mdi:speaker"),make("strong","",p.name));header.append(name);card.append(header);
@@ -2194,10 +2228,11 @@
         if(!group||group.length<2)continue;
         const members=group.map(id=>visible.find(p=>p.id===id)),box=make("section","box multi-group-card");box.dataset.group=leader.id;
         const head=make("div","multi-group-name"),station=this._multiCurrent(leader),attrs=leader.s.attributes;
-        const picture=station?.logo||safeImage(attrs.entity_picture_local)||safeImage(attrs.entity_picture);
+        const picture=station?.logo||(["playing","buffering","paused"].includes(leader.s.state)&&(safeImage(attrs.entity_picture_local)||safeImage(attrs.entity_picture)));
         if(picture)head.append(image(picture,"logo",""));
-        const info=make("div","multi-info");info.append(make("strong","",station?.name||attrs.media_title||leader.name),make("span","muted",t.roomActualGroup+" · "+members.length+" "+t.multiRouteCount));
-        if(attrs.media_title&&station)info.append(make("span","muted",[attrs.media_artist,attrs.media_title].filter(Boolean).join(" · ")));
+        const playing=members.some(p=>["playing","buffering","paused"].includes(p.s.state));
+        const info=make("div","multi-info");info.append(make("strong","",leader.name),make("span","muted",t.roomActualGroup+" · "+members.length+" "+t.multiRouteCount+" · "+(t.multiStates[leader.s.state]||leader.s.state)));
+        if(playing&&(station||attrs.media_title))info.append(make("span","", [station?.name,attrs.media_artist,attrs.media_title].filter(Boolean).join(" · ")));
         head.append(info);box.append(head);
         const commands=make("div","multi-actions");
         for(const [label,act] of [[leader.s.state==="paused"?t.resume:t.pause,leader.s.state==="paused"?"media_play":"media_pause"],[t.stop,"media_stop"]]){
@@ -2205,13 +2240,26 @@
         }
         if(commands.children.length)box.append(commands);
         this._multiVolume(members,box,t.roomGroupVolume,true);
-        for(const member of members){used.add(member.id);box.append(cards.get(member.id));}
+        const rows=make("div","multi-members");
+        for(const member of members){used.add(member.id);rows.append(cards.get(member.id));}
+        box.append(rows);
         this._multiAddSpeaker(leader,box);
-        blocks.push({node:box,playing:members.some(p=>["playing","buffering","paused"].includes(p.s.state))});
+        if(this._hass.services?.nl_radio?.play_station){
+          const draft=this._multiDrafts.get(leader.id)??station?.key??"";
+          const details=this._multiDisclosure("station-"+leader.id,t.roomStation);
+          details.append(this._multiStationSelect(draft,v=>{this._multiDrafts.set(leader.id,v);this._renderMultiroom();},t.cardStation+" · "+leader.name));
+          const controls=make("div","multi-actions");action(controls,t.play,"station",draft,members,!this._multiBusy.has(leader.id)&&this._multiAllowed(leader,"station",draft),true);details.append(controls);box.append(details);
+        }
+        if(this._hass.services?.music_assistant?.transfer_queue&&this._spotifyPlayers().some(x=>x.id===leader.id)&&["playing","buffering"].includes(leader.s.state)){
+          const target=make("select","select");target.append(new Option(t.transfer,""));
+          for(const other of this._spotifyPlayers().filter(x=>x.id!==leader.id&&this._multiGroup(x)?.length===1))target.append(new Option(other.name,other.id));
+          target.setAttribute("aria-label",t.transfer+" · "+leader.name);target.onchange=()=>{if(target.value)this._transferMusic(leader.id,target.value);};box.append(target);
+        }
+        blocks.push({node:box,playing});
       }
       for(const p of visible)if(!used.has(p.id)){
         const card=cards.get(p.id);
-        if(this._multiGroup(p)?.length===1&&["playing","buffering","paused"].includes(p.s.state))this._multiAddSpeaker(p,card);
+        if(this._multiGroup(p)?.length===1)this._multiAddSpeaker(p,card,!["playing","buffering","paused"].includes(p.s.state));
         blocks.push({node:card,playing:["playing","buffering","paused"].includes(p.s.state)});
       }
       for(const [playing,label] of [[true,t.roomPlayingNow],[false,t.roomOther]]){
@@ -2219,7 +2267,7 @@
         grid.append(make("h2","section-title multi-section",label));for(const item of items)grid.append(item.node);
       }
       if(!visible.length)grid.append(make("div","muted",t.noVisiblePlayers));
-      this._multiroom.append(grid,message,destinations,toolbar,settings);this._refreshMultiVolumes();
+      this._multiroom.append(message,grid,destinations,toolbar,settings);this._refreshMultiVolumes();
     }
     _hasSonos(){return groupPlayers(this._hass,this._data?.players||[]).length>0;}
     _groupModel(){
